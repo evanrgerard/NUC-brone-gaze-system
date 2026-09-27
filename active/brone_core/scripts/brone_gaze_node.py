@@ -3,6 +3,7 @@ import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Image, JointState
 from std_msgs.msg import Header, Bool, String
+from std_msgs.msg import Float64  # [SIM] Webots head commands
 from cv_bridge import CvBridge
 import cv2
 import json
@@ -13,17 +14,27 @@ import skfuzzy as fuzz
 from skfuzzy import control as ctrl
 from collections import deque
 import os
-import time 
+import time
 import math
 import subprocess # Ditambahkan untuk kontrol kamera
-from datetime import datetime 
+from datetime import datetime
 from ament_index_python.packages import get_package_share_directory
 from rclpy.qos import QoSProfile, DurabilityPolicy
 
 # Import Message Types
-from geometry_msgs.msg import Point 
+from geometry_msgs.msg import Point
 from op3_ball_detector_msgs.msg import CircleSetStamped
-from robotis_controller_msgs.srv import SetModule 
+from robotis_controller_msgs.srv import SetModule
+
+# --- [AUDIO] Optional audio cue message (package: audio_gaze_msgs) ---
+# If audio_gaze_msgs is not built on this machine, the node still starts and
+# runs exactly as the visual-only Baseline.
+try:
+    from audio_gaze_msgs.msg import AudioCue
+    AUDIO_MSGS_AVAILABLE = True
+except ImportError:
+    AudioCue = None
+    AUDIO_MSGS_AVAILABLE = False
 
 # --- Konfigurasi Visualisasi ---
 PRIORITY_COLORS = [(0, 255, 0), (0, 255, 255), (255, 255, 0), (0, 165, 255)]
@@ -39,18 +50,43 @@ class FuzzyGazeNode(Node):
         super().__init__('algo_gaze_node')
         self.get_logger().info('Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.')
 
+        # --- [SIM] Simulation switch (default False = real robot, unchanged) ---
+        # True: skip Brio setup, accept a zero start pose, publish Webots
+        # Float64 head commands, and use the commanded pan as head direction.
+        self.declare_parameter('simulation_mode', False)
+        self.simulation_mode = self.get_parameter('simulation_mode').value
+
         # --- [BARU] Setup Kamera Brio FOV ---
-        self.setup_logitech_brio_fov()
+        if not self.simulation_mode:
+            self.setup_logitech_brio_fov()
+        else:
+            self.get_logger().info('[SIM] Melewati setup kamera Brio (v4l2).')
 
         # --- [BARU] Parameter Brightness Visualisasi (Untuk RQT) ---
         # Default ditingkatkan ke 60 agar lebih terang di RQT
-        self.declare_parameter('viz_brightness', 60) 
+        self.declare_parameter('viz_brightness', 60)
         self.viz_brightness = self.get_parameter('viz_brightness').value
 
         # --- Load Model YOLO ---
         self.declare_parameter('yolo_model_path', 'yolo11s.pt')
-        yolo_model_path = '/home/brone-ub/robotis_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt'
-        
+        # [SIM] Pass an absolute path with -p yolo_model_path:=/abs/path/yolo11s.pt;
+        # otherwise the original NUC location is used (unchanged behaviour).
+        yolo_param = self.get_parameter('yolo_model_path').value
+        if os.path.isabs(yolo_param):
+            yolo_model_path = yolo_param
+        else:
+            yolo_model_path = '/home/brone-ub/robotis_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt'
+
+        # [SIM] Detection threshold (0.5 = original). Webots' CGI people may need lower.
+        self.declare_parameter('yolo_conf_threshold', 0.5)
+        self.yolo_conf_threshold = self.get_parameter('yolo_conf_threshold').value
+
+        # [PROFILING] Vision workload knobs, both default to original behaviour.
+        self.declare_parameter('mediapipe_refine_landmarks', True)
+        self.mediapipe_refine_landmarks = self.get_parameter('mediapipe_refine_landmarks').value
+        self.declare_parameter('process_every_n_frames', 2)
+        self.process_every_n_frames = self.get_parameter('process_every_n_frames').value
+
         if not os.path.exists(yolo_model_path):
             self.get_logger().error(f'File model tidak ditemukan: {yolo_model_path}')
             raise FileNotFoundError()
@@ -58,32 +94,32 @@ class FuzzyGazeNode(Node):
         # --- Inisialisasi AI ---
         self.yolo_model = YOLO(yolo_model_path)
         self.holistic = mp_holistic.Holistic(
-            refine_face_landmarks=True, 
-            min_detection_confidence=0.5, 
+            refine_face_landmarks=self.mediapipe_refine_landmarks,
+            min_detection_confidence=0.5,
             min_tracking_confidence=0.5
         )
         self.bridge = CvBridge()
         self.fis_controller = self.create_fuzzy_controller()
-        
+
         # --- Variabel Logic ---
-        self.person_histories = {} 
-        self.score_history = {} 
-        self.alpha_score = 0.2 
+        self.person_histories = {}
+        self.score_history = {}
+        self.alpha_score = 0.2
         self.current_target_id = None
         self.last_target_switch_time = 0.0
-        self.min_switch_delay = 1.0 
-        
+        self.min_switch_delay = 1.0
+
         # --- Variabel Nodding (Posisi Stabil) ---
         self.is_nodding = False
         self.nod_start_time = 0.0
         self.nod_base_tilt = 0.0
-        self.stable_start_time = 0.0   
-        self.is_stable_now = False     
+        self.stable_start_time = 0.0
+        self.is_stable_now = False
         self.has_nodded_for_target = False
         self.last_target_id_check = None
 
         # [TUNING: HIGH RESPONSE]
-        self.tracking_start_time = 0.0  
+        self.tracking_start_time = 0.0
         self.ramp_duration = 0.3
         self.servo_alpha = 0.30   # Dikembalikan ke asli untuk C++ module
         self.target_pan = 0.0
@@ -98,55 +134,54 @@ class FuzzyGazeNode(Node):
         self.tilt_center = 0.0  # Akan diisi saat sinkronisasi dari motor
         self.tilt_range_up = 0.35   # Dilonggarkan agar robot BISA melihat wajah pengguna (sekitar 20 derajat)
         self.tilt_range_down = 0.8  # Sangat longgar: Robot bebas menunduk ke bawah
-        
-        # Input Smoothing 
+
+        # Input Smoothing
         self.prev_norm_x = 0.0
         self.prev_norm_y = 0.0
         self.prev_norm_z = 0.0
-        self.alpha_coord = 0.15 
+        self.alpha_coord = 0.15
 
         # --- ARAH SERVO ---
-        self.pan_dir = -1 
+        self.pan_dir = -1
         self.tilt_dir = -1    # Arah kebalikan: Wajah di bawah layar (positif) = motor harus menunduk (negatif)
 
         # --- VARIABEL PEREKAMAN DATA ---
         self.is_recording = False
         self.rec_start_time = 0.0
         self.last_shift_time_ms = 0.0
-        self.frame_center_x = 160 
-        self.frame_center_y = 120 
-        self.pixel_deadband = 16  
+        self.frame_center_x = 160
+        self.frame_center_y = 120
+        self.pixel_deadband = 16
 
-        # Frame Skipping 
+        # Frame Skipping (process_every_n_frames declared as a parameter above)
         self.frame_count = 0
-        self.process_every_n_frames = 2 
 
         # --- Komunikasi ROS 2 ---
         from rclpy.qos import ReliabilityPolicy, HistoryPolicy
-        
+
         qos_profile_cam = QoSProfile(
             reliability=ReliabilityPolicy.BEST_EFFORT,
             history=HistoryPolicy.KEEP_LAST,
             depth=1
         )
-        
+
         self.image_subscription = self.create_subscription(
             Image, '/image_raw', self.image_callback, qos_profile_cam)
-        
+
         self.trigger_sub = self.create_subscription(
             Bool, '/experiment/trigger', self.trigger_callback, 10)
-        
+
         self.gaze_metrics_pub = self.create_publisher(
             String, '/experiment/gaze_metrics', 10)
-        
+
         qos_profile = QoSProfile(depth=10, durability=DurabilityPolicy.TRANSIENT_LOCAL)
 
         self.image_publisher = self.create_publisher(
             Image, '/gaze_model/annotated_image', qos_profile)
-        
+
         self.center_pub_ = self.create_publisher(
-            CircleSetStamped, 
-            '/ball_detector_node/circle_set', 
+            CircleSetStamped,
+            '/ball_detector_node/circle_set',
             10)
 
         self.head_pub = self.create_publisher(
@@ -167,12 +202,62 @@ class FuzzyGazeNode(Node):
             10)
 
         self.set_module_client = self.create_client(SetModule, '/robotis/set_present_ctrl_modules')
-        
+
         self.direct_pub = self.create_publisher(
             JointState,
             '/robotis/set_joint_states',
             10)
-        
+
+        # --- [AUDIO] Experimental condition switch ---
+        # audio_mode:
+        #   'off'           -> Baseline. Behaviour identical to the visual-only node.
+        #   'fusion'        -> audio DoA can flag a visible person as speaking.
+        #   'fusion_search' -> fusion + head pans toward unmatched (off-camera) speech.
+        # mic_mount:
+        #   'body' -> mic array fixed to the torso; DoA is in the body frame.
+        #   'head' -> mic array moves with the head; DoA is in the camera frame.
+        self.declare_parameter('audio_mode', 'off')
+        self.declare_parameter('mic_mount', 'body')
+        self.declare_parameter('camera_hfov_deg', 78.0)  # MEASURE the real horizontal FOV
+        self.declare_parameter('audio_match_tolerance_deg', 15.0)
+        self.declare_parameter('audio_cue_timeout_sec', 0.5)
+        self.declare_parameter('audio_search_gain', 0.08)
+
+        self.audio_mode = self.get_parameter('audio_mode').value
+        self.mic_mount = self.get_parameter('mic_mount').value
+        self.camera_hfov_deg = self.get_parameter('camera_hfov_deg').value
+        self.audio_match_tolerance_deg = self.get_parameter('audio_match_tolerance_deg').value
+        self.audio_cue_timeout_sec = self.get_parameter('audio_cue_timeout_sec').value
+        self.audio_search_gain = self.get_parameter('audio_search_gain').value
+
+        if self.audio_mode not in ('off', 'fusion', 'fusion_search'):
+            self.get_logger().error(f"audio_mode '{self.audio_mode}' tidak dikenal -> pakai 'off'.")
+            self.audio_mode = 'off'
+        if self.mic_mount not in ('body', 'head'):
+            self.get_logger().error(f"mic_mount '{self.mic_mount}' tidak dikenal -> pakai 'body'.")
+            self.mic_mount = 'body'
+        if self.audio_mode != 'off' and not AUDIO_MSGS_AVAILABLE:
+            self.get_logger().error("audio_gaze_msgs tidak ditemukan -> audio_mode dipaksa 'off' (Baseline).")
+            self.audio_mode = 'off'
+
+        self.latest_audio_cue = None
+        self.latest_audio_cue_time = 0.0
+        self.audio_search_active = False
+
+        if self.audio_mode != 'off':
+            self.audio_sub = self.create_subscription(
+                AudioCue, '/audio/cue', self.audio_callback, 10)
+
+        self.get_logger().info(
+            f"[AUDIO] audio_mode={self.audio_mode}, mic_mount={self.mic_mount}, "
+            f"hfov={self.camera_hfov_deg} deg, tol={self.audio_match_tolerance_deg} deg")
+
+        # --- [SIM] Webots head controller expects one Float64 topic per joint ---
+        if self.simulation_mode:
+            self.sim_pan_pub = self.create_publisher(Float64, '/robotis_op3/head_pan_position/command', 10)
+            self.sim_tilt_pub = self.create_publisher(Float64, '/robotis_op3/head_tilt_position/command', 10)
+            self.get_logger().info('[SIM] SIMULATION MODE aktif: perintah kepala juga dikirim ke Webots.')
+
     # --- [MODIFIKASI] Fungsi Setup Kamera Logitech Brio Lebih Agresif ---
     def setup_logitech_brio_fov(self):
         """Mengatur FOV kamera Logitech Brio ke mode Wide & Reset Posisi"""
@@ -187,9 +272,9 @@ class FuzzyGazeNode(Node):
                 ['v4l2-ctl', '-d', '/dev/video0', '--set-ctrl=exposure_absolute=150'], # Atur nilai manual (ubah jika masih gelap/terang)
                 ['v4l2-ctl', '-d', '/dev/video0', '--set-ctrl=backlight_compensation=0'] # Matikan agar tidak harsh
             ]
-            
+
             self.get_logger().info("Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...")
-            
+
             for cmd in commands:
                 subprocess.run(
                     cmd,
@@ -211,6 +296,54 @@ class FuzzyGazeNode(Node):
             self.is_recording = False
             self.get_logger().warn(">>> DATA RECORDING STOPPED <<<")
 
+    # --- [AUDIO] Audio cue input ---
+    def audio_callback(self, msg):
+        self.latest_audio_cue = msg
+        self.latest_audio_cue_time = time.time()
+
+    def get_active_audio_cue(self):
+        """Latest AudioCue if it is speech and not stale, else None.
+        Always None in Baseline (no subscription exists)."""
+        if self.audio_mode == 'off' or self.latest_audio_cue is None:
+            return None
+        if not self.latest_audio_cue.is_speech:
+            return None
+        if time.time() - self.latest_audio_cue_time > self.audio_cue_timeout_sec:
+            return None
+        return self.latest_audio_cue
+
+    # --- [AUDIO] Angle helpers ---
+    # Convention everywhere (same as AudioCue.direction_deg):
+    #   0 = straight ahead, negative = left, positive = right.
+    # Pan sign on this robot: negative pan = head turned RIGHT
+    # (see pan_dir = -1 in track_face_smooth), so head direction = -degrees(pan).
+    def head_azimuth_deg(self):
+        """Where the head physically points, in the body frame (measured, not commanded)."""
+        # [SIM] Webots may not stream present_joint_states while moving, so use
+        # the commanded pan there (position servos track it closely).
+        pan = self.current_pan if self.simulation_mode else self.actual_pan
+        return -math.degrees(pan)
+
+    def camera_azimuth_deg(self, person_center_x, frame_width):
+        """Person's horizontal angle relative to the camera centre (linear FOV mapping)."""
+        norm_offset = (person_center_x - (frame_width / 2.0)) / (frame_width / 2.0)  # -1..1
+        return norm_offset * (self.camera_hfov_deg / 2.0)
+
+    def person_azimuth_deg(self, person_center_x, frame_width):
+        """Person's angle expressed in the SAME frame as the audio DoA.
+        Body-mounted mic: add where the head is pointing (fixes the frame
+        mismatch when the head is not centred). Head-mounted mic: camera
+        frame already matches."""
+        cam_deg = self.camera_azimuth_deg(person_center_x, frame_width)
+        if self.mic_mount == 'body':
+            return self.head_azimuth_deg() + cam_deg
+        return cam_deg
+
+    @staticmethod
+    def angle_diff_deg(a, b):
+        """Smallest absolute difference between two angles, handling +-180 wrap."""
+        return abs((a - b + 180.0) % 360.0 - 180.0)
+
     # --- FUNGSI SINKRONISASI POSISI ---
     def joint_state_callback(self, msg):
         try:
@@ -219,36 +352,47 @@ class FuzzyGazeNode(Node):
                 idx_tilt = msg.name.index('head_tilt')
                 self.actual_pan = msg.position[idx_pan]
                 self.actual_tilt = msg.position[idx_tilt]
-                
+
                 if not self.is_initialized:
                     # Cegah inisialisasi menggunakan data kosong (0.0) dari ROS publisher saat awal menyala
-                    if abs(self.actual_tilt) < 0.01 and abs(self.actual_pan) < 0.01:
+                    if abs(self.actual_tilt) < 0.01 and abs(self.actual_pan) < 0.01 and not self.simulation_mode:
                         return
-                        
+
+                    # [SIM] No C++ head module in Webots: sync and start directly.
+                    if self.simulation_mode:
+                        self.current_pan = self.actual_pan
+                        self.current_tilt = self.actual_tilt
+                        self.target_pan = self.current_pan
+                        self.target_tilt = self.current_tilt
+                        self.tilt_center = self.actual_tilt
+                        self.is_initialized = True
+                        self.get_logger().info(f'[SIM] SYNC OK: Pan={self.current_pan:.2f}, Tilt={self.current_tilt:.2f}')
+                        return
+
                     self.current_pan = self.actual_pan
                     self.current_tilt = self.actual_tilt
                     self.target_pan = self.current_pan
                     self.target_tilt = self.current_tilt
                     self.tilt_center = self.actual_tilt  # Simpan posisi netral tilt dari motor
-                    
+
                     # --- [BUGFIX ROBOTIS FRAMEWORK] ---
                     # Matikan modul ke 'none', tembak posisi langsung agar C++ memory reset, lalu aktifkan lagi
                     req_none = SetModule.Request()
                     req_none.module_name = 'none'
                     self.set_module_client.call_async(req_none)
-                    
+
                     import time
                     time.sleep(0.1)
-                    
+
                     init_msg = JointState()
                     init_msg.name = ['head_pan', 'head_tilt']
                     init_msg.position = [float(self.current_pan), float(self.current_tilt)]
                     self.direct_pub.publish(init_msg)
-                    
+
                     time.sleep(0.1)
-                    
+
                     self.activate_head_module()
-                    
+
                     self.is_initialized = True
                     self.get_logger().info(f'SYNC OK (C++ Module): Start from Pan={self.current_pan:.2f}, Tilt={self.current_tilt:.2f}')
         except ValueError:
@@ -276,11 +420,11 @@ class FuzzyGazeNode(Node):
     def image_callback(self, msg):
         if not self.is_initialized:
             return
-        
+
         # JIKA SEDANG MENGANGGUK, BYPASS DETEKSI
         if self.is_nodding:
             self.process_nodding_animation()
-            return 
+            return
 
         # Frame Skipping Logic
         self.frame_count += 1
@@ -293,23 +437,28 @@ class FuzzyGazeNode(Node):
             frame_raw = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
         except Exception as e:
             return
-        
+
         frame = cv2.resize(frame_raw, (320, 240))
         frame_height, frame_width, _ = frame.shape
-        
+
         self.frame_center_x = frame_width / 2
         self.frame_center_y = frame_height / 2
-        
+
         # Deadband 10%
-        self.pixel_deadband = 0.10 * self.frame_center_x 
+        self.pixel_deadband = 0.10 * self.frame_center_x
 
         image_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        yolo_results = self.yolo_model.track(image_rgb, classes=0, conf=0.5, persist=True, verbose=False)
-        
+        yolo_results = self.yolo_model.track(image_rgb, classes=0, conf=self.yolo_conf_threshold, persist=True, verbose=False)
+
         detected_people = []
         participants_profile = []
         metric_pixel_error = -1
         metric_on_target = 0
+
+        # --- [AUDIO] Speech cue for this frame (always None in Baseline) ---
+        active_audio_cue = self.get_active_audio_cue()
+        audio_matched_any_person = False
+        audio_n_matched = 0
 
         if yolo_results[0].boxes is not None and yolo_results[0].boxes.id is not None:
             boxes = yolo_results[0].boxes.xyxy.cpu().numpy()
@@ -317,22 +466,22 @@ class FuzzyGazeNode(Node):
 
             for box, track_id in zip(boxes, ids):
                 x1, y1, x2, y2 = map(int, box)
-                padding = 10 
+                padding = 10
                 x1_pad, y1_pad = max(0, x1 - padding), max(0, y1 - padding)
                 x2_pad, y2_pad = min(frame_width, x2 + padding), min(frame_height, y2 + padding)
-                
+
                 person_crop_rgb = image_rgb[y1_pad:y2_pad, x1_pad:x2_pad]
                 if person_crop_rgb.size == 0: continue
 
                 results = self.holistic.process(person_crop_rgb)
                 cues, lip_distance = self.extract_cues(results)
-                
+
                 detected_people.append({
                     'id': int(track_id),
-                    'cues': cues, 
+                    'cues': cues,
                     'bbox_yolo': (x1, y1, x2, y2),
                     'crop_bbox': (x1_pad, y1_pad, x2_pad, y2_pad),
-                    'score': 0, 
+                    'score': 0,
                     'results_mp': results,
                     'lip_distance': lip_distance
                 })
@@ -344,23 +493,38 @@ class FuzzyGazeNode(Node):
             for p in detected_people:
                 area = (p['bbox_yolo'][2] - p['bbox_yolo'][0]) * (p['bbox_yolo'][3] - p['bbox_yolo'][1])
                 p['cues']['proximity'] = area / max_area
-                
+
                 x1, _, x2, _ = p['bbox_yolo']
                 person_center_x = (x1 + x2) / 2
                 angle_value = abs(person_center_x - (frame_width / 2)) / (frame_width / 2)
                 p['cues']['angle'] = min(angle_value, 1.0)
-                
+
                 p_id = p['id']
                 if p_id not in self.person_histories:
                     self.person_histories[p_id] = deque(maxlen=10)
                 self.person_histories[p_id].append(p['lip_distance'])
-                
+
                 if len(self.person_histories[p_id]) == 10:
                     variance = np.var(list(self.person_histories[p_id]))
-                    p['cues']['speech'] = 1 if variance > 0.00008 else 0
+                    visual_speech = 1 if variance > 0.00008 else 0
                 else:
-                    p['cues']['speech'] = 0
-                
+                    visual_speech = 0
+
+                # --- [AUDIO] Match this person's direction against the audio DoA ---
+                audio_speech = 0
+                p['azimuth_deg'] = self.person_azimuth_deg(person_center_x, frame_width)
+                if active_audio_cue is not None:
+                    diff = self.angle_diff_deg(p['azimuth_deg'], active_audio_cue.direction_deg)
+                    if diff <= self.audio_match_tolerance_deg:
+                        audio_speech = 1
+                        audio_n_matched += 1
+
+                p['cues']['visual_speech'] = visual_speech
+                p['cues']['audio_speech'] = audio_speech
+                # Fused input to the UNCHANGED FIS. In Baseline audio_speech is
+                # always 0, so this is exactly the original visual-only value.
+                p['cues']['speech'] = 1 if (visual_speech or audio_speech) else 0
+
                 self.fis_controller.input['proximity'] = p['cues']['proximity']
                 self.fis_controller.input['speech_status'] = p['cues']['speech']
                 self.fis_controller.input['pointing_gesture'] = p['cues']['pointing']
@@ -368,7 +532,7 @@ class FuzzyGazeNode(Node):
                 self.fis_controller.input['body_orientation'] = p['cues']['body_orientation']
                 self.fis_controller.input['direct_gaze'] = p['cues']['direct_gaze']
                 self.fis_controller.input['angle'] = p['cues']['angle']
-                
+
                 self.fis_controller.compute()
                 raw_score = self.fis_controller.output['priority']
 
@@ -376,10 +540,10 @@ class FuzzyGazeNode(Node):
                     self.score_history[p_id] = raw_score
                 else:
                     self.score_history[p_id] = (self.alpha_score * raw_score) + ((1 - self.alpha_score) * self.score_history[p_id])
-                p['score'] = self.score_history[p_id] 
+                p['score'] = self.score_history[p_id]
 
             sorted_people = sorted(detected_people, key=lambda p: p['score'], reverse=True)
-            
+
             for p in sorted_people:
                 x1, _, x2, _ = p['bbox_yolo']
                 p_center_x = (x1 + x2) / 2
@@ -388,8 +552,13 @@ class FuzzyGazeNode(Node):
                     "id": int(p['id']),
                     "norm_x": round(norm_x, 3),
                     "score": round(p['score'], 3),
-                    "is_speaking": bool(p['cues'].get('speech', 0))
+                    "is_speaking": bool(p['cues'].get('speech', 0)),
+                    "visual_speech": bool(p['cues'].get('visual_speech', 0)),
+                    "audio_speech": bool(p['cues'].get('audio_speech', 0)),
+                    "azimuth_deg": round(p.get('azimuth_deg', 0.0), 1)
                 })
+
+            audio_matched_any_person = audio_n_matched > 0
 
             potential_winner = sorted_people[0]
             current_time = time.time()
@@ -398,25 +567,25 @@ class FuzzyGazeNode(Node):
             if self.current_target_id != potential_winner['id']:
                 self.current_target_id = potential_winner['id']
                 self.last_target_switch_time = current_time
-                self.tracking_start_time = current_time 
+                self.tracking_start_time = current_time
                 # Reset status nodding
                 self.stable_start_time = current_time
                 self.is_stable_now = False
                 self.has_nodded_for_target = False
-            
+
             for rank, p in enumerate(sorted_people):
                 x1, y1, x2, y2 = p['bbox_yolo']
                 is_target = (p['id'] == self.current_target_id)
                 color = (0, 0, 255) if is_target else (PRIORITY_COLORS[rank] if rank < len(PRIORITY_COLORS) else DEFAULT_COLOR)
-                
+
                 self.draw_landmarks_with_overlay(frame, p['results_mp'], p['crop_bbox'])
                 cv2.rectangle(frame, (x1, y1), (x2, y2), color, 2)
-                
+
                 label = f"ID:{p['id']} | S:{p['score']:.2f}"
-                
+
                 if is_target:
                     label = f"TARGET | S:{p['score']:.2f}"
-                    
+
                     face_center_x = None
                     face_center_y = None
 
@@ -462,27 +631,45 @@ class FuzzyGazeNode(Node):
 
                     raw_norm_x = (face_center_x / frame_width) * 2.0 - 1.0
                     raw_norm_y = (face_center_y / frame_height) * 2.0 - 1.0
-                    
+
                     # [FILTER TAHAP 1: Koordinat Wajah]
                     smooth_x = (self.alpha_coord * raw_norm_x) + ((1 - self.alpha_coord) * self.prev_norm_x)
                     smooth_y = (self.alpha_coord * raw_norm_y) + ((1 - self.alpha_coord) * self.prev_norm_y)
-                    
+
                     self.prev_norm_x, self.prev_norm_y = smooth_x, smooth_y
 
                     self.publish_coordinates(smooth_x, smooth_y, 0.0, msg.header)
                     self.track_face_smooth(smooth_x, smooth_y)
-                
+
                 (w, h), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 2)
                 cv2.rectangle(frame, (x1, y1 - h - 10), (x1 + w, y1), color, -1)
                 cv2.putText(frame, label, (x1, y1 - 5), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (0, 0, 0), 1)
+
+        # --- [AUDIO] Turn toward off-camera speech (fusion_search only) ---
+        # Speech was heard but matches NO visible person. Runs after normal
+        # tracking, so unmatched speech takes priority for the pan joint.
+        should_search = (
+            self.audio_mode == 'fusion_search'
+            and active_audio_cue is not None
+            and not audio_matched_any_person
+        )
+        if should_search:
+            if not self.audio_search_active:
+                self.get_logger().info(
+                    f'[AUDIO SEARCH] Menoleh ke suara di {active_audio_cue.direction_deg:.1f} deg.')
+                self.audio_search_active = True
+            self.pan_search_toward_audio(active_audio_cue.direction_deg)
+        elif self.audio_search_active:
+            self.get_logger().info('[AUDIO SEARCH] Selesai -> kembali ke tracking normal.')
+            self.audio_search_active = False
 
         if self.is_recording:
             proc_end = time.perf_counter()
             latency_ms = (proc_end - proc_start) * 1000
             fps = 1.0 / (proc_end - proc_start) if (proc_end - proc_start) > 0 else 0
-            
+
             timestamp = time.time() - self.rec_start_time
-            
+
             metrics = {
                 "timestamp_sec": round(timestamp, 3),
                 "ai_latency_ms": round(latency_ms, 2),
@@ -494,7 +681,18 @@ class FuzzyGazeNode(Node):
                 "command_tilt": round(self.current_tilt, 4),
                 "actual_pan": round(self.actual_pan, 4),
                 "actual_tilt": round(self.actual_tilt, 4),
-                "participants": participants_profile
+                "participants": participants_profile,
+                # --- [AUDIO] Condition label + audio state (present in every mode,
+                #     so Baseline and Proposed bags share one schema) ---
+                "simulation_mode": self.simulation_mode,
+                "audio_mode": self.audio_mode,
+                "mic_mount": self.mic_mount,
+                "audio_active": active_audio_cue is not None,
+                "audio_direction_deg": round(active_audio_cue.direction_deg, 1) if active_audio_cue is not None else None,
+                "audio_matched_any": audio_matched_any_person,
+                "audio_n_matched": audio_n_matched,
+                "audio_search_active": self.audio_search_active,
+                "head_azimuth_deg": round(self.head_azimuth_deg(), 1)
             }
 
             msg_metrics = String()
@@ -505,7 +703,7 @@ class FuzzyGazeNode(Node):
             # --- [MODIFIKASI] Brightness untuk tampilan RQT ---
             # Meningkatkan kecerahan secara signifikan (beta=60) agar terlihat jelas di RQT
             frame_viz = cv2.convertScaleAbs(frame, alpha=1.0, beta=self.viz_brightness)
-            
+
             annotated_msg = self.bridge.cv2_to_imgmsg(frame_viz, 'bgr8')
             annotated_msg.header = msg.header
             self.image_publisher.publish(annotated_msg)
@@ -517,10 +715,10 @@ class FuzzyGazeNode(Node):
     def process_nodding_animation(self):
         """Fungsi khusus animasi anggukan yang smooth"""
         elapsed = time.time() - self.nod_start_time
-        
+
         # Fase 1: Mengangguk ke bawah (Arah negatif adalah ke bawah: -0.6 rad)
         if elapsed < 0.5:
-            self.target_tilt = self.nod_base_tilt - 0.6 
+            self.target_tilt = self.nod_base_tilt - 0.6
         # Fase 2: Kembali naik
         elif elapsed < 1.0:
             self.target_tilt = self.nod_base_tilt
@@ -528,13 +726,13 @@ class FuzzyGazeNode(Node):
             self.is_nodding = False
             self.get_logger().info("--- Selesai Mengangguk (Kuat & Smooth) ---")
             return
-            
+
         # Gunakan filter eksponensial (sama dengan Gaze) agar gerakannya se-smooth Gaze!
         self.current_tilt = (self.servo_alpha * self.target_tilt) + ((1 - self.servo_alpha) * self.current_tilt)
-        
+
         # Clamp batas aman
         self.current_tilt = max(self.tilt_center - self.tilt_range_down, min(self.tilt_center + self.tilt_range_up, self.current_tilt))
-        
+
         # Kirim ke motor
         msg = JointState()
         msg.header = Header()
@@ -542,6 +740,7 @@ class FuzzyGazeNode(Node):
         msg.name = ['head_pan', 'head_tilt']
         msg.position = [float(self.current_pan), float(self.current_tilt)]
         self.head_pub.publish(msg)
+        self.publish_sim_head(self.current_pan, self.current_tilt)  # [SIM]
 
     def track_face_smooth(self, error_x, error_y):
         error_magnitude = math.sqrt(error_x**2 + error_y**2)
@@ -549,12 +748,12 @@ class FuzzyGazeNode(Node):
         # [TUNING 4: BALANCE] DEADBAND 10%
         DEADBAND = 0.10
         if error_magnitude < DEADBAND:
-            return 
+            return
 
         # [TUNING 3: SPEED] GAIN ASLI (QoS depth=1 sudah mengatasi overshoot)
         MIN_GAIN = 0.03
         MAX_GAIN = 0.20
-        
+
         base_gain = MIN_GAIN + (error_magnitude * (MAX_GAIN - MIN_GAIN))
         base_gain = min(base_gain, MAX_GAIN)
 
@@ -569,8 +768,8 @@ class FuzzyGazeNode(Node):
 
         pan_step = (error_x * final_gain * self.pan_dir)
         # [SPEED UP TILT]: Dikalikan 1.5x agar tilt lebih responsif dan gesit mengejar wajah
-        tilt_step = (error_y * final_gain * self.tilt_dir) * 1.5 
-        
+        tilt_step = (error_y * final_gain * self.tilt_dir) * 1.5
+
         self.target_pan = self.current_pan + pan_step
         self.target_tilt = self.current_tilt + tilt_step
 
@@ -581,7 +780,7 @@ class FuzzyGazeNode(Node):
         # Clamp batas aman
         self.current_pan = max(-1.4, min(1.4, self.current_pan))
         self.current_tilt = max(self.tilt_center - self.tilt_range_down, min(self.tilt_center + self.tilt_range_up, self.current_tilt))
-        
+
         self.target_pan = self.current_pan
         self.target_tilt = self.current_tilt
 
@@ -591,13 +790,49 @@ class FuzzyGazeNode(Node):
         joint_msg.header.stamp = self.get_clock().now().to_msg()
         joint_msg.name = ['head_pan', 'head_tilt']
         joint_msg.position = [float(self.current_pan), float(self.current_tilt)]
-        
+
         self.head_pub.publish(joint_msg)
+        self.publish_sim_head(self.current_pan, self.current_tilt)  # [SIM]
+
+    # --- [AUDIO] Pan toward unmatched speech ---
+    def pan_search_toward_audio(self, direction_deg):
+        """Move the pan joint toward a speech direction nobody visible matches.
+        Tilt is untouched: a horizontal mic array gives no elevation."""
+        if self.mic_mount == 'body':
+            # DoA is already in the body frame -> absolute pan target.
+            target_pan = -math.radians(direction_deg)
+        else:
+            # DoA is relative to where the head points -> offset from the current pose.
+            target_pan = self.actual_pan - math.radians(direction_deg)
+        target_pan = max(-1.4, min(1.4, target_pan))
+
+        error = target_pan - self.current_pan
+        if abs(error) < 0.03:  # ~1.7 deg: close enough, hold instead of jittering
+            return
+
+        self.current_pan += error * self.audio_search_gain
+        self.current_pan = max(-1.4, min(1.4, self.current_pan))
+        self.target_pan = self.current_pan
+
+        joint_msg = JointState()
+        joint_msg.header = Header()
+        joint_msg.header.stamp = self.get_clock().now().to_msg()
+        joint_msg.name = ['head_pan', 'head_tilt']
+        joint_msg.position = [float(self.current_pan), float(self.current_tilt)]
+        self.head_pub.publish(joint_msg)
+        self.publish_sim_head(self.current_pan, self.current_tilt)  # [SIM]
+
+    # --- [SIM] Mirror a head command to Webots (does nothing on the real robot) ---
+    def publish_sim_head(self, pan, tilt):
+        if not self.simulation_mode:
+            return
+        self.sim_pan_pub.publish(Float64(data=float(pan)))
+        self.sim_tilt_pub.publish(Float64(data=float(tilt)))
 
     def publish_coordinates(self, x, y, z, header):
         msg = CircleSetStamped()
         msg.header.stamp = header.stamp
-        msg.header.frame_id = header.frame_id 
+        msg.header.frame_id = header.frame_id
         circle_point = Point()
         circle_point.x, circle_point.y, circle_point.z = float(x), float(y), float(z)
         msg.circles.append(circle_point)
@@ -654,26 +889,26 @@ class FuzzyGazeNode(Node):
     def extract_cues(self, person_results):
         cues = {"speech": 0, "pointing": 0, "waving": 0, "body_orientation": 0, "direct_gaze": 0}
         if not person_results.pose_landmarks or person_results.pose_landmarks.landmark[0].visibility < 0.5:
-            return cues, 0 
+            return cues, 0
 
         pose_lm = person_results.pose_landmarks.landmark
         left_shoulder, right_shoulder = pose_lm[mp_pose.PoseLandmark.LEFT_SHOULDER], pose_lm[mp_pose.PoseLandmark.RIGHT_SHOULDER]
         if left_shoulder.visibility > 0.6 and right_shoulder.visibility > 0.6 and abs(left_shoulder.y - right_shoulder.y) < 0.15:
             cues["body_orientation"] = 1
-        
+
         lip_distance = 0
         if person_results.face_landmarks:
             face_lm = person_results.face_landmarks.landmark
             nose = face_lm[1]
             if 0.2 < nose.x < 0.8: cues["direct_gaze"] = 1
             lip_distance = abs(face_lm[13].y - face_lm[14].y)
-        
+
         for hand_id, hand_landmarks in enumerate([person_results.left_hand_landmarks, person_results.right_hand_landmarks]):
             if hand_landmarks:
                 lm = hand_landmarks.landmark
                 if lm[8].y < lm[6].y and lm[12].y > lm[10].y:
                     cues["pointing"] = 1
-                
+
                 shoulder_lm = pose_lm[mp_pose.PoseLandmark.LEFT_SHOULDER] if hand_id == 0 else pose_lm[mp_pose.PoseLandmark.RIGHT_SHOULDER]
                 if shoulder_lm.visibility > 0.5:
                     if (lm[0].y < shoulder_lm.y) and (lm[8].y < lm[6].y and lm[20].y < lm[18].y):
@@ -684,8 +919,8 @@ class FuzzyGazeNode(Node):
         x1, y1, x2, y2 = crop_bbox
         if x1 >= x2 or y1 >= y2: return
         frame_crop = main_frame[y1:y2, x1:x2]
-        if frame_crop.size == 0: return 
-        
+        if frame_crop.size == 0: return
+
         for landmark_type, connections in [
             ('pose_landmarks', mp_holistic.POSE_CONNECTIONS),
             ('left_hand_landmarks', mp_holistic.HAND_CONNECTIONS),
@@ -712,7 +947,7 @@ class FuzzyGazeNode(Node):
 def main(args=None):
     rclpy.init(args=args)
     try:
-        node = FuzzyGazeNode() 
+        node = FuzzyGazeNode()
         rclpy.spin(node)
     except FileNotFoundError:
         print('Gagal menemukan file model YOLO. Node berhenti.')

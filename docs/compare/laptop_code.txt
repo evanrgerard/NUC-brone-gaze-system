@@ -1,0 +1,193 @@
+# code map: main.py
+
+## Imports (30)
+  ament_index_python.packages.get_package_share_directory
+  audio_gaze_msgs.msg.AudioCue
+  collections.deque
+  csv
+  cv2
+  cv_bridge.CvBridge
+  datetime.datetime
+  geometry_msgs.msg.Point
+  json
+  math
+  mediapipe
+  numpy
+  op3_ball_detector_msgs.msg.CircleSetStamped
+  os
+  rclpy
+  rclpy.node.Node
+  rclpy.qos.DurabilityPolicy
+  rclpy.qos.QoSProfile
+  robotis_controller_msgs.srv.SetModule
+  sensor_msgs.msg.Image
+  sensor_msgs.msg.JointState
+  skfuzzy
+  skfuzzy.control
+  std_msgs.msg.Bool
+  std_msgs.msg.Float64
+  std_msgs.msg.Header
+  std_msgs.msg.String
+  subprocess
+  time
+  ultralytics.YOLO
+
+## Classes / methods (22)
+  FuzzyGazeNode.__init__()
+  FuzzyGazeNode.activate_head_module()
+  FuzzyGazeNode.audio_callback(msg)
+  FuzzyGazeNode.create_fuzzy_controller()
+  FuzzyGazeNode.destroy_node()
+  FuzzyGazeNode.draw_landmarks_with_overlay(main_frame, mp_results, crop_bbox)
+  FuzzyGazeNode.extract_cues(person_results)
+  FuzzyGazeNode.get_active_audio_cue()
+  FuzzyGazeNode.image_callback(msg)
+  FuzzyGazeNode.joint_state_callback(msg)
+  FuzzyGazeNode.pan_search_toward_audio(direction_deg)
+  FuzzyGazeNode.pixel_x_to_azimuth_deg(person_center_x, frame_width)
+  FuzzyGazeNode.process_nodding_animation()
+  FuzzyGazeNode.publish_coordinates(x, y, z, header)
+  FuzzyGazeNode.publish_head_command(pan, tilt)
+  FuzzyGazeNode.publish_telemetry(fps, latency_ms, detected_people, audio_matched_any_person)
+  FuzzyGazeNode.recenter_head_smooth()
+  FuzzyGazeNode.save_data_to_csv()
+  FuzzyGazeNode.service_callback(future)
+  FuzzyGazeNode.setup_logitech_brio_fov()
+  FuzzyGazeNode.track_face_smooth(error_x, error_y)
+  FuzzyGazeNode.trigger_callback(msg)
+
+## ROS parameters (11)
+  'audio_cue_timeout_sec' default=0.5
+  'audio_match_tolerance_deg' default=15.0
+  'audio_search_gain' default=0.08
+  'camera_hfov_deg' default=78.0
+  'enable_audio_search' default=True
+  'lost_target_recenter_delay_sec' default=1.5
+  'mediapipe_min_detection_confidence' default=0.5
+  'simulation_mode' default=False
+  'viz_brightness' default=60
+  'yolo_conf_threshold' default=0.5
+  'yolo_model_path' default='yolo11s.pt'
+
+## Publishers (6)
+  '/ball_detector_node/circle_set'  [CircleSetStamped]
+  '/gaze_model/annotated_image'  [Image]
+  '/gaze_model/telemetry'  [String]
+  '/robotis/head_control/set_joint_states'  [JointState]
+  '/robotis_op3/head_pan_position/command'  [Float64]
+  '/robotis_op3/head_tilt_position/command'  [Float64]
+
+## Subscriptions (4)
+  '/audio/cue'  [AudioCue] -> self.audio_callback
+  '/experiment/trigger'  [Bool] -> self.trigger_callback
+  '/image_raw'  [Image] -> self.image_callback
+  '/robotis/present_joint_states'  [JointState] -> self.joint_state_callback
+
+## Service clients (1)
+  '/robotis/set_present_ctrl_modules'  [SetModule]
+
+## Tuning constants (self.x = value) (40)
+  self._audio_search_active = False
+  self._audio_search_active = True
+  self.alpha_coord = 0.15
+  self.alpha_score = 0.2
+  self.current_pan = 0.0
+  self.current_target_id = None
+  self.current_tilt = 0.0
+  self.frame_center_x = 160
+  self.frame_center_y = 120
+  self.frame_count = 0
+  self.has_nodded_for_target = False
+  self.has_nodded_for_target = True
+  self.is_initialized = False
+  self.is_initialized = True
+  self.is_nodding = False
+  self.is_nodding = True
+  self.is_recording = False
+  self.is_recording = True
+  self.is_stable_now = False
+  self.is_stable_now = True
+  self.last_target_id_check = None
+  self.last_target_switch_time = 0.0
+  self.latest_audio_cue = None
+  self.latest_audio_cue_time = 0.0
+  self.min_switch_delay = 1.0
+  self.nod_base_tilt = 0.0
+  self.nod_start_time = 0.0
+  self.pan_dir = -1
+  self.pixel_deadband = 16
+  self.prev_norm_x = 0.0
+  self.prev_norm_y = 0.0
+  self.prev_norm_z = 0.0
+  self.process_every_n_frames = 2
+  self.ramp_duration = 0.3
+  self.rec_start_time = 0.0
+  self.servo_alpha = 0.3
+  self.stable_start_time = 0.0
+  self.target_pan = 0.0
+  self.target_tilt = 0.0
+  self.tracking_start_time = 0.0
+
+## Keyword constants in calls (15)
+  DrawingSpec(circle_radius=1)
+  DrawingSpec(thickness=1)
+  Holistic(refine_face_landmarks=True)
+  QoSProfile(depth=10)
+  convertScaleAbs(alpha=1.0)
+  deque(maxlen=10)
+  draw_landmarks(landmark_drawing_spec=None)
+  open(mode='w')
+  open(newline='')
+  run(timeout=1.0)
+  sorted(reverse=True)
+  track(classes=0)
+  track(persist=True)
+  track(verbose=False)
+  wait_for_service(timeout_sec=2.0)
+
+## FIS variables (8)
+  Antecedent: 'angle' universe=np.arange(0, 1.01, 0.01)
+  Antecedent: 'body_orientation' universe=np.arange(0, 2, 1)
+  Antecedent: 'direct_gaze' universe=np.arange(0, 2, 1)
+  Antecedent: 'pointing_gesture' universe=np.arange(0, 2, 1)
+  Antecedent: 'proximity' universe=np.arange(0, 1.01, 0.01)
+  Antecedent: 'speech_status' universe=np.arange(0, 2, 1)
+  Antecedent: 'waving_gesture' universe=np.arange(0, 2, 1)
+  Consequent: 'priority' universe=np.arange(0, 1.01, 0.01)
+
+## FIS membership functions (20)
+  angle['Center'] = trimf([0, 0, 0.3])
+  angle['Edge'] = trimf([0.7, 1.0, 1.0])
+  angle['Mid'] = trimf([0.2, 0.5, 0.8])
+  body_orientation['Away'] = trimf([0, 0, 1])
+  body_orientation['Facing'] = trimf([0, 1, 1])
+  direct_gaze['Direct'] = trimf([0, 1, 1])
+  direct_gaze['Indirect'] = trimf([0, 0, 1])
+  pointing_gesture['Not_Pointing'] = trimf([0, 0, 1])
+  pointing_gesture['Pointing'] = trimf([0, 1, 1])
+  priority['High'] = trimf([0.7, 0.85, 1.0])
+  priority['Low'] = trimf([0.1, 0.3, 0.5])
+  priority['Medium'] = trimf([0.4, 0.6, 0.8])
+  priority['Very_High'] = trimf([0.9, 1.0, 1.0])
+  priority['Very_Low'] = trimf([0, 0, 0.2])
+  proximity['Close'] = trimf([0.5, 1.0, 1.0])
+  proximity['Far'] = trimf([0, 0, 0.6])
+  speech_status['Not_Speaking'] = trimf([0, 0, 1])
+  speech_status['Speaking'] = trimf([0, 1, 1])
+  waving_gesture['Not_Waving'] = trimf([0, 0, 1])
+  waving_gesture['Waving'] = trimf([0, 1, 1])
+
+## FIS rules (in order) (12)
+  proximity['Close'] & (body_orientation['Away'] | direct_gaze['Indirect']) -> priority['Low']
+  direct_gaze['Direct'] -> priority['Medium']
+  speech_status['Speaking'] -> priority['Very_High']
+  speech_status['Speaking'] & proximity['Close'] -> priority['Very_High']
+  (pointing_gesture['Pointing'] | waving_gesture['Waving']) & proximity['Close'] -> priority['High']
+  proximity['Close'] & direct_gaze['Direct'] & angle['Center'] -> priority['High']
+  pointing_gesture['Pointing'] | waving_gesture['Waving'] -> priority['Medium']
+  proximity['Close'] & body_orientation['Facing'] -> priority['Medium']
+  direct_gaze['Direct'] | angle['Center'] -> priority['Low']
+  body_orientation['Facing'] -> priority['Low']
+  proximity['Far'] & (body_orientation['Away'] | angle['Edge']) -> priority['Very_Low']
+  proximity['Far'] | proximity['Close'] -> priority['Very_Low']
+

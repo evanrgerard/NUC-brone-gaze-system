@@ -1,0 +1,43 @@
+## System
+os:        Ubuntu 22.04.5 LTS
+kernel:    6.8.0-138-generic
+cpu:       12th Gen Intel(R) Core(TM) i5-12450H
+cores:     12
+gpu:       none
+
+## ROS environment
+ROS_DISTRO=humble
+RMW_IMPLEMENTATION=<default>
+ROS_DOMAIN_ID=<default 0>
+CYCLONEDDS_URI=<unset>
+ROS_TYPE_DESCRIPTION_ENABLED=<unset>
+
+## Python used by the node
+path:      python3
+version:   Python 3.10.12
+
+## Python libraries the node imports
+ultralytics              8.4.19
+torch                    2.10.0
+mediapipe                0.10.5
+scikit-fuzzy             0.5.0
+numpy                    1.26.4
+scipy                    1.15.3
+opencv-python            4.10.0.84
+opencv-contrib-python    4.10.0.84
+opencv-python-headless   NOT INSTALLED
+networkx                 3.4.2
+
+## ROS packages the node needs
+rclpy                      3.3.21     /opt/ros/humble
+cv_bridge                  3.2.1      /opt/ros/humble
+op3_ball_detector_msgs     NOT FOUND
+robotis_controller_msgs    NOT FOUND
+audio_gaze_msgs            NOT FOUND
+usb_cam                    0.8.1      /opt/ros/humble
+op3_manager                NOT FOUND
+brone_core                 NOT FOUND
+
+## YOLO model
+md5:       9637097d5fbdc1002d25d2d3d9f7c435
+size:      19313732 bytes
