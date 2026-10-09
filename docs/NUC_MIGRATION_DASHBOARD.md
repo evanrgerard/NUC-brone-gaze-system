@@ -39,7 +39,9 @@ New in this version:
 ## 1. Copy into the real workspace
 
 ```bash
-cp -r ~/NUC-brone-gaze-system/active/gaze_dashboard ~/robotis_ws/src/
+# local directory name on the NUC is ~/brone-gaze-repo (see
+# NUC_MIGRATION_AUDIO_GAZE.md's note) -- adjust if yours differs.
+cp -r ~/brone-gaze-repo/active/gaze_dashboard ~/robotis_ws/src/
 ```
 
 ## 2. Install the one new system dependency

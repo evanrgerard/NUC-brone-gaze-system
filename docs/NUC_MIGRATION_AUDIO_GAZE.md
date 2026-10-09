@@ -24,7 +24,11 @@ this repo needs to be copied there:
 ## 1. Pull the backup repo
 
 ```bash
-cd ~/NUC-brone-gaze-system   # wherever this backup repo lives on the NUC
+# NOTE: the local directory name of this backup repo on the NUC is
+# ~/brone-gaze-repo, NOT ~/NUC-brone-gaze-system -- that's only the GitHub
+# repo's name; the NUC's own clone was made under a different local folder
+# name. Adjust below if yours differs.
+cd ~/brone-gaze-repo
 git pull
 ```
 
@@ -36,8 +40,8 @@ changes nothing on the robot yet.
 ## 2. Copy the two new packages into the real workspace
 
 ```bash
-cp -r ~/NUC-brone-gaze-system/active/audio_gaze      ~/robotis_ws/src/
-cp -r ~/NUC-brone-gaze-system/active/audio_gaze_msgs ~/robotis_ws/src/
+cp -r ~/brone-gaze-repo/active/audio_gaze      ~/robotis_ws/src/
+cp -r ~/brone-gaze-repo/active/audio_gaze_msgs ~/robotis_ws/src/
 ```
 
 (`cp -r` rather than a symlink, so the live workspace isn't tied to the
