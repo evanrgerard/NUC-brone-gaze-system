@@ -398,10 +398,44 @@ class FuzzyGazeNode(Node):
         except ValueError:
             pass
 
+    # --- [BUGFIX] activate_head_module() used to be a single, blocking
+    # attempt: `wait_for_service(timeout_sec=2.0)` inside joint_state_callback
+    # (which already runs only once, gated by is_initialized). If the service
+    # wasn't registered yet at that exact moment -- e.g. op3_manager still
+    # mid-startup -- it logged a warning and gave up FOREVER, since
+    # is_initialized was set True regardless of whether activation actually
+    # succeeded. Symptom: "Head module is not enable" that never recovers
+    # without restarting the whole node. Fixed by making just the activation
+    # attempt itself retry on its own timer, independent of is_initialized --
+    # the one-time position-sync sequence in joint_state_callback is
+    # unchanged, so the [BUGFIX ROBOTIS FRAMEWORK] none->direct_pub->activate
+    # handshake still only runs once (that part was never the bug).
+    MAX_HEAD_ACTIVATE_ATTEMPTS = 15  # ~30s of retrying at 2s apart before giving up loudly
+
     def activate_head_module(self):
-        if not self.set_module_client.wait_for_service(timeout_sec=2.0):
-            self.get_logger().warn('Service manager belum siap...')
+        self._head_activate_attempts = getattr(self, '_head_activate_attempts', 0) + 1
+        # Non-blocking check -- the old wait_for_service(timeout_sec=2.0) blocked
+        # whatever callback called this (originally joint_state_callback, on the
+        # same executor thread as image processing) for up to 2 real seconds.
+        if not self.set_module_client.service_is_ready():
+            if self._head_activate_attempts >= self.MAX_HEAD_ACTIVATE_ATTEMPTS:
+                attempts = self._head_activate_attempts
+                self.get_logger().error(
+                    f'GAGAL: /robotis/set_present_ctrl_modules tidak pernah siap setelah '
+                    f'{attempts} percobaan (~{attempts * 2}s). Periksa apakah op3_manager '
+                    'benar-benar jalan dan service-nya terdaftar '
+                    '(`ros2 service list | grep robotis`).')
+                return
+            self.get_logger().warn(
+                f'Service manager belum siap (percobaan {self._head_activate_attempts}/'
+                f'{self.MAX_HEAD_ACTIVATE_ATTEMPTS}) -- coba lagi 2 detik lagi.')
+
+            def _retry():
+                timer.cancel()
+                self.activate_head_module()
+            timer = self.create_timer(2.0, _retry)
             return
+
         req = SetModule.Request()
         req.module_name = 'head_control_module'
         self.future = self.set_module_client.call_async(req)
@@ -413,6 +447,9 @@ class FuzzyGazeNode(Node):
             if res.result:
                 self.get_logger().info('SUKSES: Head Module C++ Aktif.')
             else:
+                # Manager actively rejected it (not a timing/availability
+                # issue) -- retrying blindly wouldn't help and could mask
+                # a real config problem, so this stays a hard error.
                 self.get_logger().error('GAGAL: Manager menolak aktivasi.')
         except Exception as e:
             self.get_logger().error(f'Service error: {e}')
