@@ -15,13 +15,18 @@ real_mic_array_node:
                            # check: python3 -c "import sounddevice as sd; print(sd.query_devices())"
     frame_size: 1024
     # ReSpeaker XVF3800 (6-channel firmware): ch0-1 are the chip's own
-    # AEC/beamformed output, ch2-5 are the 4 raw mic capsules. num_channels
-    # is what gets OPENED on the device; raw_channel_indices then keeps only
-    # the raw mics before publishing, so gcc_phat_node never sees the
-    # already-processed channels as if they were 2 more raw mics.
-    num_channels: 6
-    raw_channel_indices: [2, 3, 4, 5]
-    input_device: -1       # -1 = system default; set to a specific device index otherwise
+    # AEC/beamformed output, ch2-5 are the 4 raw mic capsules. PipeWire holds
+    # the device, so it's read through the PipeWire node "brone-mic-raw4"
+    # (~/.config/pipewire/pipewire.conf.d/10-brone-xvf3800.conf), which
+    # already carries ONLY ch2-5, in order (verified 2026-10-12 against a
+    # direct 6-channel capture: raw4 ch0..3 == XVF ch2..5, correlation 1.000).
+    # Opening "default"/an index instead gets the mono default source upmixed
+    # to identical channels, or the wrong device (indices shift on hotplug).
+    num_channels: 4
+    raw_channel_indices: [0, 1, 2, 3]
+    input_device: -1             # ignored when input_device_name is set
+    input_device_name: pipewire
+    pipewire_node: brone-mic-raw4
 
 gcc_phat_node:
   ros__parameters:
@@ -34,6 +39,11 @@ gcc_phat_node:
     doa_grid_step_deg: 2.0
     vad_snr_threshold_db: 9.0       # real rooms are noisier than the simulation -- may need raising
     noise_floor_alpha: 0.95
-    min_doa_confidence: 0.3
+    # DoA-safe noise filtering (audio_gaze/dsp/noise.py): speech-band VAD +
+    # band weight, and per-bin SNR weight vs. the noise learned in silence.
+    band_low_hz: 300.0
+    band_high_hz: 4000.0
+    snr_weighting: true
+    min_doa_confidence: 0.3         # coherence (0..1) since 2026-10-12, not the old z-score
     noise_floor_warmup_sec: 1.5
     publish_beamformed_audio: true

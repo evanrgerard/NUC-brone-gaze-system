@@ -45,8 +45,19 @@ Parameters:
         the array geometry math. Leave empty (default) to publish every
         opened channel as-is, e.g. a plain 2-mic laptop array with no onboard
         processed channel to exclude.
-    input_device (int, default -1) -- sounddevice device index, -1 = system default
+    input_device (int, default -1) -- sounddevice device index, -1 = system default.
+        Indices shift whenever a USB audio device is plugged/unplugged, and a
+        device PipeWire already holds shows 0 inputs here -- prefer
+        input_device_name + pipewire_node on a PipeWire system.
+    input_device_name (string, default '') -- if set, overrides input_device:
+        sounddevice device name or substring, e.g. 'pipewire'.
+    pipewire_node (string, default '') -- if set, exported as PIPEWIRE_NODE
+        before the stream opens, so the ALSA 'pipewire' device captures that
+        node instead of the default source. On the NUC: 'brone-mic-raw4', the
+        XVF3800's 4 raw mics in order (~/.config/pipewire/pipewire.conf.d/
+        10-brone-xvf3800.conf) -- open it with num_channels 4.
 """
+import os
 import queue
 
 import numpy as np
@@ -80,6 +91,8 @@ class RealMicArrayNode(Node):
             'raw_channel_indices', [],
             ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter('input_device', -1)
+        self.declare_parameter('input_device_name', '')
+        self.declare_parameter('pipewire_node', '')
 
         self.sample_rate = int(self.get_parameter('sample_rate').value)
         self.frame_size = int(self.get_parameter('frame_size').value)
@@ -87,6 +100,13 @@ class RealMicArrayNode(Node):
         self.raw_channel_indices = self._as_int_list(
             self.get_parameter('raw_channel_indices').value)
         input_device = int(self.get_parameter('input_device').value)
+        input_device_name = str(self.get_parameter('input_device_name').value).strip()
+        if input_device_name:
+            input_device = input_device_name
+        pipewire_node = str(self.get_parameter('pipewire_node').value).strip()
+        if pipewire_node:
+            # Read by the ALSA pipewire plugin when the stream opens below.
+            os.environ['PIPEWIRE_NODE'] = pipewire_node
 
         if self.raw_channel_indices and max(self.raw_channel_indices) >= self.num_channels:
             self.get_logger().error(
@@ -120,7 +140,10 @@ class RealMicArrayNode(Node):
     def _init_stream(self, input_device):
         self.frame_pub = self.create_publisher(MicArrayFrame, '/audio/mic_array_raw', 10)
 
-        device = None if input_device < 0 else input_device
+        if isinstance(input_device, str):
+            device = input_device
+        else:
+            device = None if input_device < 0 else input_device
         try:
             self.stream = sd.InputStream(
                 samplerate=self.sample_rate, channels=self.num_channels, dtype='float32',
@@ -145,9 +168,12 @@ class RealMicArrayNode(Node):
             f', publishing only raw channels {self.raw_channel_indices}'
             if self.raw_channel_indices else ''
         )
+        device_label = 'default' if device is None else device
+        pw_node = os.environ.get('PIPEWIRE_NODE', '')
+        pw_note = f' (PIPEWIRE_NODE={pw_node})' if pw_node else ''
         self.get_logger().info(
-            f'Real mic array capture running on device '
-            f'{"default" if device is None else device} @ {self.sample_rate} Hz, '
+            f'Real mic array capture running on device {device_label}{pw_note}'
+            f' @ {self.sample_rate} Hz, '
             f'{self.num_channels}-channel stream opened{channel_note} -> '
             f'/audio/mic_array_raw as {published_channels} channel(s). Point '
             f'gcc_phat_node at this (it already is, by default) -- but verify '

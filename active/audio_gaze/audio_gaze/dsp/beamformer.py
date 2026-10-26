@@ -24,7 +24,8 @@ from .gcc_phat import fractional_delay, gcc_phat
 
 def srp_phat_doa(
         frame, fs, mic_radius_m, speed_of_sound_mps, grid_step_deg=2.0,
-        max_tau_margin=1.2, mic_start_angle_deg=0.0, yaw_offset_deg=0.0):
+        max_tau_margin=1.2, mic_start_angle_deg=0.0, yaw_offset_deg=0.0,
+        freq_weight=None):
     """Estimate direction of arrival for a multi-channel frame.
 
     frame: (num_samples, num_mics) array, channel 0 used as the GCC-PHAT
@@ -32,6 +33,10 @@ def srp_phat_doa(
     where `confidence` in [0, 1] is the normalized gap between the best and
     second-best candidate angle (a sharp, unambiguous peak scores near 1;
     a flat/noisy response scores near 0).
+
+    freq_weight (optional): per-bin weight of length `frame.shape[0] + 1`
+    (rfft bins at the 2x zero-padded length GCC-PHAT uses), applied to every
+    mic pair alike -- see `audio_gaze.dsp.noise` for the band / SNR weights.
     """
     num_mics = frame.shape[1]
     positions = mic_positions(num_mics, mic_radius_m, mic_start_angle_deg)
@@ -46,7 +51,8 @@ def srp_phat_doa(
     score = np.zeros_like(theta_grid)
 
     for m in range(1, num_mics):
-        _, cc = gcc_phat(frame[:, m], ref, fs, max_tau=max_tau, interp=interp)
+        _, cc = gcc_phat(
+            frame[:, m], ref, fs, max_tau=max_tau, interp=interp, weight=freq_weight)
         taus_pred = np.array([
             predicted_tdoa(positions[m], positions[0], theta, speed_of_sound_mps)
             for theta in theta_grid
@@ -59,18 +65,22 @@ def srp_phat_doa(
     best_k = int(np.argmax(score))
     best_theta = float(theta_grid[best_k])
 
-    # Confidence = how many standard deviations the peak sits above the mean
-    # of the whole steered-response curve. For an array this small, the
-    # mainlobe is many degrees wide (coarse spatial aperture), so comparing
-    # the peak to its immediate runner-up would always read as "no
-    # confidence" even for a clean detection -- a z-score against the full
-    # curve is robust to that and, empirically (see test_gcc_phat_dsp.py),
-    # separates a real directional source (z ~ 3-4) from pure noise (z ~ 2,
-    # an artifact of taking the max of ~360 correlated samples) reasonably
-    # well. z=2 -> 0 confidence, z=4 -> full confidence.
+    # Confidence = coherence: the peak score as a fraction of the score a
+    # perfectly coherent single source would reach (every weighted bin of
+    # every pair in phase at the predicted lag, i.e. irfft(weight) at lag 0
+    # per pair). ~1 for one clean directional source, ~0 for diffuse or
+    # independent noise. The earlier z-score of the peak against the whole
+    # steered-response curve depended on the source SPECTRUM, not on how
+    # directional it was: broadband white noise scored z ~ 3-4, but voiced
+    # speech (energy in a few harmonics, so a smooth, wide response curve)
+    # scored z < 3 on ~60% of clean simulated frames whose direction was
+    # within ~2 deg -- rejecting most real speech at min_doa_confidence 0.3.
+    # Note that a coherent NOISE source (a fan) also scores high: confidence
+    # says "one clear direction", the VAD/SNR weighting says "it is speech".
+    weight = freq_weight if freq_weight is not None else np.ones(n // 2 + 1)
+    ideal = (num_mics - 1) * float(np.fft.irfft(weight, n=interp * n)[0])
     peak = float(score[best_k])
-    z = (peak - float(np.mean(score))) / (float(np.std(score)) + 1e-9)
-    confidence = float(np.clip((z - 2.0) / 2.0, 0.0, 1.0))
+    confidence = float(np.clip(peak / ideal, 0.0, 1.0)) if ideal > 1e-12 else 0.0
 
     direction_deg = math_angle_to_direction_deg(best_theta, yaw_offset_deg)
     return direction_deg, confidence, theta_grid, score

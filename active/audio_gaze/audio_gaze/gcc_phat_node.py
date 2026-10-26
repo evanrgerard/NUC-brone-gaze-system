@@ -18,11 +18,17 @@ Publishes:
 Per frame:
     1. VAD: RMS energy on the reference channel against an adaptively
        tracked noise floor (so it works across different background noise
-       levels, not just a fixed absolute threshold).
+       levels, not just a fixed absolute threshold). The energy is measured
+       in the speech band only, so servo/fan rumble doesn't trip it.
     2. If speech-like energy is present, SRP-PHAT scans a grid of candidate
        azimuths using GCC-PHAT cross-correlations between every channel and
        the reference channel, weighted by the array's known geometry, and
        picks the best-scoring direction (see audio_gaze.dsp.beamformer).
+       Noise filtering happens here, DoA-safe (audio_gaze.dsp.noise): every
+       mic pair's cross-spectrum gets the same per-bin weight -- zero outside
+       the speech band, and an SNR weight from the noise spectrum learned
+       during silence -- instead of denoising each raw channel separately,
+       which would shift the inter-mic phase the direction comes from.
     3. Delay-and-sum beamforming steers a real beam at that direction to
        produce the enhanced signal published on /audio/beamformed.
 
@@ -41,10 +47,18 @@ Parameters:
     vad_snr_threshold_db (float, default 9.0) -- dB above the tracked noise
         floor before a frame is flagged as speech.
     noise_floor_alpha (float, default 0.95) -- smoothing factor for the
-        adaptive noise-floor estimate (closer to 1 = slower to adapt).
+        adaptive noise-floor estimate (closer to 1 = slower to adapt); also
+        used for the per-bin noise spectrum behind snr_weighting.
+    band_low_hz / band_high_hz (float, default 300.0 / 4000.0) -- speech band
+        for the VAD energy and the GCC-PHAT band weight. Set 0.0 and
+        sample_rate/2 to get the old full-band behaviour.
+    snr_weighting (bool, default true) -- weight GCC-PHAT bins by their SNR
+        against the noise spectrum learned while the VAD reports silence.
     min_doa_confidence (float, default 0.3) -- SRP-PHAT frames scoring below
         this are still flagged is_speech (VAD already said so) but reported
         at the last-known-good direction rather than a noisy new one.
+        Confidence is the steered-response coherence (see srp_phat_doa):
+        ~1 one clean directional source, ~0 diffuse/independent noise.
     noise_floor_warmup_sec (float, default 1.5) -- frames within this long of
         startup never trigger is_speech, no matter their SNR -- they only let
         the adaptive noise floor converge to the real ambient level first.
@@ -59,6 +73,7 @@ from rclpy.node import Node
 from audio_gaze_msgs.msg import AudioCue, BeamformedAudio, MicArrayFrame
 
 from .dsp.beamformer import delay_and_sum, srp_phat_doa
+from .dsp.noise import band_rms, band_weight, NoiseSpectrumTracker
 
 
 class GccPhatNode(Node):
@@ -75,6 +90,9 @@ class GccPhatNode(Node):
         self.declare_parameter('noise_floor_alpha', 0.95)
         self.declare_parameter('min_doa_confidence', 0.3)
         self.declare_parameter('noise_floor_warmup_sec', 1.5)
+        self.declare_parameter('band_low_hz', 300.0)
+        self.declare_parameter('band_high_hz', 4000.0)
+        self.declare_parameter('snr_weighting', True)
         self.declare_parameter('publish_beamformed_audio', True)
 
         self.mic_array_radius_m = self.get_parameter('mic_array_radius_m').value
@@ -86,9 +104,14 @@ class GccPhatNode(Node):
         self.noise_floor_alpha = self.get_parameter('noise_floor_alpha').value
         self.min_doa_confidence = self.get_parameter('min_doa_confidence').value
         self.noise_floor_warmup_sec = self.get_parameter('noise_floor_warmup_sec').value
+        self.band_low_hz = float(self.get_parameter('band_low_hz').value)
+        self.band_high_hz = float(self.get_parameter('band_high_hz').value)
+        self.snr_weighting = bool(self.get_parameter('snr_weighting').value)
         self.publish_beamformed_audio = self.get_parameter('publish_beamformed_audio').value
 
         self._noise_floor_rms = 1e-3  # arbitrary seed; converges to the real ambient level below
+        self._noise_spectrum = NoiseSpectrumTracker(alpha=self.noise_floor_alpha)
+        self._band_weight = None  # built on the first frame (needs frame size + rate)
         self._last_direction_deg = 0.0
         self._start_time = self.get_clock().now()
 
@@ -112,17 +135,25 @@ class GccPhatNode(Node):
         frame = np.asarray(msg.data, dtype=np.float64).reshape(
             msg.frame_size, msg.num_channels)
 
-        rms = float(np.sqrt(np.mean(frame[:, 0] ** 2)) + 1e-12)
+        rms = band_rms(frame[:, 0], msg.sample_rate, self.band_low_hz, self.band_high_hz) + 1e-12
         snr_db = 20.0 * np.log10(rms / self._noise_floor_rms)
         warming_up = (self.get_clock().now() - self._start_time).nanoseconds / 1e9 < self.noise_floor_warmup_sec
         is_speech = (not warming_up) and snr_db > self.vad_snr_threshold_db
 
         if is_speech:
+            n_bins = msg.frame_size + 1  # rfft of the 2x zero-padded frame
+            if self._band_weight is None or self._band_weight.shape[0] != n_bins:
+                self._band_weight = band_weight(
+                    2 * msg.frame_size, msg.sample_rate, self.band_low_hz, self.band_high_hz)
+            freq_weight = self._band_weight
+            if self.snr_weighting:
+                freq_weight = freq_weight * self._noise_spectrum.weight(frame)
             direction_deg, confidence, _, _ = srp_phat_doa(
                 frame, msg.sample_rate, self.mic_array_radius_m,
                 self.speed_of_sound_mps, grid_step_deg=self.doa_grid_step_deg,
                 mic_start_angle_deg=self.mic_start_angle_deg,
-                yaw_offset_deg=self.mic_array_yaw_offset_deg)
+                yaw_offset_deg=self.mic_array_yaw_offset_deg,
+                freq_weight=freq_weight)
 
             if confidence >= self.min_doa_confidence:
                 self._last_direction_deg = direction_deg
@@ -137,6 +168,7 @@ class GccPhatNode(Node):
             self._noise_floor_rms = (
                 self.noise_floor_alpha * self._noise_floor_rms
                 + (1.0 - self.noise_floor_alpha) * rms)
+            self._noise_spectrum.update(frame)
             direction_deg = 0.0
             confidence = 0.0
 

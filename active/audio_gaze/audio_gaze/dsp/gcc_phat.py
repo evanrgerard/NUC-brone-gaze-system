@@ -10,7 +10,7 @@ ReSpeaker's own onboard SSL) and the basis of SRP-PHAT beamforming
 import numpy as np
 
 
-def gcc_phat(sig, refsig, fs, max_tau=None, interp=16):
+def gcc_phat(sig, refsig, fs, max_tau=None, interp=16, weight=None):
     """Return `(tau_seconds, cross_correlation)` for `sig` relative to `refsig`.
 
     `tau > 0` means `sig` arrives `tau` seconds after `refsig`, i.e.
@@ -21,6 +21,11 @@ def gcc_phat(sig, refsig, fs, max_tau=None, interp=16):
     corresponds to zero lag -- callers that need to sample it at an arbitrary
     predicted lag (e.g. `beamformer.srp_phat_doa`) can do so directly instead
     of re-running the FFT.
+
+    `weight` (optional): real, non-negative per-bin weight, length
+    `(len(sig) + len(refsig)) // 2 + 1`, multiplied into the whitened
+    cross-spectrum (see `audio_gaze.dsp.noise`). It only scales each bin's
+    vote, never its phase, so the delay estimate itself is unbiased.
     """
     n = sig.shape[0] + refsig.shape[0]
     sig_f = np.fft.rfft(sig, n=n)
@@ -28,7 +33,10 @@ def gcc_phat(sig, refsig, fs, max_tau=None, interp=16):
     cross = sig_f * np.conj(ref_f)
     denom = np.abs(cross)
     denom[denom < 1e-15] = 1e-15
-    cc = np.fft.irfft(cross / denom, n=interp * n)
+    whitened = cross / denom
+    if weight is not None:
+        whitened = whitened * weight
+    cc = np.fft.irfft(whitened, n=interp * n)
 
     max_shift = interp * n // 2
     if max_tau is not None:
