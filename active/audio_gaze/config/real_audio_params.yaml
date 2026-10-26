@@ -24,7 +24,7 @@ real_mic_array_node:
     # to identical channels, or the wrong device (indices shift on hotplug).
     num_channels: 4
     raw_channel_indices: [0, 1, 2, 3]
-    input_device: -1             # ignored when input_device_name is set
+    input_device: 0             # ignored when input_device_name is set
     input_device_name: pipewire
     pipewire_node: brone-mic-raw4
 
@@ -37,7 +37,7 @@ gcc_phat_node:
                                      # robot's forward axis; calibrate once mounted
     speed_of_sound_mps: 343.0
     doa_grid_step_deg: 2.0
-    vad_snr_threshold_db: 9.0       # real rooms are noisier than the simulation -- may need raising
+    vad_snr_threshold_db: 4.0       # real rooms are noisier than the simulation -- may need raising
     noise_floor_alpha: 0.95
     # DoA-safe noise filtering (audio_gaze/dsp/noise.py): speech-band VAD +
     # band weight, and per-bin SNR weight vs. the noise learned in silence.
