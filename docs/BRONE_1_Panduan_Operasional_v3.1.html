@@ -1,0 +1,463 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>BRONE — Panduan Operasional v3.1</title>
+<style>
+  @page { size: A4; margin: 22mm 20mm 22mm 20mm; }
+  :root { --navy:#1f3a5f; --amber:#b35c00; --bg-note:#eef2f7; --bg-warn:#fff5ec; --code:#f3f3f3; }
+  body { font-family: "Noto Serif","DejaVu Serif",Georgia,serif; font-size: 10.5pt; line-height: 1.45; color:#111; }
+  h1 { color:var(--navy); font-size: 21pt; border-bottom:1px solid var(--navy); padding-bottom:4pt; margin: 0 0 10pt; page-break-before: always; }
+  h1.first { page-break-before: avoid; }
+  h2 { color:var(--navy); font-size: 13pt; margin: 16pt 0 5pt; border-bottom:0.5pt solid #9aa9bd; padding-bottom:2pt; page-break-after: avoid; }
+  h3 { color:var(--navy); font-size: 11pt; margin: 11pt 0 3pt; page-break-after: avoid; }
+  p { margin: 4pt 0 6pt; text-align: justify; }
+  code, pre { font-family: "DejaVu Sans Mono","Liberation Mono",monospace; font-size: 8.4pt; }
+  pre { background: var(--code); border:0.5pt solid #d8d8d8; padding: 6pt 8pt; margin: 5pt 0 8pt; white-space: pre-wrap; word-break: break-word; page-break-inside: avoid; }
+  code { background: var(--code); padding: 0 2pt; }
+  pre code { background:none; padding:0; }
+  table { border-collapse: collapse; width:100%; margin: 6pt 0 10pt; font-size: 9.2pt; page-break-inside: auto; }
+  th { background: var(--navy); color:#fff; text-align:left; padding: 3pt 5pt; }
+  td { border-bottom: 0.5pt solid #c8c8c8; padding: 3pt 5pt; vertical-align: top; }
+  tr { page-break-inside: avoid; }
+  .box { border:0.6pt solid var(--navy); background: var(--bg-note); margin: 8pt 0 10pt; page-break-inside: avoid; }
+  .box .t { background: var(--navy); color:#fff; font-weight:bold; font-size: 9.4pt; padding: 2pt 7pt; }
+  .box .t code { background: transparent; color:#fff; }
+  .box .b { padding: 4pt 8pt; }
+  .box .b p { margin: 3pt 0; }
+  .warn { border-color: var(--amber); background: var(--bg-warn); }
+  .warn .t { background: var(--amber); }
+  .new { border-left: 3pt solid #2e7d32; padding-left: 6pt; }
+  .cover { margin-top: 30mm; text-align: center; }
+  .cover h1 { border:none; font-size: 30pt; margin-bottom: 2pt; page-break-before: avoid; }
+  .cover .sub { font-size: 16pt; font-weight: bold; }
+  .cover .tag { font-size: 11pt; }
+  .meta { margin: 25mm auto 0; width: 70%; font-size: 10.5pt; }
+  .meta td { border:none; padding: 2pt 4pt; } .meta td:first-child { font-weight:bold; width: 28%; }
+  .toc a { color: inherit; text-decoration:none; }
+  .toc li { margin: 1pt 0; }
+  .small { font-size: 9pt; color:#444; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <h1>BRONE</h1>
+  <div class="sub">Panduan Operasional</div>
+  <div class="tag">Menjalankan Sistem Gaze pada Robot — Prosedur Langkah demi Langkah</div>
+  <table class="meta">
+    <tr><td>Peneliti</td><td>Bery</td></tr>
+    <tr><td>Institusi</td><td>Universitas Brawijaya, Malang, Indonesia</td></tr>
+    <tr><td>Platform</td><td>BRONE (Brawijaya Number One), ROBOTIS OP3</td></tr>
+    <tr><td>Komputasi</td><td>Intel NUC12WSHi7, Ubuntu 24.04, ROS 2 Jazzy</td></tr>
+    <tr><td>Dokumen</td><td>1 dari 2 — Panduan Operasional, versi 3.1</td></tr>
+    <tr><td>Tanggal</td><td>21 Oktober 2026</td></tr>
+  </table>
+  <div class="box" style="text-align:left;margin-top:18mm">
+    <div class="t">Kedudukan dokumen ini</div>
+    <div class="b">
+      <p>Dokumentasi BRONE terbagi menjadi dua berkas yang saling melengkapi. <b>Dokumen 1 — Panduan Operasional</b> (berkas ini) menjawab <i>bagaimana menjalankannya</i>. <b>Dokumen 2 — Spesifikasi Sistem</b> menjawab <i>apa dan mengapa</i>: rancangan eksperimen, metrik, arsitektur, parameter, serta log revisi.</p>
+      <p><b>Versi 3.1</b> memperbaiki v3.0 berdasarkan sesi bring-up audio 19–21 Oktober 2026: lapisan PipeWire untuk mikrofon, lokasi paket <code>audio_gaze</code>, urutan <i>source</i> workspace, arah deployment, serta kasus diagnostik audio. Butir yang belum teruji ditandai <b>[verifikasi]</b>.</p>
+    </div>
+  </div>
+</div>
+
+<h1>Daftar Isi</h1>
+<ol class="toc">
+  <li><b>Bagian I — Orientasi:</b> 1 Cara sistem bekerja · 2 Dua pipeline</li>
+  <li><b>Bagian II — Akses dan Pemeriksaan:</b> 3 Akses jarak jauh · 4 Penyalaan perangkat keras · 5 Pemeriksaan sebelum menjalankan (termasuk jalur mikrofon PipeWire)</li>
+  <li><b>Bagian III — Menjalankan Sistem:</b> 6 Pipeline A · 7 Pipeline B · 8 Peluncuran satu perintah · 9 Verifikasi · 10 Perekaman data · 11 Pematian</li>
+  <li><b>Bagian IV — Pemeliharaan dan Riwayat:</b> 12 Diagnostik · 13 Deployment repositori ↔ NUC · 14 Perubahan dari sistem warisan · Lampiran A Perintah berguna · Lampiran B Parameter audio terverifikasi · Lampiran C Daftar perubahan v3.0 → v3.1</li>
+</ol>
+
+<h1>Bagian I — Orientasi</h1>
+<h2>1 Cara Sistem Ini Bekerja</h2>
+<p>BRONE adalah robot humanoid ROBOTIS OP3 dengan leher dua derajat kebebasan (<i>pan</i> dan <i>tilt</i>). Seluruh rantai persepsi–keputusan–aktuasi untuk eksperimen gaze berjalan pada satu komputer, yaitu Intel NUC di dalam badan robot. Jetson hanya dibutuhkan untuk layar wajah, sehingga untuk eksperimen gaze Jetson dapat dibiarkan mati.</p>
+<p class="new"><b>Diubah di v3.1.</b> Mode percakapan (STT → LLM → TTS) <b>tidak</b> berjalan di Jetson. Ia berjalan lokal di NUC sebagai <i>user service</i> systemd <code>brone-talk.service</code> (varian: <code>brone-talk-v4.service</code>), dimulai oleh <code>state_machine_node</code> dan dipantau lewat MQTT. Layanan ini membaca mikrofon XVF3800 yang sama dengan pipeline audio gaze, melalui PipeWire (Bab 5.1).</p>
+<p>Alur kerja dalam satu kalimat: kamera menghasilkan <i>frame</i>, YOLO mendeteksi dan melacak setiap orang, MediaPipe menurunkan tujuh isyarat sosial per orang, pengendali <i>fuzzy</i> memberi skor prioritas, orang dengan skor tertinggi menjadi target, dan servo leher mengarahkan kepala kepadanya.</p>
+<div class="box"><div class="t">Empat komponen yang harus hidup (Pipeline A)</div><div class="b">
+<p>1. <code>op3_manager</code> — jembatan ke servo Dynamixel melalui OpenCR. 2. <code>usb_cam</code> — citra dari kamera BRIO. 3. <code>state_machine_node</code> — mengaktifkan <code>head_control_module</code>. 4. <code>brone_gaze_node</code> — deteksi, penilaian <i>fuzzy</i>, kendali kepala.</p>
+<p>Node gaze mencari <i>joint state</i> saat awal; bila <code>op3_manager</code> belum siap, node tetap berjalan namun kepala tidak bergerak. Untuk Pipeline B ditambah: sumber mikrofon PipeWire yang sehat, <code>real_mic_array_node</code>, dan <code>gcc_phat_node</code>.</p></div></div>
+
+<h3>1.1 Dua workspace — letak setiap paket</h3>
+<p class="new"><b>Diperbaiki di v3.1</b> (diverifikasi dengan <code>ls</code> di NUC, 19 Okt 2026).</p>
+<table>
+<tr><th>Workspace</th><th>Isi</th></tr>
+<tr><td><code>~/robotis_ws</code></td><td>Stack ROBOTIS OP3, <code>algo_gaze</code>, <code>brone_gaze</code>, serta <code>audio_gaze</code> dan <code>audio_gaze_msgs</code>. Model YOLO: <code>~/robotis_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt</code>.</td></tr>
+<tr><td><code>~/brone_main_ws</code></td><td><code>brone_core</code> (<code>state_machine_node.py</code>, <code>brone_gaze_node.py</code>, <code>brone_talk_monitor.py</code>, <code>cli_command_node.py</code>) dan <code>robotis_framework</code> (berisi <code>op3_manager</code> yang telah ditambal). <b>Tidak</b> berisi <code>audio_gaze</code>.</td></tr>
+</table>
+<p>Karena <code>brone_gaze_node.py</code> (di <code>brone_main_ws</code>) meng-<i>import</i> <code>AudioCue</code> dari <code>audio_gaze_msgs</code> (di <code>robotis_ws</code>), setiap terminal yang menjalankannya dengan audio harus me-<i>source</i> <b>keduanya</b>, <code>robotis_ws</code> lebih dahulu dan <code>brone_main_ws</code> paling akhir. Jika <code>audio_gaze_msgs</code> tidak ditemukan, node mencatat galat dan diam-diam memaksa <code>audio_mode</code> kembali ke <code>off</code>.</p>
+
+<h3>1.2 Gambaran aliran data</h3>
+<p>Setiap sumber audio (tiruan, <i>array</i> tersimulasi, mikrofon mono, <i>array</i> sungguhan) menerbitkan <code>AudioCue</code> yang sama pada <code>/audio/cue</code>, sehingga kode fusi di node gaze tidak berubah ketika <i>back-end</i> audio berganti.</p>
+<pre><code>Kamera (USB) ──citra──▶ brone_gaze_node ──perintah kepala──▶ Pan/tilt (OP3)
+                           ▲   YOLO11 + MediaPipe + fuzzy + fusi
+                           │ AudioCue (/audio/cue)
+XVF3800 ─▶ PipeWire (brone-mic-raw4) ─▶ real_mic_array_node ─MicArrayFrame─▶ gcc_phat_node
+XVF3800 ─▶ PipeWire (brone-mic-xvf)  ─▶ brone-talk.service (STT)</code></pre>
+
+<h2>2 Dua Pipeline</h2>
+<p>Dua konfigurasi merupakan dua lengan eksperimen ablasi. Keduanya memakai kode yang sama; yang membedakan hanyalah ada tidaknya cabang audio.</p>
+<p><b>Pipeline A — Baseline (visi saja).</b> <code>speech_status</code> ditaksir dari varians celah bibir. Tidak ada node audio. Jalankan ini lebih dahulu setiap sesi dan setiap kali kode berubah; bila A rusak, penyebabnya bukan audio.</p>
+<p><b>Pipeline B — Enhanced (audio-visual).</b> Array mikrofon menaksir arah suara; <code>speech_status</code> dikonfirmasi bila arah akustik cocok dengan azimut visual seseorang dalam toleransi 15°.</p>
+<table>
+<tr><th>Komponen</th><th>Baseline (visi-saja)</th><th>Usulan (audio-visual)</th></tr>
+<tr><td>Deteksi dan pelacakan</td><td>YOLOv11 + BoT-SORT</td><td>Identik</td></tr>
+<tr><td>Isyarat sosial</td><td>MediaPipe Holistic</td><td>Identik</td></tr>
+<tr><td>Cabang audio</td><td>Dinonaktifkan</td><td>VAD + SRP-PHAT (<code>AudioCue</code>)</td></tr>
+<tr><td><code>speech_status</code></td><td>Varians bibir visual</td><td>Visual ATAU kecocokan audio dalam 15°</td></tr>
+<tr><td>Pengendali <i>fuzzy</i></td><td>7 masukan, 12 aturan</td><td>Identik</td></tr>
+<tr><td>Kendali kepala</td><td>Pelacakan halus, pemusatan ulang</td><td>Identik, ditambah pencarian audio (<code>fusion_search</code>)</td></tr>
+</table>
+<div class="box"><div class="t">Satu variabel pada satu waktu</div><div class="b"><p>Setiap kondisi dimulai dari <i>penjalanan ulang node</i>, bukan dari pengubahan parameter pada sistem yang berjalan. Node menyinkronkan diri ke posisi kepala apa pun yang berlaku (sesi 5 Okt 2026: Pan=0.47, ≈27° dari tengah). Kedua lengan harus berangkat dari keadaan yang identik. Perubahan pada detektor atau MediaPipe merusak syarat ini; lakukan hanya pada varian terpisah (lihat catatan pada Bab 14).</p></div></div>
+
+<h1>Bagian II — Akses dan Pemeriksaan</h1>
+<h2>3 Akses Jarak Jauh</h2>
+<pre><code>ssh brone-ub@192.168.100.1          # NUC
+ssh -X brone-ub@192.168.100.1       # dengan X forwarding, untuk rqt dan tampilan grafis</code></pre>
+<div class="box"><div class="t">Kapan X forwarding diperlukan</div><div class="b"><p>Perkakas grafis (<code>rqt</code>, <code>rqt_image_view</code>, <code>rqt_graph</code>) tidak menampilkan apa pun pada sesi SSH biasa. Gunakan <code>ssh -X</code> atau layar NUC. Perintah teks seperti <code>ros2 topic echo</code> tidak memerlukannya.</p></div></div>
+<h3>3.1 Sesi yang bertahan setelah koneksi putus</h3>
+<p>Node ROS yang diluncurkan dari sesi SSH ikut mati saat sesi terputus, dan torsi servo dapat tertinggal menyala. Gunakan <code>tmux</code>.</p>
+<pre><code>tmux new -s brone            # buat sesi
+# Ctrl+B lalu D              # lepas; proses tetap hidup
+tmux attach -t brone         # sambung kembali
+tmux kill-session -t brone   # akhiri setelah semua berhenti</code></pre>
+<h3>3.2 Memeriksa sesi yang tersambung</h3>
+<pre><code>who ;  w ;  ps aux | grep '[s]shd:' ;  last -a | head -20
+pkill -t pts/1               # tutup sesi yang menggantung (periksa tty dahulu)</code></pre>
+<div class="box warn"><div class="t">Apabila port 22 terblokir</div><div class="b"><p>Untuk GitHub gunakan port 443: <code>ssh -T -p 443 git@ssh.github.com</code>, dan tambahkan <code>Host github.com / Hostname ssh.github.com / Port 443</code> pada <code>~/.ssh/config</code>.</p></div></div>
+
+<h2>4 Penyalaan Perangkat Keras</h2>
+<p>Ada dua jalur daya terpisah: komputasi (NUC) dan servo (OpenCR).</p>
+<ol>
+<li><b>Sambungan sebelum daya masuk.</b> Kabel USB OpenCR→NUC dan Ethernet terpasang erat.</li>
+<li><b>Daya utama.</b> Nyalakan saklar atau <i>power strip</i> utama.</li>
+<li><b>NUC.</b> Tekan tombol power di dalam badan robot (atau gunakan BIOS <i>After Power Failure → Power On</i>). Tunggu 30–60 detik.</li>
+<li><b>Daya servo (OpenCR).</b> Periksa baterai Li-Po (&gt; 11.1 V) lalu geser saklar OpenCR ke ON dan pastikan LED menyala. Servo dinyalakan <b>terakhir</b> agar robot sudah dalam pengawasan saat <i>torque</i> aktif.</li>
+</ol>
+<pre><code>ping 192.168.100.1     # NUC
+ping 192.168.100.2     # Jetson (hanya bila layar wajah diperlukan)
+ls -l /dev/ttyUSB*     # ttyUSB0 = OpenCR; wajib ada
+ls -l /dev/video*      # kamera BRIO
+arecord -l             # array mikrofon
+lsusb -t               # pembagian controller USB</code></pre>
+<div class="box warn"><div class="t">Seluruh port USB telah terisi</div><div class="b"><p>Keempat port USB-A NUC terpakai. Bila memakai USB hub, BRIO dan XVF3800 <b>tidak boleh</b> berada pada hub yang sama (frame drop atau audio terputus); OpenCR adalah kandidat paling tepat untuk dipindahkan ke hub. Pastikan tidak ada kabel yang menghalangi kipas atau heatsink.</p></div></div>
+
+<h2>5 Pemeriksaan Sebelum Menjalankan</h2>
+<h3>5.1 Pemeriksaan sensor dan perangkat</h3>
+<pre><code>ls -l /dev/ttyUSB*            # ttyUSB0 wajib ada
+ls -l /dev/video*
+v4l2-ctl --list-devices
+arecord -l                    # cari "reSpeaker XVF3800"; catat nomor kartunya (biasanya card 1)</code></pre>
+<p class="new"><b>Baru di v3.1 — jalur mikrofon PipeWire (hanya untuk Pipeline B).</b> XVF3800 <b>tidak dibuka langsung</b> oleh node audio. PipeWire menahan perangkat itu dan menyediakan dua <i>loopback</i> (didefinisikan di <code>~/.config/pipewire/pipewire.conf.d/10-brone-xvf3800.conf</code>, hanya ada di NUC; salinannya di repositori: <code>docs/nuc_config/</code>):</p>
+<table>
+<tr><th>Node PipeWire</th><th>Isi</th><th>Dipakai oleh</th></tr>
+<tr><td><code>brone-mic-xvf</code></td><td>XVF ch0 (olahan chip), mono</td><td><code>brone-talk.service</code> (STT)</td></tr>
+<tr><td><code>brone-mic-raw4</code></td><td>XVF ch2–5 (4 mikrofon mentah), urutan terjaga</td><td><code>real_mic_array_node</code> (GCC-PHAT/DoA)</td></tr>
+</table>
+<p>Keduanya membaca sumber ALSA <code>alsa_input.usb-Seeed_Studio_reSpeaker_XVF3800_4-Mic_Array_…analog-surround-51</code>, yang hanya ada bila profil kartu adalah <code>output:analog-stereo+input:analog-surround-51</code>. Periksa sebelum menjalankan node audio:</p>
+<pre><code>pactl list sources short      # harus ada alsa_input...XVF3800...analog-surround-51, brone-mic-xvf, brone-mic-raw4
+PIPEWIRE_NODE=brone-mic-raw4 timeout 10 python3 -c "
+import sounddevice as sd, numpy as np
+d = sd.rec(32000, 16000, 4, device='pipewire'); sd.wait()
+print('rms per channel:', np.sqrt((d**2).mean(0)))"
+# sambil berbicara: sekitar 0.005-0.025 per kanal. Tepat 0.0 = sumber mati (lihat Bab 12)</code></pre>
+<div class="box warn"><div class="t">Jangan memakai <code>hw:1,0</code> langsung sebagai uji kesehatan</div><div class="b"><p>Tes <code>arecord -D hw:1,0</code> atau <code>sd.rec(..., device=0)</code> dapat berhasil justru ketika PipeWire <i>tidak</i> memegang perangkat, yaitu keadaan yang rusak (kejadian 19 Okt 2026). Uji node <code>brone-mic-raw4</code> seperti di atas. Pemeriksaan <code>arecord -D hw:1,0 --dump-hw-params</code> (6 kanal, 16 kHz) hanya berguna untuk memastikan <i>firmware</i> 6 kanal, dan hanya bila PipeWire tidak sedang memegang perangkat.</p></div></div>
+<h3>5.2 Verifikasi overlay workspace</h3>
+<p>Wajib sebelum motor dinyalakan: <code>.bashrc</code> mungkin me-<i>source</i> <code>~/robotis_ws/install</code> otomatis, sedangkan tambalan <code>robotis_controller.cpp</code> hanya ada pada <code>brone_main_ws</code>. Workspace yang di-<i>source</i> <b>belakangan</b> menang.</p>
+<pre><code>source /opt/ros/jazzy/setup.bash
+source ~/brone_main_ws/install/setup.bash
+ros2 pkg prefix op3_manager     # HARUS menunjuk ke ~/brone_main_ws/install/...
+ros2 pkg prefix brone_core</code></pre>
+<div class="box warn"><div class="t">Apabila op3_manager menunjuk ke robotis_ws</div><div class="b"><p>Jangan lanjutkan. Yang berjalan adalah <i>controller</i> tanpa tambalan sinkronisasi posisi: kepala akan menyentak ke 0,0 dan pose awal tiap trial tidak lagi setara.</p></div></div>
+<h3>5.3 Baris pembuka setiap terminal</h3>
+<p>Buka terminal <b>baru untuk setiap langkah</b>, dan jangan dari <i>shell</i> yang menjalankan Python <i>virtualenv</i> (<code>(.venv)</code> pada prompt; ketik <code>deactivate</code> lebih dahulu) karena dapat menimpa Python sistem yang dipakai ROS 2. Terminal Pipeline A:</p>
+<pre><code>source /opt/ros/jazzy/setup.bash
+source ~/brone_main_ws/install/setup.bash</code></pre>
+<p>Terminal yang memerlukan audio (node audio dan node gaze Pipeline B), <b>urutan ini wajib</b>:</p>
+<pre><code>source /opt/ros/jazzy/setup.bash
+source ~/robotis_ws/install/setup.bash        # audio_gaze, audio_gaze_msgs
+source ~/brone_main_ws/install/setup.bash     # paling akhir: op3_manager yang ditambal menang</code></pre>
+<p class="small">[verifikasi] Versi 3.0 menyebut <code>unset CYCLONEDDS_URI</code> dan <code>RMW_IMPLEMENTATION=rmw_fastrtps_cpp</code> sebagai baris pembuka, sedangkan manual hibrida menyebut <code>RMW_IMPLEMENTATION</code> sudah ditanam di <code>.bashrc</code>. Pada sesi 19–21 Okt, tanpa baris <code>unset</code>, seluruh node berjalan. Pertahankan baris itu hanya jika node tidak saling menemukan; periksa nilai <code>echo $RMW_IMPLEMENTATION $CYCLONEDDS_URI $ROS_DOMAIN_ID</code> di NUC.</p>
+
+<h1>Bagian III — Menjalankan Sistem</h1>
+<h2>6 Pipeline A — Baseline (visi saja)</h2>
+<p>Acuan. Jalankan lebih dahulu pada setiap sesi. Urutan terverifikasi:</p>
+<table>
+<tr><th>Terminal</th><th>Perintah</th><th>Tanda keberhasilan</th></tr>
+<tr><td>NUC 1 (root)</td><td><code>sudo bash</code> → <i>source</i> → <code>ros2 launch op3_manager op3_manager.launch.py</code></td><td><code>Torque on DXLs!</code> tanpa galat, 19 servo dan OPEN-CR terbaca, lalu <code>Manager ready. Waiting for state_machine_node...</code></td></tr>
+<tr><td>NUC 2</td><td><code>ros2 run brone_core state_machine_node.py</code></td><td><code>[INIT] Sistem Berhasil Diinisialisasi.</code> dan <code>head_control_module</code> aktif; keluhan soal Jetson wajar</td></tr>
+<tr><td>NUC 3</td><td><code>ros2 run usb_cam usb_cam_node_exe</code></td><td><code>Timer triggering every 33 ms</code> (≈30 fps)</td></tr>
+<tr><td>NUC 4</td><td><code>ros2 run brone_core brone_gaze_node.py --ros-args -p audio_mode:=off</code></td><td><code>SYNC OK (C++ Module): Start from Pan=..., Tilt=...</code> dan <code>SUKSES: Head Module C++ Aktif</code></td></tr>
+<tr><td>NUC 5 (opsional)</td><td><code>rqt</code> → Image View, <code>/gaze_model/annotated_image</code></td><td>video beranotasi</td></tr>
+</table>
+<p class="small">Penomoran ini mengikuti manual hibrida (<code>op3_manager</code> → state machine → kamera). Versi 3.0 menukar kamera dan state machine; urutan antara keduanya tidak kritis, namun <code>op3_manager</code> harus pertama dan node gaze terakhir.</p>
+<p>Bila kepala tidak bergerak meskipun wajah terlacak, perbaikan pertama adalah memastikan <code>state_machine_node</code> berjalan (<code>head_control_module</code> aktif). Node gaze juga memanggil <code>activate_head_module()</code> sendiri saat awal.</p>
+<pre><code>ros2 node list                               # tidak boleh ada node gaze ganda
+ros2 topic hz /image_raw
+ros2 topic hz /robotis/present_joint_states  # head_pan dan head_tilt wajib muncul</code></pre>
+
+<h2>7 Pipeline B — Enhanced (audio-visual)</h2>
+<p>Pipeline B = Pipeline A + sumber audio yang menerbitkan <code>/audio/cue</code> + node gaze dengan <code>audio_mode</code> selain <code>off</code>.</p>
+<div class="box warn"><div class="t">Tanpa publisher /audio/cue, sistem tetap Baseline</div><div class="b"><p>Node gaze tidak mengeluh bila tidak ada yang menerbitkan <code>/audio/cue</code>; ia berjalan persis seperti Baseline berapa pun <code>audio_mode</code>-nya (terdeteksi hanya lewat peringatan <code>topic [/audio/cue] does not appear to be published yet</code>). Selain itu, <b>sumber yang menerbitkan pesan kosong juga tampak sehat</b>: pada 19 Okt 2026 <code>/audio/cue</code> terbit ≈14 Hz dengan <code>is_speech: false</code>, padahal mikrofon PipeWire mengeluarkan nol absolut. Verifikasi Bab 5.1 dan Bab 9 wajib.</p></div></div>
+<h3>7.1 Langkah 1 — Pipeline A sampai NUC 3</h3>
+<p><code>op3_manager</code>, state machine, dan kamera berjalan seperti Bab 6. Node gaze belum dijalankan. Lakukan pemeriksaan Bab 5.1 (jalur PipeWire).</p>
+<h3>7.2 Langkah 2 — sumber audio (dua terminal)</h3>
+<p>Mulai <b>sebelum</b> node gaze. Keduanya memakai <code>real_audio_params.yaml</code> versi NUC (Lampiran B).</p>
+<pre><code># Terminal NUC 4a — membaca array, menerbitkan /audio/mic_array_raw
+source /opt/ros/jazzy/setup.bash
+source ~/robotis_ws/install/setup.bash
+ros2 run audio_gaze real_mic_array_node --ros-args --params-file ~/robotis_ws/src/audio_gaze/config/real_audio_params.yaml
+
+# Terminal NUC 4b — VAD + arah suara, menerbitkan /audio/cue
+source /opt/ros/jazzy/setup.bash
+source ~/robotis_ws/install/setup.bash
+ros2 run audio_gaze gcc_phat_node --ros-args --params-file ~/robotis_ws/src/audio_gaze/config/real_audio_params.yaml
+
+# Verifikasi (terminal lain)
+ros2 topic hz /audio/mic_array_raw      # ≈15.6 Hz
+ros2 topic echo /audio/cue              # bicara setelah warmup 1.5 s: is_speech: true</code></pre>
+<p>Log 4a harus menyebut <code>device pipewire (PIPEWIRE_NODE=brone-mic-raw4)</code>, 4 kanal. Prasyarat sekali saja: <code>sudo apt install libportaudio2</code> dan <code>pip install sounddevice</code> (tidak dideklarasikan di <code>package.xml</code>).</p>
+<h3>7.3 Langkah 3 — node gaze dengan cabang audio</h3>
+<pre><code>source /opt/ros/jazzy/setup.bash
+source ~/robotis_ws/install/setup.bash
+source ~/brone_main_ws/install/setup.bash
+ros2 run brone_core brone_gaze_node.py --ros-args -p audio_mode:=fusion -p mic_mount:=body</code></pre>
+<p><code>audio_mode</code>: <code>off</code>, <code>fusion</code> (audio hanya menguatkan target yang sudah terlihat), <code>fusion_search</code> (kepala berpaling ke suara yang tidak cocok dengan siapa pun yang terlihat; ini perbedaan <i>perilaku</i>, dilaporkan sebagai kondisi tersendiri). <code>mic_mount</code>: <code>body</code> (default; array di badan) atau <code>head</code>; salah setel membuat dukungan akustik hilang justru saat robot menghadap pembicara. Log harus menampilkan <code>[AUDIO] audio_mode=fusion, mic_mount=body, hfov=78.0 deg, tol=15.0 deg</code>.</p>
+<div class="box warn"><div class="t">Hati-hati dengan fusion_search</div><div class="b"><p><code>mic_start_angle_deg</code> dan <code>mic_array_yaw_offset_deg</code> masih <b>placeholder</b>, sehingga <code>direction_deg</code> belum akurat. <code>fusion_search</code> menggerakkan leher sendiri menuju suara; uji dengan <code>fusion</code> lebih dahulu atau pastikan area leher aman.</p></div></div>
+<p class="small">Pada 20–21 Okt 2026 Pipeline B dijalankan penuh dan robot berputar mengikuti suara (dilaporkan peneliti). Nilai <code>audio_mode</code> yang dipakai belum dicatat: [verifikasi].</p>
+
+<h2>8 Peluncuran Satu Perintah</h2>
+<pre><code>source /opt/ros/jazzy/setup.bash
+source ~/robotis_ws/install/setup.bash        # DIPERBAIKI v3.1: robotis_ws dahulu...
+source ~/brone_main_ws/install/setup.bash     # ...brone_main_ws terakhir agar op3_manager yang ditambal menang
+export ROS_DOMAIN_ID=30                       # [verifikasi] harus sama di semua terminal
+export ROS_TYPE_DESCRIPTION_ENABLED=0
+
+ros2 launch ~/brone_launch/brone_gaze.launch.py                      # Pipeline A
+ros2 launch ~/brone_launch/brone_gaze.launch.py audio_mode:=fusion   # Pipeline B</code></pre>
+<div class="box warn"><div class="t">Koreksi dari v3.0</div><div class="b"><p>Versi 3.0 me-<i>source</i> <code>brone_main_ws</code> lalu <code>robotis_ws</code>. Karena yang terakhir menang, ini membuat <code>op3_manager</code> dari <code>robotis_ws</code> (tanpa tambalan) berjalan, bertentangan dengan Bab 5.2. Urutan di atas sudah dibalik. Setelah <i>source</i>, jalankan <code>ros2 pkg prefix op3_manager</code>.</p></div></div>
+<p>Jeda bertingkat: 4 s audio, 8 s kamera, 18 s state machine, 25 s node gaze (dinaikkan dari 10 s dan 14 s karena node gaze tampaknya memanggil <code>/robotis/set_present_ctrl_modules</code> sebelum <i>service</i> terdaftar). Launch file ini belum diuji dengan <i>node</i> audio sungguhan: nama paket dan <i>executable</i> harus diverifikasi (<code>ros2 pkg executables audio_gaze</code> menghasilkan <code>real_mic_array_node</code> dan <code>gcc_phat_node</code> di antaranya), dan launch audio harus menyertakan <code>--params-file</code> seperti Bab 7.2. Satu rujukan yang salah mematikan seluruh sesi (9 Okt 2026: <code>op3_manager</code> ikut terbunuh, exit code −6). Rosbag dan <code>/experiment/trigger</code> sengaja tidak diotomatiskan.</p>
+
+<h2>9 Verifikasi Sistem Berjalan</h2>
+<pre><code>export ROS_DOMAIN_ID=30        # [verifikasi]
+source /opt/ros/jazzy/setup.bash
+source ~/robotis_ws/install/setup.bash
+source ~/brone_main_ws/install/setup.bash
+ros2 node list
+ros2 topic hz /image_raw
+ros2 topic echo /robotis/present_joint_states --once
+ros2 topic echo /audio/cue --once          # Pipeline A: SUNYI. Pipeline B: harus ada pesan</code></pre>
+<table>
+<tr><th>Yang diamati</th><th>Artinya</th></tr>
+<tr><td><code>/robotis/head_control/set_joint_states</code> mengalir, kepala diam</td><td>Node memerintah, modul kepala menolak: aktivasi <code>head_control_module</code>.</td></tr>
+<tr><td>Topic itu tidak terbit sama sekali</td><td>Node belum memilih target: persoalan di sisi visi.</td></tr>
+<tr><td><code>[AUDIO] audio_mode=fusion</code> pada log</td><td>Paket pesan audio ditemukan dan cabang audio aktif.</td></tr>
+<tr><td><code>[AUDIO] audio_mode=off</code> padahal <code>fusion</code> diberikan</td><td><code>audio_gaze_msgs</code> belum ter-<i>source</i> (<code>robotis_ws</code> hilang dari terminal itu).</td></tr>
+<tr><td><code>/audio/cue</code> terbit tetapi <code>is_speech: false</code>, <code>direction_deg: 0.0</code>, <code>confidence: 0.0</code> terus-menerus</td><td>Salah satu: sumber mikrofon mati (nilai <code>/audio/mic_array_raw</code> ≈ 1e-8), ambang VAD terlalu tinggi, atau belum lewat <i>warmup</i> 1.5 s. Periksa Bab 5.1 dan Bab 12.</td></tr>
+<tr><td><code>/audio/cue</code> tidak terbit sama sekali</td><td><code>real_mic_array_node</code> gagal membuka perangkat atau <code>gcc_phat_node</code> belum berjalan; lihat log 4a.</td></tr>
+</table>
+<p>Metrik eksperimen terbit setelah pemicu: <code>ros2 topic pub --once /experiment/trigger std_msgs/msg/Bool "{data: true}"</code>, lalu <code>ros2 topic echo /experiment/gaze_metrics</code>. Video beranotasi: <code>ros2 run rqt_image_view rqt_image_view /gaze_model/annotated_image</code>.</p>
+<div class="box"><div class="t">Dasbor web pada NUC</div><div class="b"><p>[verifikasi] v3.0 menyatakan dasbor tidak tersedia di NUC. Repositori kini memuat <code>active/gaze_dashboard</code> dan <code>docs/NUC_MIGRATION_DASHBOARD.md</code>. Dasbor mengambil data dari <code>/gaze_model/telemetry</code>; periksa apakah node NUC menerbitkannya (<code>ros2 topic list | grep telemetry</code>) sebelum mengandalkannya.</p></div></div>
+
+<h2>10 Perekaman Data Eksperimen</h2>
+<pre><code># Terminal NUC 7 — perekam
+ros2 bag record /experiment/gaze_metrics /robotis/present_joint_states -o nuc_fusion_1
+# Terminal NUC 8 — pemicu
+ros2 topic pub --once /experiment/trigger std_msgs/msg/Bool "{data: true}"
+# ... jalankan skenario ...
+ros2 topic pub --once /experiment/trigger std_msgs/msg/Bool "{data: false}"
+# Setelah Ctrl+C pada perekam
+ros2 bag info nuc_fusion_1        # 0 pesan = pemicu tidak sampai</code></pre>
+<p>Tiga kondisi dijalankan dengan prosedur sama dan hanya berbeda pada <code>audio_mode</code>: <code>off</code>, <code>fusion</code>, <code>fusion_search</code>, masing-masing dimulai dari penjalanan ulang node.</p>
+
+<h2>11 Pematian Sistem</h2>
+<ol>
+<li><code>Ctrl+C</code> urutan terbalik: perekam dan pemicu → node gaze → <code>gcc_phat_node</code> (4b) → <code>real_mic_array_node</code> (4a) → kamera → state machine → <code>op3_manager</code> (→ Jetson bila dipakai). Mematikan <code>op3_manager</code> lebih dahulu dapat meninggalkan servo tak terdefinisi.</li>
+<li>Pastikan tidak ada proses tersisa: <code>pgrep -af op3_manager</code> dan <code>pgrep -af brone_gaze_node</code> harus kosong.</li>
+<li>Tahan kepala dan lengan, lalu matikan saklar OpenCR.</li>
+<li>Matikan NUC dengan <code>sudo shutdown -h now</code>; tunggu kipas berhenti. Jangan memutus NUC dengan saklar.</li>
+<li>Matikan saklar atau <i>power strip</i> utama.</li>
+</ol>
+<div class="box"><div class="t">Suara “klak” dan OpenCR sebagai emergency stop</div><div class="b"><p>Dynamixel menahan posisi secara elektrik; saat daya diputus, gravitasi menarik kepala dan lengan hingga <i>backlash</i> habis, sehingga terdengar “klak”. Wajar, tetapi tahan kepala dan lengan atau kembalikan ke pose netral (<code>init</code>) lebih dahulu. Memutus daya OpenCR tidak merusak apa pun dan merupakan cara tercepat menghentikan robot yang bergerak di luar dugaan.</p></div></div>
+
+<h1>Bagian IV — Pemeliharaan dan Riwayat</h1>
+<h2>12 Diagnostik</h2>
+<table>
+<tr><th>Gejala</th><th>Penyebab</th><th>Tindakan</th></tr>
+<tr><td><code>Torque on DXLs!</code> disertai <code>[RxPacketError]</code>, lalu seluruh <code>JOINT[...] does NOT respond</code>, padahal 19 servo dan OpenCR terdeteksi</td><td>Daya servo tidak masuk (saklar OpenCR mati, baterai &lt; 11.1 V, konektor longgar)</td><td>Nyalakan saklar OpenCR; periksa baterai dan konektor</td></tr>
+<tr><td><code>op3_manager</code> memerlukan SIGKILL</td><td>Proses menahan <code>/dev/ttyUSB0</code></td><td><code>pgrep -af op3_manager</code>; <code>pkill -9 op3_manager</code></td></tr>
+<tr><td><code>/dev/ttyUSB0</code> tidak ada</td><td>OpenCR belum menyala atau kabel longgar</td><td>Periksa kabel, <code>dmesg | tail</code></td></tr>
+<tr><td>Node gaze tanpa galat tetapi kepala diam</td><td><code>present_joint_states</code> tidak terbit atau <code>head_control_module</code> belum aktif</td><td><code>ros2 topic hz</code>; jalankan <code>state_machine_node.py</code></td></tr>
+<tr><td><code>[AUDIO] audio_mode=off</code> padahal <code>fusion</code></td><td><code>audio_gaze_msgs</code> tidak ditemukan (<code>robotis_ws</code> belum di-<i>source</i>)</td><td>Source ulang dengan urutan Bab 5.3</td></tr>
+<tr><td><code>topic [/audio/cue] does not appear to be published yet</code></td><td>Node sumber audio belum dijalankan</td><td>Jalankan 4a dan 4b (Bab 7.2)</td></tr>
+<tr><td class="new"><code>/audio/cue</code> terbit tetapi selalu <code>is_speech: false</code>; <code>/audio/mic_array_raw</code> berisi ≈0 (1e-8)</td><td><b>Baru.</b> Sumber ALSA XVF3800 tidak ada di PipeWire, sehingga <i>loopback</i> <code>brone-mic-raw4</code> mengeluarkan nol (WirePlumber tidak membuat node ALSA; terjadi 19 Okt 2026, penyebab akar belum diketahui). Log WirePlumber: <code>tried to link on last rescan, not retrying</code> berulang</td><td><code>pactl list sources short</code> harus memuat <code>alsa_input…analog-surround-51</code>. Jika tidak: <code>systemctl --user restart pipewire pipewire-pulse wireplumber</code> (me-<i>restart</i> WirePlumber saja tidak cukup), lalu <code>systemctl --user restart brone-talk.service</code>, lalu 4a dan 4b. Uji ulang rms <code>brone-mic-raw4</code></td></tr>
+<tr><td class="new"><code>real_mic_array_node</code> menggantung atau tidak ada <code>/audio/mic_array_raw</code></td><td><b>Baru.</b> Stream PipeWire tidak mengalir (<i>loopback</i> belum terhubung)</td><td>Sama seperti di atas. Gunakan <code>timeout 10</code> pada uji manual agar tidak menggantung</td></tr>
+<tr><td class="new"><code>/audio/cue</code> aktif tetapi <code>is_speech</code> tidak pernah true padahal rms mikrofon normal</td><td><b>Baru.</b> <code>vad_snr_threshold_db</code> terlalu tinggi atau belum lewat <i>warmup</i> 1.5 s</td><td>Turunkan ke 4–6 pada <code>gcc_phat_node</code>, <i>restart</i> 4b. Naikkan ke ≈6–7 bila <code>is_speech</code> menyala sendiri di ruang sunyi</td></tr>
+<tr><td class="new">STT (<code>brone-talk</code>) tuli setelah PipeWire di-<i>restart</i></td><td><b>Baru.</b> Layanan kehilangan sumber</td><td><code>systemctl --user restart brone-talk.service</code> (atau <code>-v4</code>)</td></tr>
+<tr><td class="new"><code>ModuleNotFoundError: sounddevice</code></td><td><b>Baru.</b> Tidak dideklarasikan di <code>package.xml</code></td><td><code>sudo apt install libportaudio2</code>; <code>pip install sounddevice</code> (jangan memperbarui pustaka lain)</td></tr>
+<tr><td class="new">Perintah ROS aneh, <code>rclpy</code> tidak ditemukan</td><td><b>Baru.</b> <i>Virtualenv</i> aktif <code>(.venv)</code> menimpa Python sistem</td><td><code>deactivate</code>, buka terminal baru</td></tr>
+<tr><td>Tidak ada tampilan saat menjalankan <code>rqt</code></td><td>SSH tanpa X forwarding</td><td><code>ssh -X</code> atau layar NUC</td></tr>
+</table>
+<p class="small">Peringatan MediaPipe <code>Feedback manager requires a model with a single signature inference</code> tidak berbahaya dan dapat diabaikan.</p>
+
+<h2>13 Deployment: Repositori ↔ NUC</h2>
+<p>Repositori <code>NUC-brone-gaze-system</code> adalah <i>cadangan</i>, bukan workspace build.</p>
+<div class="box warn"><div class="t">Koreksi dari v3.0 — arah sinkronisasi audio_gaze</div><div class="b">
+<p>Per 19 Okt 2026, untuk <code>audio_gaze</code> <b>NUC lebih baru daripada repositori</b>. Pohon kerja <code>~/brone-gaze-repo</code> di NUC memuat perubahan yang belum di-<i>commit</i>: <code>dsp/beamformer.py</code>, <code>dsp/gcc_phat.py</code>, <code>gcc_phat_node.py</code>, <code>real_mic_array_node.py</code>, <code>config/real_audio_params.yaml</code>, serta <code>dsp/noise.py</code> dan <code>test/test_noise_dsp.py</code> baru (filter derau DoA). YAML hidup di <code>~/robotis_ws/src/audio_gaze/config/</code> juga memuat parameter PipeWire dan filter derau yang tidak ada di salinan repositori. Prosedur v3.0 (menyalin <code>active/audio_gaze</code> dari repositori ke workspace) akan <b>menimpa</b> kode yang lebih baru itu.</p></div></div>
+<h3>13.1 Prosedur A — menjalankan NUC tanpa perubahan</h3>
+<p>Jalankan Bab 5–6 apa adanya tanpa menyentuh repositori. Ini menetapkan titik acuan.</p>
+<h3>13.2 Prosedur B — menyelaraskan NUC dan repositori</h3>
+<pre><code># 0. Pada NUC: simpan dahulu apa yang hidup (mencakup file yang TIDAK ada di repositori)
+cd ~/brone-gaze-repo
+cp ~/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py ~/brone_gaze_node.NUC_LIVE_$(date +%Y%m%d).py
+cp -r ~/robotis_ws/src/audio_gaze ~/audio_gaze.NUC_LIVE_$(date +%Y%m%d)
+cp -r ~/.config/pipewire ~/pipewire_conf.NUC_LIVE_$(date +%Y%m%d)
+
+# 1. Dorong perubahan NUC ke repositori (deploy key) — NUC adalah sumber untuk audio_gaze
+git status
+git add active/audio_gaze docs/nuc_config && git commit -m "NUC audio_gaze: noise filter + PipeWire params"
+git push
+
+# 2. Pada laptop: git pull, lalu bandingkan dengan Folder 2 sebelum menggabungkan
+
+# 3. Untuk brone_core (laptop → NUC): salin dan bangun pada brone_main_ws
+cp active/brone_core/scripts/brone_gaze_node.py ~/brone_main_ws/src/brone_core/scripts/
+cd ~/brone_main_ws && colcon build --packages-select brone_core && source install/setup.bash
+
+# 4. Jika audio_gaze/audio_gaze_msgs benar-benar diubah: bangun pada robotis_ws (bukan brone_main_ws)
+cd ~/robotis_ws && colcon build --packages-up-to audio_gaze && source install/setup.bash</code></pre>
+<p>Setelah build, jalankan <code>audio_mode:=off</code> dahulu; perilakunya harus identik dengan Prosedur A.</p>
+<div class="box warn"><div class="t">Jangan memperbarui pustaka pada NUC</div><div class="b"><p>Tidak ada <code>pip install -U</code> selama eksperimen. MediaPipe harus tetap 0.10.21 (<code>mp.solutions</code> dihapus sejak 0.10.31). Node memuat detektor dari <code>~/robotis_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt</code>; <code>robotis_ws</code> tidak boleh dipindahkan atau dibersihkan. Jangan menghapus <code>build/install/log</code> dari laptop ke NUC; folder itu berisi path laptop.</p></div></div>
+<p><b>Cadangkan konfigurasi PipeWire.</b> <code>10-brone-xvf3800.conf</code> hanya ada pada NUC; salinan acuan ada pada <code>docs/nuc_config/</code>. Pasang kembali dengan menyalinnya ke <code>~/.config/pipewire/pipewire.conf.d/</code> dan <i>restart</i> <code>pipewire pipewire-pulse wireplumber</code>. Nomor seri unit (<code>114993701262200060</code>) tertanam di <code>target.object</code>.</p>
+
+<h2>14 Apa yang Diubah dari Sistem Warisan</h2>
+<table>
+<tr><th>Komponen</th><th>Status</th><th>Peran dalam perbandingan</th></tr>
+<tr><td>Bobot detektor dan konfigurasi <i>tracker</i></td><td>Diwarisi</td><td>Identik pada kedua pipeline</td></tr>
+<tr><td>Pengendali <i>fuzzy</i> (7 anteseden, 12 aturan)</td><td>Diwarisi</td><td>Identik; invarian eksperimen</td></tr>
+<tr><td>Rutin kendali kepala</td><td>Diwarisi</td><td>Identik, kecuali pencarian audio opsional</td></tr>
+<tr><td><code>brone_gaze_node.py</code></td><td>Dimodifikasi</td><td>Langganan <code>/audio/cue</code>, uji pengaitan bicara-ke-orang, saklar <code>audio_mode</code>, parameter <code>mic_mount</code>, mode simulasi (8 baris diubah, 161 ditambah; tertanda <code>[AUDIO]</code>/<code>[SIM]</code>)</td></tr>
+<tr><td>Rekaman eksperimen</td><td>Dimodifikasi</td><td>Medan audio ditambahkan</td></tr>
+<tr><td><code>audio_gaze_msgs</code>, <code>audio_gaze</code></td><td>Baru</td><td>Pesan dan node pelokalan GCC-PHAT/SRP-PHAT. Di NUC ditambah filter derau DoA (<code>dsp/noise.py</code>)</td></tr>
+<tr><td>Konfigurasi PipeWire XVF3800</td><td>Baru (NUC)</td><td>Berbagi mikrofon antara STT dan <code>audio_gaze</code></td></tr>
+<tr><td><code>brone_gaze.launch.py</code></td><td>Baru</td><td>Peluncuran satu perintah</td></tr>
+</table>
+<p>Cacat nyata yang diperbaiki: versi laptop membandingkan sudut kerangka kamera dengan kerangka badan tanpa konversi; parameter <code>mic_mount</code> adalah perbaikannya. Pengendali <i>fuzzy</i> identik bita-per-bita pada laptop dan NUC.</p>
+<div class="box"><div class="t">Rencana pemisahan varian (belum diputuskan)</div><div class="b"><p>Peneliti berencana dua varian di luar BOS utama: (1) audio-visual, (2) peningkatan visi (misalnya mengganti MediaPipe). Perubahan detektor atau MediaPipe pada varian 2 membuat perbandingan dengan baseline v3.0 tidak lagi mengubah audio sebagai satu-satunya variabel; sebaiknya <code>brone_core</code> dan <code>brone_gaze_node.py</code> dibekukan sebagai acuan, dan tiap varian memakai paket dan nama node sendiri (hanya satu node gaze berjalan pada satu waktu).</p></div></div>
+<div class="box warn"><div class="t">Butir yang masih terbuka per 21 Oktober 2026</div><div class="b">
+<ul>
+<li><b>Penyebab akar</b> WirePlumber tidak membuat node ALSA pada 19 Okt (bisa terulang setelah <i>reboot</i>). Bila terulang: <code>journalctl --user -u wireplumber -b --no-pager | head -80</code>.</li>
+<li><b>Kalibrasi</b> <code>mic_start_angle_deg</code> dan <code>mic_array_yaw_offset_deg</code> (<code>mic_array_radius_m</code> sudah terukur: 0.0455 m).</li>
+<li><b>Nilai <code>audio_mode</code></b> pada run yang berhasil, serta <code>vad_snr_threshold_db</code> final, belum dicatat.</li>
+<li><b>Modul kepala:</b> kenaikan jeda <code>TimerAction</code> menjadi 25 s masih hipotesis.</li>
+<li><b>Launch file</b> belum pernah dieksekusi dengan node audio sungguhan.</li>
+<li><b>Dasbor web</b> di NUC dan variabel <code>RMW</code>/<code>ROS_DOMAIN_ID</code>/<code>CYCLONEDDS_URI</code>: verifikasi.</li>
+<li>Penyebab awal laporan "kode tidak bisa dijalankan di NUC" tidak pernah terbukti; yang ditemukan adalah penyebab audio mati (PipeWire).</li>
+</ul></div></div>
+
+<h1>Lampiran A — Perintah yang Berguna</h1>
+<h3>Memeriksa perangkat audio</h3>
+<pre><code>arecord -l
+python3 -c "import sounddevice as sd; print(sd.query_devices())"
+pactl list sources short
+pactl list cards | grep -i -A25 xvf3800 | grep -E "Name|Active Profile"
+wpctl status | head -40
+pw-link -l | grep -i -E "brone-mic|XVF3800"
+systemctl --user restart pipewire pipewire-pulse wireplumber
+systemctl --user status brone-talk.service --no-pager
+journalctl --user -u wireplumber -n 40 --no-pager</code></pre>
+<p>Hasil terverifikasi pada robot (19 Okt 2026): <code>sd.query_devices()</code> mencantumkan <code>reSpeaker XVF3800 4-Mic Array: USB Audio (hw:1,0), ALSA (6 in, 2 out)</code>; profil kartu aktif <code>output:analog-stereo+input:analog-surround-51</code>.</p>
+<h3>Mengidentifikasi kanal mikrofon mentah (hanya bila PipeWire tidak memegang perangkat)</h3>
+<pre><code>arecord -D hw:1,0 -f S16_LE -r 16000 -c 6 -d 5 /tmp/mictest.wav
+python3 -c "
+import wave, numpy as np
+w = wave.open('/tmp/mictest.wav'); n = w.getnchannels()
+d = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).reshape(-1, n)
+for i in range(n):
+    print(f'ch{i}: peak {abs(d[:,i]).max():6d} rms {int(np.sqrt((d[:,i].astype(float)**2).mean())):6d}')"</code></pre>
+<h3>Mem-flash XVF3800 ke firmware 6 kanal (tidak diperlukan pada perangkat saat ini)</h3>
+<pre><code>sudo apt install dfu-util
+sudo dfu-util -l
+sudo dfu-util -R -e -a 1 -D respeaker_xvf3800_usb_dfu_firmware_6chl_v2.0.x.bin</code></pre>
+<h3>Izin USB, geometri, dan DoA perangkat keras</h3>
+<pre><code># /etc/udev/rules.d/99-respeaker.rules
+SUBSYSTEM=="usb", ATTRS{idVendor}=="2886", MODE="0666", GROUP="plugdev"
+sudo udevadm control --reload-rules && sudo udevadm trigger
+python xvf_host.py AEC_MIC_ARRAY_GEO     # koordinat mikrofon (m)
+python xvf_host.py DOA_VALUE             # estimasi arah dari perangkat</code></pre>
+
+<h1>Lampiran B — Parameter Audio Terverifikasi (NUC, 19 Okt 2026)</h1>
+<p>Salinan lengkap: <code>docs/nuc_config/real_audio_params.NUC.yaml</code> dan <code>docs/nuc_config/10-brone-xvf3800.conf</code>.</p>
+<h3>Perangkat keras dan OS</h3>
+<table>
+<tr><th>Item</th><th>Nilai</th></tr>
+<tr><td>Mikrofon</td><td>reSpeaker XVF3800 4-Mic Array, USB, <i>firmware</i> 6 kanal @ 16 kHz (ch0–1 olahan chip, ch2–5 mentah)</td></tr>
+<tr><td>Perangkat ALSA</td><td>card 1, <code>hw:1,0</code> (indeks <code>sounddevice</code> bergeser saat <i>hotplug</i>; jangan diandalkan)</td></tr>
+<tr><td>Profil kartu wajib</td><td><code>output:analog-stereo+input:analog-surround-51</code> (<code>~/.local/state/wireplumber/default-profile</code>)</td></tr>
+<tr><td>Speaker</td><td>USB “Generic CS202”; AEC on-chip tidak membatalkan suara robot sendiri</td></tr>
+<tr><td>Geometri array</td><td>tata letak persegi, diagonal antar-mikrofon berseberangan 91 mm, jarak berdekatan 63 mm</td></tr>
+</table>
+<h3><code>real_mic_array_node</code></h3>
+<table>
+<tr><th>Parameter</th><th>Nilai</th><th>Catatan</th></tr>
+<tr><td><code>sample_rate</code></td><td>16000</td><td></td></tr>
+<tr><td><code>frame_size</code></td><td>1024</td><td>≈15.6 pesan/detik</td></tr>
+<tr><td><code>num_channels</code></td><td>4</td><td>kanal <code>brone-mic-raw4</code></td></tr>
+<tr><td><code>raw_channel_indices</code></td><td>[0, 1, 2, 3]</td><td>raw4 ch0..3 = XVF ch2..5 (korelasi 1.000, 12 Okt)</td></tr>
+<tr><td><code>input_device_name</code></td><td><code>pipewire</code></td><td>menimpa <code>input_device</code></td></tr>
+<tr><td><code>pipewire_node</code></td><td><code>brone-mic-raw4</code></td><td></td></tr>
+</table>
+<h3><code>gcc_phat_node</code></h3>
+<table>
+<tr><th>Parameter</th><th>Nilai</th><th>Catatan</th></tr>
+<tr><td><code>mic_array_radius_m</code></td><td>0.0455</td><td>terukur 11 Okt 2026</td></tr>
+<tr><td><code>mic_start_angle_deg</code></td><td>0.0</td><td><b>placeholder</b></td></tr>
+<tr><td><code>mic_array_yaw_offset_deg</code></td><td>0.0</td><td><b>placeholder</b></td></tr>
+<tr><td><code>speed_of_sound_mps</code></td><td>343.0</td><td></td></tr>
+<tr><td><code>doa_grid_step_deg</code></td><td>2.0</td><td></td></tr>
+<tr><td><code>vad_snr_threshold_db</code></td><td>4.0</td><td>diturunkan dari 9.0 pada 19 Okt; naikkan bila <code>is_speech</code> menyala di ruang sunyi</td></tr>
+<tr><td><code>noise_floor_alpha</code></td><td>0.95</td><td></td></tr>
+<tr><td><code>noise_floor_warmup_sec</code></td><td>1.5</td><td>tidak ada <code>is_speech</code> selama <i>warmup</i></td></tr>
+<tr><td><code>band_low_hz</code> / <code>band_high_hz</code></td><td>300 / 4000</td><td>VAD pita ucapan (<code>dsp/noise.py</code>)</td></tr>
+<tr><td><code>snr_weighting</code></td><td>true</td><td>bobot SNR per <i>bin</i></td></tr>
+<tr><td><code>min_doa_confidence</code></td><td>0.3</td><td>koherensi 0..1</td></tr>
+<tr><td><code>publish_beamformed_audio</code></td><td>true</td><td></td></tr>
+</table>
+<h3><code>brone_gaze_node.py</code> — parameter audio</h3>
+<table>
+<tr><th>Parameter</th><th>Nilai</th></tr>
+<tr><td><code>audio_mode</code></td><td><code>off</code> (default), <code>fusion</code>, <code>fusion_search</code></td></tr>
+<tr><td><code>mic_mount</code></td><td><code>body</code> (default) atau <code>head</code></td></tr>
+<tr><td>Toleransi kecocokan / HFOV kamera</td><td>15° / 78° (tercatat pada log <code>[AUDIO]</code>)</td></tr>
+<tr><td><code>yolo_model_path</code></td><td>default <code>/home/brone-ub/robotis_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt</code></td></tr>
+</table>
+<h3>Pemeriksaan sistem sehat</h3>
+<table>
+<tr><th>Pemeriksaan</th><th>Diharapkan</th></tr>
+<tr><td><code>pactl list sources short</code></td><td>memuat <code>alsa_input…analog-surround-51</code>, <code>brone-mic-xvf</code>, <code>brone-mic-raw4</code></td></tr>
+<tr><td>rms <code>brone-mic-raw4</code> saat berbicara</td><td>≈0.005–0.025 per kanal (terukur 0.0137, 0.0122, 0.0236, 0.0130)</td></tr>
+<tr><td><code>ros2 topic hz /audio/mic_array_raw</code></td><td>≈15.6 Hz</td></tr>
+<tr><td><code>ros2 topic echo /audio/cue</code> saat berbicara</td><td><code>is_speech: true</code>, <code>confidence</code> bukan nol</td></tr>
+<tr><td>Log gaze</td><td><code>[AUDIO] audio_mode=fusion…</code>, bukan <i>dipaksa 'off'</i></td></tr>
+</table>
+
+<h1>Lampiran C — Daftar Perubahan v3.0 → v3.1</h1>
+<table>
+<tr><th>#</th><th>Bagian</th><th>Perubahan</th></tr>
+<tr><td>1</td><td>Bab 8</td><td>Urutan <i>source</i> dibalik: <code>robotis_ws</code> dahulu, <code>brone_main_ws</code> terakhir (sebelumnya membuat <code>op3_manager</code> tanpa tambalan menang).</td></tr>
+<tr><td>2</td><td>Bab 1.1, 5.3, 7.3, 13</td><td><code>audio_gaze</code>/<code>audio_gaze_msgs</code> berada di <code>robotis_ws</code>, bukan <code>brone_main_ws</code>; terminal audio harus me-<i>source</i> keduanya.</td></tr>
+<tr><td>3</td><td>Bab 13</td><td>Arah sinkronisasi: NUC lebih baru untuk <code>audio_gaze</code>; menyalin dari repositori akan menimpa. Pencadangan diperluas (<code>audio_gaze</code>, YAML, <code>~/.config/pipewire</code>).</td></tr>
+<tr><td>4</td><td>Bab 1</td><td>STT berjalan di NUC (<code>brone-talk.service</code>), bukan Jetson.</td></tr>
+<tr><td>5</td><td>Bab 5.1, Lampiran A/B</td><td>Ditambahkan lapisan PipeWire (<code>brone-mic-raw4</code>, <code>brone-mic-xvf</code>, profil <code>surround-51</code>); <code>hw:1,0</code> tidak lagi dipakai sebagai uji kesehatan.</td></tr>
+<tr><td>6</td><td>Bab 7.2</td><td>Perintah audio lengkap (4a <code>real_mic_array_node</code>, 4b <code>gcc_phat_node</code>, <code>--params-file</code>).</td></tr>
+<tr><td>7</td><td>Bab 9, 12</td><td>Gejala dan perbaikan audio baru (sumber ALSA hilang, <i>stream</i> menggantung, VAD, STT tuli, <code>sounddevice</code>, <code>.venv</code>).</td></tr>
+<tr><td>8</td><td>Bab 14, Lampiran B</td><td>Geometri: radius terukur (0.0455 m); hanya sudut awal dan <i>yaw</i> yang masih placeholder. Parameter audio lengkap dicatat.</td></tr>
+<tr><td>9</td><td>Bab 9</td><td>Pernyataan “dasbor tidak tersedia di NUC” ditandai untuk verifikasi.</td></tr>
+<tr><td>10</td><td>Bab 5.3, 8, 9</td><td><code>unset CYCLONEDDS_URI</code>, <code>RMW_IMPLEMENTATION</code>, <code>ROS_DOMAIN_ID=30</code> ditandai [verifikasi]; larangan <code>(.venv)</code> ditambahkan.</td></tr>
+<tr><td>11</td><td>Bab 6, 7</td><td>Paragraf duplikat dihapus; penomoran terminal diselaraskan dengan manual hibrida.</td></tr>
+<tr><td>12</td><td>Bab 14</td><td>Catatan rencana varian terpisah (audio-visual vs peningkatan visi) dan implikasinya terhadap validitas ablasi.</td></tr>
+</table>
+
+</body>
+</html>
