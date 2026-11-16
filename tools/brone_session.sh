@@ -8,7 +8,8 @@
 # so nothing starts (and no servo moves) until you press Enter in a window.
 # The `check` window runs the read-only audio pre-flight automatically.
 # Start order (wait for the signal in each window before the next one):
-#   op3 -> state -> cam -> [mic -> doa  (AV / AV-NS only)] -> gaze -> rec -> trig
+#   op3 -> state -> cam -> [mic -> doa  (AV / AV-NS only)] -> gaze -> res -> rec -> trig
+# `res` logs CPU/RAM per node to ~/runs/<RUN>_resources.csv (Ctrl+C it with rec).
 #
 # Re-running it with a session already open does nothing; kill it first with
 #   tmux kill-session -t brone
@@ -27,6 +28,7 @@ SESSION="${SESSION:-brone}"
 HOME_DIR="${HOME_DIR:-$HOME}"
 GAZE_PY="$HOME_DIR/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py"
 PARAMS="$HOME_DIR/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
+TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 case "$COND" in
   V)     MODE="off";           AUDIO=0 ;;
@@ -83,6 +85,7 @@ if [[ "$AUDIO" == 1 ]]; then
   mk doa "ros2 run audio_gaze gcc_phat_node --ros-args --params-file $PARAMS"
 fi
 mk gaze "ros2 run brone_core brone_gaze_node.py $GAZE_ARGS"
+mk res  "python3 $TOOLS_DIR/resource_monitor.py record --out $HOME_DIR/runs/${RUN}_resources.csv"
 mk rec  "ros2 bag record -o $HOME_DIR/runs/$RUN $TOPICS"
 mk trig "ros2 topic pub --once /experiment/trigger std_msgs/msg/Bool \"{data: true}\""
 
