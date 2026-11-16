@@ -44,21 +44,19 @@ found, the node logs an error and silently forces `audio_mode` back to `off`.
 
 ## Repo layout
 
-- **`active/`** — current, in-use source. Mirrors what's deployed on the
-  NUC (see `docs/NUC_INVENTORY.md` for the exact on-NUC paths).
-  - `brone_core/` — the state machine / gaze node package. Note:
-    `brone_gaze_node.py` here is being actively developed against — see
-    "Working on this repo" below before editing it.
-  - `audio_gaze/`, `audio_gaze_msgs/` — new audio-fusion packages (direction-
-    of-arrival + speech detection), developed and simulation-tested on the
-    laptop, staged here for migration to the NUC's `robotis_ws`.
-  - `analyze_*.py` — experiment/log analysis scripts.
-  - `walkthrough.md` — release notes for a past `brone_core` refactor (BOS v4.0).
-- **`archive/`** — superseded code kept for reference (an earlier
-  `gaze_project`/`gaze_ws`, and a prior `robotis_ws` snapshot with old
-  experiment CSVs). Not deployed anywhere.
+- **`active/brone_core/`** — gaze node and robot-control scripts for
+  `~/brone_main_ws`. `brone_gaze_node.py` is actively developed against;
+  preserve its NUC behavior as described in "Working on this repo".
+- **`active/audio_gaze/`** and **`active/audio_gaze_msgs/`** — audio
+  direction-finding pipeline and its ROS messages for `~/robotis_ws`.
+- **`active/gaze_dashboard/`** — optional experiment dashboard and bag
+  recording/metrics tools; not required to run the core gaze/audio pipeline.
+- **`active/analyze_*.py`**, **`tools/`**, and
+  **`docs/experiment_data/`** — experiment analysis, calibration/simulation
+  helpers, and retained historical metric CSVs.
 - **`config/`** — DDS/RMW config (`cyclonedds.xml`, `fastrtps_profile.xml`).
-- **`docs/`** — setup guides, experiment analysis, and machine fingerprints:
+- **`docs/`** — NUC setup/migration guides, experiment analysis, and
+  configuration snapshots:
   - `SIM_LAPTOP_SETUP.md` — running the gaze node against Webots on the
     laptop (no NUC involved).
   - `NUC_MIGRATION_AUDIO_GAZE.md` — deploying the audio-fusion packages to
@@ -70,11 +68,8 @@ found, the node logs an error and silently forces `audio_mode` back to `off`.
   - `compare/` — paired environment/code fingerprints (`nuc_*.txt` /
     `laptop_*.txt`, produced by `tools/env_fingerprint.sh` and
     `tools/code_map.py`) for diffing the two machines.
-  - `brone_hybrid_main_ws_manual.md`, `analisis_eksperimen.md`,
-    `gaze_v3_release_notes.md`, `README_IP_UPDATER.md`, `README_BOS_COMM.md`
-    — operational guides and experiment notes.
-- **`network_monitor/`** — ROS 2 network performance monitoring across the
-  NUC/Jetson/researcher-PC VPN topology; see `network_monitor/README.md`.
+  - `brone_hybrid_main_ws_manual.md` — operating the NUC workspace.
+  - `analisis_eksperimen.md` — current experiment analysis.
 - **`robotis_patch/`** — a patched `robotis_controller.cpp` for the ROBOTIS
   framework.
 - **`tools/`**
