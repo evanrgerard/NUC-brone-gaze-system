@@ -65,7 +65,14 @@ Parameters:
         Without this, the floor's initial seed value is arbitrary and frames
         right after launch can spuriously read as "speech" against it.
     publish_beamformed_audio (bool, default true)
+    no_frames_timeout_sec (float, default 2.0) -- watchdog: how long without
+        /audio/mic_array_raw (or with only all-zero frames) before an
+        [AUDIO-IN GAGAL] error is logged.
+    status_period_sec (float, default 10.0) -- every this many seconds log
+        one [AUDIO STATUS] line (frames, % speech, last direction); 0 = off.
 """
+import time
+
 import numpy as np
 import rclpy
 from rclpy.node import Node
@@ -74,6 +81,7 @@ from audio_gaze_msgs.msg import AudioCue, BeamformedAudio, MicArrayFrame
 
 from .dsp.beamformer import delay_and_sum, srp_phat_doa
 from .dsp.noise import band_rms, band_weight, NoiseSpectrumTracker
+from .health import HealthReporter
 
 
 class GccPhatNode(Node):
@@ -94,6 +102,8 @@ class GccPhatNode(Node):
         self.declare_parameter('band_high_hz', 4000.0)
         self.declare_parameter('snr_weighting', True)
         self.declare_parameter('publish_beamformed_audio', True)
+        self.declare_parameter('no_frames_timeout_sec', 2.0)
+        self.declare_parameter('status_period_sec', 10.0)
 
         self.mic_array_radius_m = self.get_parameter('mic_array_radius_m').value
         self.mic_start_angle_deg = self.get_parameter('mic_start_angle_deg').value
@@ -108,6 +118,8 @@ class GccPhatNode(Node):
         self.band_high_hz = float(self.get_parameter('band_high_hz').value)
         self.snr_weighting = bool(self.get_parameter('snr_weighting').value)
         self.publish_beamformed_audio = self.get_parameter('publish_beamformed_audio').value
+        self.no_frames_timeout_sec = float(self.get_parameter('no_frames_timeout_sec').value)
+        self.status_period_sec = float(self.get_parameter('status_period_sec').value)
 
         self._noise_floor_rms = 1e-3  # arbitrary seed; converges to the real ambient level below
         self._noise_spectrum = NoiseSpectrumTracker(alpha=self.noise_floor_alpha)
@@ -126,6 +138,16 @@ class GccPhatNode(Node):
             'Feed it real capture-driver frames or run sim_mic_array_node for a '
             'hardware-free test.')
 
+        # --- Watchdog / status ---
+        self.health = HealthReporter(self.get_logger())
+        self._wd_start = time.monotonic()
+        self._last_frame_time = None
+        self._last_nonzero_frame_time = None
+        self._first_frame_time = None
+        self._stat = {'frames': 0, 'speech': 0, 'conf_sum': 0.0}
+        self._last_status_time = time.monotonic()
+        self.watchdog_timer = self.create_timer(1.0, self._watchdog)
+
     def frame_callback(self, msg: MicArrayFrame):
         if msg.num_channels < 2:
             self.get_logger().warn(
@@ -134,6 +156,13 @@ class GccPhatNode(Node):
 
         frame = np.asarray(msg.data, dtype=np.float64).reshape(
             msg.frame_size, msg.num_channels)
+
+        now = time.monotonic()
+        if self._first_frame_time is None:
+            self._first_frame_time = now
+        self._last_frame_time = now
+        if frame.size and float(np.max(np.abs(frame))) > 1e-6:
+            self._last_nonzero_frame_time = now
 
         rms = band_rms(frame[:, 0], msg.sample_rate, self.band_low_hz, self.band_high_hz) + 1e-12
         snr_db = 20.0 * np.log10(rms / self._noise_floor_rms)
@@ -180,6 +209,11 @@ class GccPhatNode(Node):
         cue.confidence = float(confidence) if is_speech else 0.0
         self.cue_pub.publish(cue)
 
+        self._stat['frames'] += 1
+        if is_speech:
+            self._stat['speech'] += 1
+            self._stat['conf_sum'] += float(confidence)
+
         if self.publish_beamformed_audio:
             steer_deg = direction_deg if is_speech else self._last_direction_deg
             enhanced = delay_and_sum(
@@ -192,6 +226,42 @@ class GccPhatNode(Node):
             bf.direction_deg = float(steer_deg)
             bf.samples = enhanced.tolist()
             self.beamformed_pub.publish(bf)
+
+    def _watchdog(self):
+        now = time.monotonic()
+        t = self.no_frames_timeout_sec
+        last, last_nz = self._last_frame_time, self._last_nonzero_frame_time
+        fault = None
+        if last is None:
+            if now - self._wd_start > t:
+                fault = ('nodata', 'Tidak ada /audio/mic_array_raw sejak start -> '
+                                   'real_mic_array_node belum jalan / mati / beda '
+                                   'ROS_DOMAIN_ID. /audio/cue tidak akan keluar.')
+        elif now - last > t:
+            fault = ('stalled', f'/audio/mic_array_raw berhenti ({now - last:.0f} s tanpa '
+                                'frame). Cek terminal real_mic_array_node.')
+        elif (last_nz is None and now - self._first_frame_time > t) or \
+                (last_nz is not None and now - last_nz > t):
+            fault = ('zeros', 'Frame mic isinya NOL semua -> mic tidak tersambung; '
+                              'robot tidak akan pernah mendengar suara.')
+        # Data just started but no non-zero sample yet: undecided, keep state.
+        pending = fault is None and (
+            last_nz is None and last is not None)
+        if not pending:
+            self.health.report('AUDIO-IN', fault, 'frame mic diterima normal')
+
+        if self.status_period_sec > 0 and now - self._last_status_time >= self.status_period_sec:
+            st = self._stat
+            if st['frames']:
+                pct = 100.0 * st['speech'] / st['frames']
+                conf = st['conf_sum'] / st['speech'] if st['speech'] else 0.0
+                self.get_logger().info(
+                    f'[AUDIO STATUS] {st["frames"]} frame/{self.status_period_sec:.0f}s, '
+                    f'speech {pct:.0f}%, conf rata2 {conf:.2f}, '
+                    f'arah terakhir {self._last_direction_deg:+.0f} deg, '
+                    f'noise floor {20 * np.log10(self._noise_floor_rms + 1e-12):.0f} dBFS')
+            self._stat = {'frames': 0, 'speech': 0, 'conf_sum': 0.0}
+            self._last_status_time = now
 
 
 def main(args=None):

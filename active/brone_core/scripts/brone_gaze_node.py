@@ -258,6 +258,17 @@ class FuzzyGazeNode(Node):
             self.sim_tilt_pub = self.create_publisher(Float64, '/robotis_op3/head_tilt_position/command', 10)
             self.get_logger().info('[SIM] SIMULATION MODE aktif: perintah kepala juga dikirim ke Webots.')
 
+        # --- [HEALTH] Watchdog: log-only, never moves the head or changes
+        # tracking. Each failure that would otherwise leave the robot silently
+        # doing nothing gets a loud, repeated [X GAGAL] line, and an [X OK]
+        # line when it recovers.
+        self._hc_start = time.time()
+        self._hc_last_image_time = None
+        self._hc_last_joint_time = None
+        self._hc_joint_nonzero = False
+        self._hc_faults = {}  # name -> (key, last_logged)
+        self.health_timer = self.create_timer(1.0, self.health_check)
+
     # --- [MODIFIKASI] Fungsi Setup Kamera Logitech Brio Lebih Agresif ---
     def setup_logitech_brio_fov(self):
         """Mengatur FOV kamera Logitech Brio ke mode Wide & Reset Posisi"""
@@ -346,6 +357,7 @@ class FuzzyGazeNode(Node):
 
     # --- FUNGSI SINKRONISASI POSISI ---
     def joint_state_callback(self, msg):
+        self._hc_last_joint_time = time.time()  # [HEALTH]
         try:
             if 'head_pan' in msg.name and 'head_tilt' in msg.name:
                 idx_pan = msg.name.index('head_pan')
@@ -455,6 +467,7 @@ class FuzzyGazeNode(Node):
             self.get_logger().error(f'Service error: {e}')
 
     def image_callback(self, msg):
+        self._hc_last_image_time = time.time()  # [HEALTH]
         if not self.is_initialized:
             return
 
@@ -976,6 +989,71 @@ class FuzzyGazeNode(Node):
                 landmark_drawing_spec=None,
                 connection_drawing_spec=mp_drawing.DrawingSpec(color=(130, 255, 130), thickness=1, circle_radius=1))
         main_frame[y1:y2, x1:x2] = frame_crop
+
+    # --- [HEALTH] Failure signs (logging only) ---
+    def _hc_report(self, name, fault, ok_message=''):
+        now = time.time()
+        if fault is None:
+            if name in self._hc_faults:
+                del self._hc_faults[name]
+                self.get_logger().info(f'[{name} OK] pulih' + (f': {ok_message}' if ok_message else ''))
+            return
+        key, message = fault
+        prev = self._hc_faults.get(name)
+        if prev is None or prev[0] != key or now - prev[1] >= 10.0:
+            self.get_logger().error(f'[{name} GAGAL] {message}')
+            self._hc_faults[name] = (key, now)
+
+    def health_check(self):
+        now = time.time()
+        up = now - self._hc_start
+
+        # Camera: without frames image_callback never runs -> no tracking AND
+        # no audio search (that also runs inside image_callback).
+        cam = None
+        if self._hc_last_image_time is None:
+            if up > 5.0:
+                cam = ('nodata', 'Tidak ada frame di /image_raw -> usb_cam belum jalan atau '
+                                 'kamera tidak terdeteksi (`ls /dev/video*`). Tanpa kamera robot '
+                                 'TIDAK bergerak sama sekali, termasuk menoleh ke suara.')
+        elif now - self._hc_last_image_time > 3.0:
+            cam = ('stalled', f'/image_raw berhenti ({now - self._hc_last_image_time:.0f} s). '
+                              'Kamera dicabut / usb_cam mati? Robot berhenti bergerak.')
+        self._hc_report('KAMERA', cam, 'frame kamera masuk lagi')
+
+        # Head / op3_manager: until is_initialized, image_callback returns
+        # immediately, so the robot does nothing.
+        head = None
+        if not self.is_initialized and up > 10.0:
+            if self._hc_last_joint_time is None:
+                head = ('nojoint', 'Tidak ada /robotis/present_joint_states -> op3_manager belum '
+                                   'jalan, atau terminal sudo-nya beda ROS_DOMAIN_ID/RMW. Gaze '
+                                   'menunggu dan robot TIDAK bergerak.')
+            elif now - self._hc_last_joint_time > 3.0:
+                head = ('stalled', '/robotis/present_joint_states berhenti sebelum sinkronisasi. '
+                                   'Cek terminal op3_manager.')
+            else:
+                head = ('zero', 'Joint state masuk tapi pan/tilt masih 0.0 (motor belum terbaca / '
+                                'torque off?). Gaze menunggu posisi motor yang valid.')
+        elif self.is_initialized and self._hc_last_joint_time is not None \
+                and now - self._hc_last_joint_time > 3.0:
+            head = ('stalled', f'/robotis/present_joint_states berhenti '
+                               f'({now - self._hc_last_joint_time:.0f} s). op3_manager mati?')
+        self._hc_report('KEPALA', head, 'joint state OP3 diterima')
+
+        # Audio: cues stop -> fusion silently falls back to visual-only.
+        if self.audio_mode != 'off':
+            aud = None
+            if self.latest_audio_cue is None:
+                if up > 5.0:
+                    aud = ('nodata', f'audio_mode={self.audio_mode} tapi tidak ada /audio/cue -> '
+                                     'gcc_phat_node / real_mic_array_node belum jalan atau mic '
+                                     'tidak terdeteksi. Robot hanya memakai visual (tidak '
+                                     'menoleh ke suara).')
+            elif now - self.latest_audio_cue_time > 2.0:
+                aud = ('stalled', f'/audio/cue berhenti ({now - self.latest_audio_cue_time:.0f} s). '
+                                  'Cek terminal gcc_phat_node / real_mic_array_node.')
+            self._hc_report('AUDIO', aud, '/audio/cue diterima')
 
     def destroy_node(self):
         self.holistic.close()

@@ -56,9 +56,19 @@ Parameters:
         node instead of the default source. On the NUC: 'brone-mic-raw4', the
         XVF3800's 4 raw mics in order (~/.config/pipewire/pipewire.conf.d/
         10-brone-xvf3800.conf) -- open it with num_channels 4.
+    no_audio_timeout_sec (float, default 2.0) -- watchdog: how long without
+        audio blocks, or with only all-zero blocks, before a [MIC GAGAL]
+        error is logged (repeated every 10 s until it recovers).
+    expected_device_substring (string, default 'XVF3800') -- only used with
+        pipewire_node: `pactl list sources short` must contain a source with
+        this text, otherwise the physical mic is reported as not detected.
+        Set '' to skip that check.
 """
 import os
 import queue
+import shutil
+import subprocess
+import time
 
 import numpy as np
 import rclpy
@@ -67,6 +77,12 @@ from rcl_interfaces.msg import ParameterDescriptor
 from rclpy.node import Node
 
 from audio_gaze_msgs.msg import MicArrayFrame
+
+from .health import HealthReporter
+
+# A block whose peak is below this is treated as digital silence: a dead
+# PipeWire source delivers exact zeros, a live mic never does.
+ZERO_PEAK = 1e-6
 
 
 class RealMicArrayNode(Node):
@@ -93,6 +109,8 @@ class RealMicArrayNode(Node):
         self.declare_parameter('input_device', -1)
         self.declare_parameter('input_device_name', '')
         self.declare_parameter('pipewire_node', '')
+        self.declare_parameter('no_audio_timeout_sec', 2.0)
+        self.declare_parameter('expected_device_substring', 'XVF3800')
 
         self.sample_rate = int(self.get_parameter('sample_rate').value)
         self.frame_size = int(self.get_parameter('frame_size').value)
@@ -114,8 +132,27 @@ class RealMicArrayNode(Node):
                 f'{self.num_channels}-channel device stream -- fix the config.')
             raise ValueError('raw_channel_indices out of range')
 
+        self.no_audio_timeout_sec = float(self.get_parameter('no_audio_timeout_sec').value)
+        self.expected_device_substring = str(
+            self.get_parameter('expected_device_substring').value).strip()
+        self.pipewire_node = pipewire_node
+        self.health = HealthReporter(self.get_logger())
+        # Written from the PortAudio thread, read by the watchdog timer.
+        self._start_time = time.monotonic()
+        self._last_block_time = None
+        self._last_nonzero_time = None
+        self._first_block_time = None
+        self._stream_finished = False
+        self._announced_ok = False
+        self._last_pw_check = 0.0
+        self._pw_problem = None
+        if pipewire_node:
+            self._pw_problem = self._check_pipewire()
+            self.health.report('PIPEWIRE', self._pw_problem)
+
         self._audio_queue = queue.Queue()
         self._init_stream(input_device)
+        self.watchdog_timer = self.create_timer(1.0, self._watchdog)
 
     @staticmethod
     def _as_int_list(value):
@@ -148,10 +185,15 @@ class RealMicArrayNode(Node):
             self.stream = sd.InputStream(
                 samplerate=self.sample_rate, channels=self.num_channels, dtype='float32',
                 blocksize=self.frame_size, device=device,
-                callback=self._audio_callback)
+                callback=self._audio_callback,
+                finished_callback=self._stream_finished_callback)
             self.stream.start()
         except Exception as e:
             self.get_logger().error(
+                f'[MIC GAGAL] Stream audio tidak bisa dibuka: {e}\n'
+                'Cek: USB mic terpasang, `pactl list sources short` menampilkan '
+                f'{self.pipewire_node or "device-nya"}, dan node ini jalan sebagai '
+                'user pemilik PipeWire (bukan sudo/root).\n'
                 f'Failed to open {self.num_channels}-channel input stream: {e}\n'
                 'List devices with: python3 -c "import sounddevice as sd; '
                 'print(sd.query_devices())" and check num_channels matches what '
@@ -185,7 +227,86 @@ class RealMicArrayNode(Node):
     def _audio_callback(self, indata, frames, time_info, status):
         if status:
             self.get_logger().warn(f'Audio input stream status: {status}')
+        now = time.monotonic()
+        if self._first_block_time is None:
+            self._first_block_time = now
+        self._last_block_time = now
+        if float(np.max(np.abs(indata))) > ZERO_PEAK:
+            self._last_nonzero_time = now
         self._audio_queue.put(indata.copy())
+
+    def _stream_finished_callback(self):
+        self._stream_finished = True
+
+    def _check_pipewire(self):
+        """Return None if PipeWire, the loopback node and the physical mic are
+        all visible from this process, else a (key, message) fault."""
+        if not os.environ.get('XDG_RUNTIME_DIR'):
+            return ('env', 'XDG_RUNTIME_DIR kosong -> proses ini tidak bisa menjangkau '
+                           'PipeWire (biasa terjadi lewat SSH/sudo). Jalankan sebagai '
+                           'user pemilik PipeWire dan '
+                           '`export XDG_RUNTIME_DIR=/run/user/$(id -u)`.')
+        if shutil.which('pactl') is None:
+            return None  # can't check; the audio watchdog still covers it
+        try:
+            out = subprocess.run(['pactl', 'list', 'sources', 'short'],
+                                 capture_output=True, text=True, timeout=3.0)
+        except (OSError, subprocess.SubprocessError) as e:
+            return ('pactl', f'`pactl` gagal ({e}) -> PipeWire tidak bisa dihubungi.')
+        if out.returncode != 0:
+            return ('pactl', 'Tidak bisa terhubung ke PipeWire (`pactl list sources short` '
+                             f'gagal: {out.stderr.strip()}). Cek `systemctl --user status '
+                             'pipewire wireplumber` sebagai user yang sama.')
+        sources = out.stdout
+        if self.expected_device_substring and self.expected_device_substring not in sources:
+            return ('device', f'Mic {self.expected_device_substring} TIDAK TERDETEKSI oleh '
+                              'PipeWire (tidak ada di `pactl list sources short`). Cek kabel/'
+                              'port USB (`lsusb`), lalu `systemctl --user restart pipewire '
+                              'pipewire-pulse wireplumber` dan restart node ini.')
+        if self.pipewire_node not in sources:
+            return ('loopback', f"Node PipeWire '{self.pipewire_node}' tidak ada. Cek "
+                                '~/.config/pipewire/pipewire.conf.d/10-brone-xvf3800.conf '
+                                'lalu restart pipewire.')
+        return None
+
+    def _watchdog(self):
+        now = time.monotonic()
+        t = self.no_audio_timeout_sec
+        src = self.pipewire_node or 'device audio'
+        last_block, last_nonzero = self._last_block_time, self._last_nonzero_time
+        fault = None
+        if self._stream_finished or not self.stream.active:
+            fault = ('stopped', f'Stream audio dari {src} BERHENTI (mic dicabut atau PipeWire '
+                                'di-restart). Pasang lagi mic-nya lalu restart node ini.')
+        elif last_block is None:
+            if now - self._start_time > t:
+                fault = ('nodata', f'Belum ada audio sama sekali dari {src} sejak start. '
+                                   'Cek USB mic, `pactl list sources short`, dan node dijalankan '
+                                   'sebagai user pemilik PipeWire (bukan sudo).')
+        elif now - last_block > t:
+            fault = ('stalled', f'Audio dari {src} berhenti mengalir '
+                                f'({now - last_block:.0f} s tanpa data). Mic dicabut?')
+        elif (last_nonzero is None and now - self._first_block_time > t) or \
+                (last_nonzero is not None and now - last_nonzero > t):
+            fault = ('zeros', f'Audio dari {src} masuk tapi isinya NOL semua -> mic tidak '
+                              'tersambung ke PipeWire. `systemctl --user restart pipewire '
+                              'pipewire-pulse wireplumber`, lalu restart node audio.')
+        # Data just started but no non-zero sample yet: undecided, keep state.
+        pending = fault is None and (
+            last_nonzero is None and last_block is not None)
+        if not pending:
+            self.health.report('MIC', fault, 'audio dari mic mengalir normal')
+
+        if fault is None and last_nonzero is not None and not self._announced_ok:
+            self._announced_ok = True
+            self.get_logger().info(f'[MIC OK] Audio diterima dari {src}.')
+
+        # Re-check PipeWire while something is wrong, to say WHY.
+        if self.pipewire_node and (fault is not None or self._pw_problem is not None) \
+                and now - self._last_pw_check > 10.0:
+            self._last_pw_check = now
+            self._pw_problem = self._check_pipewire()
+            self.health.report('PIPEWIRE', self._pw_problem, 'mic terdeteksi lagi')
 
     def _process_queue(self):
         while not self._audio_queue.empty():
