@@ -16,7 +16,7 @@
         while a target is tracked.
 
   Publish (MQTT, broker default 192.168.100.2:1883):
-    robot/gaze/eye   {"x": <float, -1..1, 3 decimals>}
+    robot/gaze/eye   {"type": "gaze", "x": <float, -1..1, 3 decimals>}
         at rate_hz, continuously. x = 0.0 when there is no fresh target
         (no target for target_timeout_sec), i.e. "look straight ahead".
 
@@ -78,7 +78,7 @@ class EyeXTracker:
 
     @staticmethod
     def payload(x):
-        return json.dumps({'x': round(float(x), 3)})
+        return json.dumps({'type': 'gaze', 'x': round(float(x), 3)})
 
 
 class GazeMqttBridgeNode(Node):

@@ -15,7 +15,7 @@
 #         the 20-talkgaze-beam.conf drop-in is installed (the check window
 #         prints which PipeWire node the talk unit reads).
 # --eyes  adds `eye` (gaze_mqtt_bridge_node): the gaze target's x (-1..1)
-#         goes to the face GUI as MQTT robot/gaze/eye {"x": ...}.
+#         goes to the face GUI as MQTT robot/gaze/eye {"type": "Gaze", "x": ...}.
 #
 # It only CREATES the windows and TYPES each command without pressing Enter,
 # so nothing starts (and no servo moves) until you press Enter in a window.

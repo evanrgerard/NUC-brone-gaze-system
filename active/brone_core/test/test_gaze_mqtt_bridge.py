@@ -48,5 +48,5 @@ def test_bad_values_are_ignored():
     assert t.value(0.2) == 0.25
 
 
-def test_payload_contains_only_x():
-    assert json.loads(EyeXTracker.payload(-0.123456)) == {'x': -0.123}
+def test_payload_is_type_gaze_and_x():
+    assert EyeXTracker.payload(-0.123456) == '{"type": "Gaze", "x": -0.123}'

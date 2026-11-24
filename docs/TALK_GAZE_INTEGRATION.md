@@ -57,7 +57,7 @@ XVF3800 (USB, 6 ch) ─ PipeWire ─┬─ brone-mic-xvf  (ch0, olahan chip) ─
 | `audio_talk_beam.launch.py` (baru) | `active/audio_gaze/launch/` | mic + gcc_phat + beam_to_pipewire; argumen `steer_source:=doa\|target`. |
 | `20-brone-mic-beam.conf` (baru) | `docs/nuc_config/` | PipeWire: sink `brone-beam-sink` → source `brone-mic-beam`. |
 | `brone-talk.service.d/*.conf` (baru) | `docs/nuc_config/` | Drop-in systemd talk: `10-talkgaze-mic.conf` (ch0), `20-talkgaze-beam.conf` (beam). |
-| `gaze_mqtt_bridge_node.py` (baru) | `active/brone_core/scripts/` | ROS → MQTT `robot/gaze/eye` `{"x"}` untuk pupil GUI wajah. Lihat "Kontrak GUI". |
+| `gaze_mqtt_bridge_node.py` (baru) | `active/brone_core/scripts/` | ROS → MQTT `robot/gaze/eye` `{"type": "Gaze", "x"}` untuk pupil GUI wajah. Lihat "Kontrak GUI". |
 | `brone_session.sh` | `tools/` | Opsi `--talk`, `--beam doa\|target`, dan `--eyes`. |
 
 ### Sinyal talk yang dipakai (dari `brone_talk.py`, hanya dibaca)
@@ -82,7 +82,7 @@ ditangani tim GUI.
 |---|---|
 | Broker | MQTT Jetson `192.168.100.2:1883` (sama dengan topic `robot/*` lain) |
 | Topic | `robot/gaze/eye` (parameter `mqtt_topic`) |
-| Payload | `{"x": -0.183}` (JSON, satu field, 3 desimal) |
+| Payload | `{"type": "Gaze", "x": -0.183}` (JSON; `type` selalu `"Gaze"`, `x` 3 desimal) |
 | Rentang | −1..1: −1 = tepi kiri gambar kamera, 0 = tengah, +1 = tepi kanan. **Sudut pandang kamera, tidak dicerminkan.** |
 | Isi | posisi horizontal wajah target gaze di gambar (sudah di-smoothing di gaze node, `/ball_detector_node/circle_set`). Dengan kata lain, sisa offset yang belum dikejar kepala. |
 | Rate | 15 Hz terus-menerus, QoS 0, tidak di-retain |
