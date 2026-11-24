@@ -16,7 +16,7 @@
         while a target is tracked.
 
   Publish (MQTT, broker default 192.168.100.2:1883):
-    robot/gaze/eye   {"type": "gaze", "x": <float, -1..1, 3 decimals>}
+    robot/gaze   {"type": "gaze", "x": <float, -1..1, 3 decimals>}
         at rate_hz, continuously. x = 0.0 when there is no fresh target
         (no target for target_timeout_sec), i.e. "look straight ahead".
 
@@ -26,7 +26,7 @@
   Parameters:
     mqtt_host (str, default env BRONE_MQTT_BROKER or 192.168.100.2)
     mqtt_port (int, default 1883)
-    mqtt_topic (str, default 'robot/gaze/eye')
+    mqtt_topic (str, default 'robot/gaze')
     rate_hz (float, default 15.0)
     target_timeout_sec (float, default 0.5)
 =============================================================================
@@ -88,7 +88,7 @@ class GazeMqttBridgeNode(Node):
 
         self.declare_parameter('mqtt_host', os.getenv('BRONE_MQTT_BROKER', '192.168.100.2'))
         self.declare_parameter('mqtt_port', int(os.getenv('BRONE_MQTT_PORT', '1883')))
-        self.declare_parameter('mqtt_topic', 'robot/gaze/eye')
+        self.declare_parameter('mqtt_topic', 'robot/gaze')
         self.declare_parameter('rate_hz', 15.0)
         self.declare_parameter('target_timeout_sec', 0.5)
 
