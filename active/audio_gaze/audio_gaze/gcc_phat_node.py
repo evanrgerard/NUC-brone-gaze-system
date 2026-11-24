@@ -13,7 +13,14 @@ Publishes:
                         trigger.
     /audio/beamformed   (audio_gaze_msgs/BeamformedAudio) -- optional, the
                         delay-and-sum-enhanced mono signal steered at the
-                        estimated direction (future ASR/VAD use).
+                        estimated direction, or at the gaze target (see
+                        steer_source). beam_to_pipewire_node feeds it to
+                        brone-talk as the PipeWire source brone-mic-beam.
+
+Subscribes (only when steer_source=target):
+    /gaze/target_bearing   (std_msgs/Float32) -- azimuth of the person the
+                        gaze node is looking at, AudioCue convention, in the
+                        mic frame (brone_gaze_node publishes it).
 
 Per frame:
     1. VAD: RMS energy on the reference channel against an adaptively
@@ -65,6 +72,13 @@ Parameters:
         Without this, the floor's initial seed value is arbitrary and frames
         right after launch can spuriously read as "speech" against it.
     publish_beamformed_audio (bool, default true)
+    steer_source (str, default 'doa') -- where the /audio/beamformed beam
+        points. 'doa': the estimated DoA (old behaviour). 'target': the gaze
+        target's bearing while it is fresh, else the DoA -- the robot then
+        listens to the person it is looking at, not to the loudest source.
+        Only the beam changes; /audio/cue stays pure DoA.
+    target_bearing_timeout_sec (float, default 0.5) -- a bearing older than
+        this counts as "no target" and steering falls back to the DoA.
     no_frames_timeout_sec (float, default 2.0) -- watchdog: how long without
         /audio/mic_array_raw (or with only all-zero frames) before an
         [AUDIO-IN GAGAL] error is logged.
@@ -76,6 +90,8 @@ import time
 import numpy as np
 import rclpy
 from rclpy.node import Node
+
+from std_msgs.msg import Float32
 
 from audio_gaze_msgs.msg import AudioCue, BeamformedAudio, MicArrayFrame
 
@@ -102,6 +118,8 @@ class GccPhatNode(Node):
         self.declare_parameter('band_high_hz', 4000.0)
         self.declare_parameter('snr_weighting', True)
         self.declare_parameter('publish_beamformed_audio', True)
+        self.declare_parameter('steer_source', 'doa')
+        self.declare_parameter('target_bearing_timeout_sec', 0.5)
         self.declare_parameter('no_frames_timeout_sec', 2.0)
         self.declare_parameter('status_period_sec', 10.0)
 
@@ -118,6 +136,16 @@ class GccPhatNode(Node):
         self.band_high_hz = float(self.get_parameter('band_high_hz').value)
         self.snr_weighting = bool(self.get_parameter('snr_weighting').value)
         self.publish_beamformed_audio = self.get_parameter('publish_beamformed_audio').value
+        self.steer_source = str(self.get_parameter('steer_source').value)
+        self.target_bearing_timeout_sec = float(
+            self.get_parameter('target_bearing_timeout_sec').value)
+        if self.steer_source not in ('doa', 'target'):
+            self.get_logger().error(
+                f"steer_source '{self.steer_source}' tidak dikenal -> pakai 'doa'.")
+            self.steer_source = 'doa'
+        self._target_bearing_deg = None
+        self._target_bearing_time = 0.0
+        self._steer_mode = None  # 'target' / 'doa', for change-only logging
         self.no_frames_timeout_sec = float(self.get_parameter('no_frames_timeout_sec').value)
         self.status_period_sec = float(self.get_parameter('status_period_sec').value)
 
@@ -132,6 +160,11 @@ class GccPhatNode(Node):
             BeamformedAudio, '/audio/beamformed', 10)
         self.frame_sub = self.create_subscription(
             MicArrayFrame, '/audio/mic_array_raw', self.frame_callback, 10)
+        if self.publish_beamformed_audio and self.steer_source == 'target':
+            self.create_subscription(
+                Float32, '/gaze/target_bearing', self.target_bearing_callback, 10)
+            self.get_logger().info(
+                'Beam steering: gaze target (/gaze/target_bearing), fallback DoA.')
 
         self.get_logger().info(
             'GCC-PHAT/SRP-PHAT SSL node running, listening on /audio/mic_array_raw. '
@@ -215,7 +248,8 @@ class GccPhatNode(Node):
             self._stat['conf_sum'] += float(confidence)
 
         if self.publish_beamformed_audio:
-            steer_deg = direction_deg if is_speech else self._last_direction_deg
+            doa_deg = direction_deg if is_speech else self._last_direction_deg
+            steer_deg = self._steer_direction(doa_deg)
             enhanced = delay_and_sum(
                 frame, msg.sample_rate, self.mic_array_radius_m, steer_deg,
                 self.speed_of_sound_mps, mic_start_angle_deg=self.mic_start_angle_deg,
@@ -226,6 +260,22 @@ class GccPhatNode(Node):
             bf.direction_deg = float(steer_deg)
             bf.samples = enhanced.tolist()
             self.beamformed_pub.publish(bf)
+
+    def target_bearing_callback(self, msg):
+        self._target_bearing_deg = float(msg.data)
+        self._target_bearing_time = time.monotonic()
+
+    def _steer_direction(self, doa_deg):
+        """Beam direction: the gaze target while fresh (steer_source=target), else the DoA."""
+        use_target = (
+            self.steer_source == 'target'
+            and self._target_bearing_deg is not None
+            and time.monotonic() - self._target_bearing_time <= self.target_bearing_timeout_sec)
+        mode = 'target' if use_target else 'doa'
+        if self.steer_source == 'target' and mode != self._steer_mode:
+            self.get_logger().info(f'[BEAM] steering -> {mode}')
+        self._steer_mode = mode
+        return self._target_bearing_deg if use_target else doa_deg
 
     def _watchdog(self):
         now = time.monotonic()

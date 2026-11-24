@@ -4,6 +4,7 @@ from rclpy.node import Node
 from sensor_msgs.msg import Image, JointState
 from std_msgs.msg import Header, Bool, String
 from std_msgs.msg import Float64  # [SIM] Webots head commands
+from std_msgs.msg import Float32  # [TALK] /gaze/target_bearing
 from cv_bridge import CvBridge
 import cv2
 import json
@@ -252,6 +253,40 @@ class FuzzyGazeNode(Node):
             f"[AUDIO] audio_mode={self.audio_mode}, mic_mount={self.mic_mount}, "
             f"hfov={self.camera_hfov_deg} deg, tol={self.audio_match_tolerance_deg} deg")
 
+        # --- [TALK] Sinkronisasi dengan brone-talk (via talk_bridge_node) ---
+        # talk_sync=false (default) -> perilaku identik dengan sebelumnya.
+        # talk_sync=true:
+        #   * /audio/cue diabaikan selama /brone/talk/speaking=true, supaya
+        #     kepala tidak menoleh ke suara speaker robot sendiri (mic mentah
+        #     XVF3800 tidak di-AEC, speaker USB bukan referensi AEC chip).
+        #   * talk_lock_target: selama percakapan aktif (/brone/talk/active),
+        #     target yang sedang ditatap dipertahankan selama masih terlihat.
+        # Sinyal yang basi (> talk_signal_timeout_sec, mis. bridge mati)
+        # dianggap false -> fallback ke perilaku normal, bukan "bisu" permanen.
+        # /gaze/target_bearing (Float32, deg, konvensi AudioCue/frame mic)
+        # selalu dipublish saat ada target; dipakai gcc_phat_node untuk
+        # mengarahkan beam ke orang yang ditatap (steer_source=target).
+        self.declare_parameter('talk_sync', False)
+        self.declare_parameter('talk_lock_target', True)
+        self.declare_parameter('talk_signal_timeout_sec', 1.0)
+        self.declare_parameter('publish_target_bearing', True)
+        self.talk_sync = bool(self.get_parameter('talk_sync').value)
+        self.talk_lock_target = bool(self.get_parameter('talk_lock_target').value)
+        self.talk_signal_timeout_sec = float(self.get_parameter('talk_signal_timeout_sec').value)
+        self.publish_target_bearing = bool(self.get_parameter('publish_target_bearing').value)
+
+        self._talk_speaking = False
+        self._talk_speaking_time = 0.0
+        self._talk_active = False
+        self._talk_active_time = 0.0
+        if self.talk_sync:
+            self.create_subscription(Bool, '/brone/talk/speaking', self.talk_speaking_callback, 10)
+            self.create_subscription(Bool, '/brone/talk/active', self.talk_active_callback, 10)
+        self.target_bearing_pub = self.create_publisher(Float32, '/gaze/target_bearing', 10)
+        self.get_logger().info(
+            f"[TALK] talk_sync={self.talk_sync}, lock_target={self.talk_lock_target}, "
+            f"publish_target_bearing={self.publish_target_bearing}")
+
         # --- [SIM] Webots head controller expects one Float64 topic per joint ---
         if self.simulation_mode:
             self.sim_pan_pub = self.create_publisher(Float64, '/robotis_op3/head_pan_position/command', 10)
@@ -321,7 +356,27 @@ class FuzzyGazeNode(Node):
             return None
         if time.time() - self.latest_audio_cue_time > self.audio_cue_timeout_sec:
             return None
+        if self.talk_speaking_now():
+            # [TALK] Robot sedang bicara: suara ini hampir pasti speaker sendiri.
+            return None
         return self.latest_audio_cue
+
+    # --- [TALK] Sinyal dari talk_bridge_node ---
+    def talk_speaking_callback(self, msg):
+        self._talk_speaking = bool(msg.data)
+        self._talk_speaking_time = time.time()
+
+    def talk_active_callback(self, msg):
+        self._talk_active = bool(msg.data)
+        self._talk_active_time = time.time()
+
+    def talk_speaking_now(self):
+        return (self.talk_sync and self._talk_speaking
+                and time.time() - self._talk_speaking_time <= self.talk_signal_timeout_sec)
+
+    def talk_active_now(self):
+        return (self.talk_sync and self._talk_active
+                and time.time() - self._talk_active_time <= self.talk_signal_timeout_sec)
 
     # --- [AUDIO] Angle helpers ---
     # Convention everywhere (same as AudioCue.direction_deg):
@@ -393,8 +448,7 @@ class FuzzyGazeNode(Node):
                     req_none.module_name = 'none'
                     self.set_module_client.call_async(req_none)
 
-                    import time
-                    time.sleep(0.1)
+                    time.sleep(0.1)  # module-level `time` (a local import here shadowed it for the whole function)
 
                     init_msg = JointState()
                     init_msg.name = ['head_pan', 'head_tilt']
@@ -611,6 +665,14 @@ class FuzzyGazeNode(Node):
             audio_matched_any_person = audio_n_matched > 0
 
             potential_winner = sorted_people[0]
+            # [TALK] Selama percakapan aktif, jangan pindah ke orang lain
+            # selama lawan bicara yang sekarang masih terlihat.
+            if self.talk_lock_target and self.talk_active_now():
+                held = next((p for p in sorted_people if p['id'] == self.current_target_id), None)
+                if held is not None:
+                    potential_winner = held
+            if self.publish_target_bearing:
+                self.target_bearing_pub.publish(Float32(data=float(potential_winner['azimuth_deg'])))
             current_time = time.time()
 
             # Reset status jika target berubah
@@ -742,7 +804,11 @@ class FuzzyGazeNode(Node):
                 "audio_matched_any": audio_matched_any_person,
                 "audio_n_matched": audio_n_matched,
                 "audio_search_active": self.audio_search_active,
-                "head_azimuth_deg": round(self.head_azimuth_deg(), 1)
+                "head_azimuth_deg": round(self.head_azimuth_deg(), 1),
+                # --- [TALK] selalu ada (false saat talk_sync=false) ---
+                "talk_sync": self.talk_sync,
+                "talk_speaking": self.talk_speaking_now(),
+                "talk_active": self.talk_active_now()
             }
 
             msg_metrics = String()
@@ -1054,6 +1120,19 @@ class FuzzyGazeNode(Node):
                 aud = ('stalled', f'/audio/cue berhenti ({now - self.latest_audio_cue_time:.0f} s). '
                                   'Cek terminal gcc_phat_node / real_mic_array_node.')
             self._hc_report('AUDIO', aud, '/audio/cue diterima')
+
+        # Talk sync: without talk_bridge_node the echo gate is silently off.
+        if self.talk_sync:
+            talk = None
+            if self._talk_speaking_time == 0.0:
+                if up > 5.0:
+                    talk = ('nodata', 'talk_sync=true tapi tidak ada /brone/talk/speaking -> '
+                                      'talk_bridge_node belum jalan. Kepala BISA menoleh ke '
+                                      'suara speaker robot sendiri.')
+            elif now - self._talk_speaking_time > self.talk_signal_timeout_sec:
+                talk = ('stalled', '/brone/talk/speaking basi -> talk_bridge_node mati? '
+                                   'Gating suara robot nonaktif.')
+            self._hc_report('TALK-SYNC', talk, '/brone/talk/speaking diterima')
 
     def destroy_node(self):
         self.holistic.close()

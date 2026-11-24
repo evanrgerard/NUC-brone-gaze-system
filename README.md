@@ -22,6 +22,14 @@ machine starts it and reads its status over MQTT. Its code is not in this
 repo. It reads the same XVF3800 microphone array as the audio-gaze pipeline,
 via PipeWire (see "Microphone path on the NUC" below).
 
+Talk and gaze can run together as the state-machine mode `talkgaze`. In that
+mode the head looks at whoever the robot is talking to, audio cues are gated
+while the robot's own speaker plays, and, optionally, talk hears a beam
+steered at the gaze target. The talk code is left unchanged: the integration
+uses `talk_bridge_node.py` (MQTT → `/brone/talk/*`), systemd drop-ins, and a
+PipeWire virtual source. See `docs/TALK_GAZE_INTEGRATION.md` (draft, not yet
+tested on the NUC).
+
 The NUC actually runs **two separate colcon workspaces**, which is easy to
 mix up (layout verified on the NUC, 2026-10-19):
 
@@ -69,6 +77,8 @@ found, the node logs an error and silently forces `audio_mode` back to `off`.
     `laptop_*.txt`, produced by `tools/env_fingerprint.sh` and
     `tools/code_map.py`) for diffing the two machines.
   - `brone_hybrid_main_ws_manual.md` — operating the NUC workspace.
+  - `TALK_GAZE_INTEGRATION.md` — talk + gaze-audio integration (`talkgaze`
+    mode, echo gating, beam-to-talk mic path), install steps and status.
   - `analisis_eksperimen.md` — current experiment analysis.
 - **`robotis_patch/`** — a patched `robotis_controller.cpp` for the ROBOTIS
   framework.

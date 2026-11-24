@@ -14,6 +14,7 @@ setup(
             'launch/audio_mock.launch.py',
             'launch/audio_gcc_phat_sim.launch.py',
             'launch/audio_gcc_phat_real.launch.py',
+            'launch/audio_talk_beam.launch.py',
         ]),
         ('share/' + package_name + '/config', [
             'config/sim_audio_params.yaml',
@@ -38,6 +39,7 @@ setup(
             'sim_mic_array_node = audio_gaze.sim_mic_array_node:main',
             'real_mono_mic_node = audio_gaze.real_mono_mic_node:main',
             'real_mic_array_node = audio_gaze.real_mic_array_node:main',
+            'beam_to_pipewire_node = audio_gaze.beam_to_pipewire_node:main',
         ],
     },
 )

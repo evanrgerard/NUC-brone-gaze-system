@@ -47,3 +47,28 @@ gcc_phat_node:
     min_doa_confidence: 0.3         # coherence (0..1) since 2026-10-12, not the old z-score
     noise_floor_warmup_sec: 1.5
     publish_beamformed_audio: true
+    # Beam steering for the talk input (docs/TALK_GAZE_INTEGRATION.md):
+    # 'doa' = old behaviour; 'target' = steer at /gaze/target_bearing (the
+    # person brone_gaze_node is looking at), falling back to the DoA when
+    # the bearing is older than target_bearing_timeout_sec.
+    steer_source: doa
+    target_bearing_timeout_sec: 0.5
+
+# Only used by audio_talk_beam.launch.py / `ros2 run ... beam_to_pipewire_node`.
+# Needs ~/.config/pipewire/pipewire.conf.d/20-brone-mic-beam.conf on the NUC
+# (snapshot in docs/nuc_config/) and pacat/parec (pulseaudio-utils).
+beam_to_pipewire_node:
+  ros__parameters:
+    sample_rate: 16000              # must equal real_mic_array_node.sample_rate
+    block_ms: 20.0
+    output_sink: brone-beam-sink
+    fallback_source: brone-mic-xvf  # XVF3800 ch0; '' = no fallback (silence instead)
+    beam_timeout_sec: 0.3
+    fallback_timeout_sec: 0.5
+    max_buffer_ms: 300.0
+    switch_prefill_ms: 60.0
+    agc_enabled: true               # beam only; ch0 is already AGC'd on-chip
+    agc_target_rms: 0.05            # brone-talk drops utterances below RMS 0.030
+    agc_max_gain: 4.0               # +12 dB max: more would lift room noise past talk's gate
+    agc_gate_rms: 0.015             # above the raw-mic noise floor (~0.008-0.010, 5 Okt 2026)
+    pa_latency_ms: 60

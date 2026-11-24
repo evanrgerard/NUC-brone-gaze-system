@@ -1,0 +1,425 @@
+
+========== IDENTITY (nuc) ==========
+$ hostname; whoami; date -Is
+brone-ub-NUC12WSHi7
+brone-ub
+2026-11-20T15:19:48+07:00
+
+$ uname -a
+Linux brone-ub-NUC12WSHi7 7.0.0-43-generic #43~24.04.1-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 31 06:52:47 UTC 2 x86_64 x86_64 x86_64 GNU/Linux
+
+$ cat /etc/os-release | head -4
+PRETTY_NAME="Ubuntu 24.04.4 LTS"
+NAME="Ubuntu"
+VERSION_ID="24.04"
+VERSION="24.04.4 LTS (Noble Numbat)"
+
+$ cat /proc/device-tree/model 2>/dev/null; echo; cat /etc/nv_tegra_release 2>/dev/null
+
+
+$ dpkg -l 2>/dev/null | grep -E "nvidia-jetpack |nvidia-l4t-core " | awk "{print \$2, \$3}"
+
+$ nproc; free -h; df -h ~ | tail -1
+16
+               total        used        free      shared  buff/cache   available
+Mem:            30Gi       6.1Gi        18Gi       633Mi       7.5Gi        24Gi
+Swap:          8.0Gi          0B       8.0Gi
+/dev/nvme0n1p2  468G  177G  268G  40% /
+
+
+========== NETWORK ==========
+$ ip -br addr
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+enp114s0         UP             192.168.100.1/24 fe80::2f2:22cb:ce6a:7076/64 
+wlx2887baafa67b  UP             192.168.1.144/24 fe80::8b66:3495:5fb9:30b5/64 
+wlo1             DOWN           
+zt6q3pkyf3       UNKNOWN        10.101.143.111/24 fe80::b462:efff:fe81:2f3d/64 
+enx207bd51a6675  DOWN           
+
+$ ip route
+default via 192.168.1.1 dev wlx2887baafa67b proto dhcp src 192.168.1.144 metric 600 
+10.101.143.0/24 dev zt6q3pkyf3 proto kernel scope link src 10.101.143.111 
+192.168.1.0/24 dev wlx2887baafa67b proto kernel scope link src 192.168.1.144 metric 600 
+192.168.100.0/24 dev enp114s0 proto kernel scope link src 192.168.100.1 metric 100 
+
+$ ping -c 3 -W 1 10.101.143.169
+PING 10.101.143.169 (10.101.143.169) 56(84) bytes of data.
+64 bytes from 10.101.143.169: icmp_seq=1 ttl=64 time=1.16 ms
+64 bytes from 10.101.143.169: icmp_seq=2 ttl=64 time=1.13 ms
+64 bytes from 10.101.143.169: icmp_seq=3 ttl=64 time=1.40 ms
+
+--- 10.101.143.169 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2000ms
+rtt min/avg/max/mdev = 1.125/1.227/1.397/0.120 ms
+
+$ ping -c 2 -W 1 192.168.100.2
+PING 192.168.100.2 (192.168.100.2) 56(84) bytes of data.
+64 bytes from 192.168.100.2: icmp_seq=1 ttl=64 time=0.382 ms
+64 bytes from 192.168.100.2: icmp_seq=2 ttl=64 time=0.633 ms
+
+--- 192.168.100.2 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1000ms
+rtt min/avg/max/mdev = 0.382/0.507/0.633/0.125 ms
+
+$ ss -ltnup 2>/dev/null | grep -E ":1883|:7400|:7410|:11811" || echo "(no MQTT/DDS listeners matched)"
+tcp   LISTEN 0      100                        127.0.0.1:1883       0.0.0.0:*                                          
+tcp   LISTEN 0      100                            [::1]:1883          [::]:*                                          
+
+
+========== TIME SYNC ==========
+$ timedatectl
+               Local time: Fri 2026-11-20 15:19:51 WIB
+           Universal time: Fri 2026-11-20 08:19:51 UTC
+                 RTC time: Fri 2026-11-20 08:19:51
+                Time zone: Asia/Jakarta (WIB, +0700)
+System clock synchronized: yes
+              NTP service: active
+          RTC in local TZ: no
+
+$ chronyc tracking 2>/dev/null || echo "(chrony not installed)"
+Reference ID    : 672A744E (103.42.116.78)
+Stratum         : 3
+Ref time (UTC)  : Fri Nov 20 08:16:26 2026
+System time     : 0.000441040 seconds fast of NTP time
+Last offset     : +0.000311009 seconds
+RMS offset      : 0.019669136 seconds
+Frequency       : 3.329 ppm slow
+Residual freq   : +0.029 ppm
+Skew            : 3.075 ppm
+Root delay      : 0.111838035 seconds
+Root dispersion : 0.003498222 seconds
+Update interval : 644.8 seconds
+Leap status     : Normal
+
+
+========== ROS INSTALL ==========
+$ ls /opt/ros
+jazzy
+
+$ grep -nE "ROS_|RMW_|FASTRTPS|FASTDDS|CYCLONE|source .*setup" ~/.bashrc
+121:source /opt/ros/jazzy/setup.bash
+122:source ~/brone_main_ws/install/setup.bash   # chain: jazzy -> robotis_ws -> brone_main_ws (op3_manager tanpa auto init pose)
+128:export RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+129:export FASTRTPS_DEFAULT_PROFILES_FILE=/home/brone-ub/fastrtps_profile.xml
+130:export ROS_TYPE_DESCRIPTION_ENABLED=0        # Jazzy↔Humble cross-distro fix
+131:export ROS_DOMAIN_ID=30
+134:#export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+135:#export CYCLONEDDS_URI=file:///home/brone-ub/cyclonedds.xml
+136:#export ROS_DISABLE_LOANED_MESSAGES=1
+137:#export RMW_CYCLONEDDS_ENABLE_TYPE_DISCOVERY=0
+
+$ [bashrc] env | grep -E "^(ROS_|RMW_|FASTRTPS|FASTDDS|CYCLONE)" | sort
+FASTRTPS_DEFAULT_PROFILES_FILE=/home/brone-ub/fastrtps_profile.xml
+RMW_IMPLEMENTATION=rmw_fastrtps_cpp
+ROS_AUTOMATIC_DISCOVERY_RANGE=SUBNET
+ROS_DISTRO=jazzy
+ROS_DOMAIN_ID=30
+ROS_PYTHON_VERSION=3
+ROS_TYPE_DESCRIPTION_ENABLED=0
+ROS_VERSION=2
+
+$ [bashrc] for f in "$FASTRTPS_DEFAULT_PROFILES_FILE" "${CYCLONEDDS_URI#file://}"; do [ -n "$f" ] && [ -f "$f" ] && { echo "--- $f"; cat "$f"; }; done; true
+--- /home/brone-ub/fastrtps_profile.xml
+<?xml version="1.0" encoding="UTF-8"?>
+<dds xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+    <profiles>
+        <transport_descriptors>
+            <transport_descriptor>
+                <transport_id>custom_udp</transport_id>
+                <type>UDPv4</type>
+                <sendBufferSize>2097152</sendBufferSize>
+                <receiveBufferSize>2097152</receiveBufferSize>
+                <maxMessageSize>65500</maxMessageSize>
+            </transport_descriptor>
+        </transport_descriptors>
+        <participant profile_name="default_participant" is_default_profile="true">
+            <rtps>
+                <userTransports>
+                    <transport_id>custom_udp</transport_id>
+                </userTransports>
+                <useBuiltinTransports>false</useBuiltinTransports>
+                <builtin>
+                    <initialPeersList>
+                        <locator>
+                            <udpv4>
+                                <address>192.168.100.2</address>
+                            </udpv4>
+                        </locator>
+                    </initialPeersList>
+                </builtin>
+            </rtps>
+        </participant>
+    </profiles>
+</dds>
+
+
+========== WORKSPACES ==========
+$ for w in ~/*_ws; do echo "## $w"; ls "$w/src" 2>/dev/null; done
+## /home/brone-ub/brone_arch_ws
+brone_system_architecture
+## /home/brone-ub/brone_main_ws
+brone_core
+robotis_framework
+## /home/brone-ub/gaze_ws
+gaze_priority_system
+robot_gaze_controller
+usb_cam
+## /home/brone-ub/robotis_ws
+algo_gaze
+audio_gaze
+audio_gaze_msgs
+brone_gaze
+build
+DynamixelSDK
+gaze_dashboard
+install
+log
+ROBOTIS-Framework
+ROBOTIS-Framework-msgs
+ROBOTIS-Math
+ROBOTIS-OP3
+ROBOTIS-OP3-Common
+ROBOTIS-OP3-Demo
+ROBOTIS-OP3-ETC
+ROBOTIS-OP3-msgs
+ROBOTIS-OP3-Simulations
+ROBOTIS-OP3-Tools
+ROBOTIS-Utility
+## /home/brone-ub/ros2_ws
+
+
+========== DDS VISIBILITY (topics/services seen from here) ==========
+$ [bashrc] ros2 daemon stop >/dev/null 2>&1; ros2 topic list
+/brone/command
+/brone/event_marker
+/brone/jetson_cmd
+/brone/module_control
+/brone/perception/civitas
+/brone/set_expression
+/cmd_vel
+/parameter_events
+/robotis/action/page_num
+/robotis/enable_ctrl_module
+/robotis/head_control/set_joint_states
+/robotis/movement_done
+/rosout
+/test_topic
+
+$ [bashrc] ros2 service list | grep -E "robotis|brone" || echo "(none)"
+/brone_cli_terminal/describe_parameters
+/brone_cli_terminal/get_parameter_types
+/brone_cli_terminal/get_parameters
+/brone_cli_terminal/get_type_description
+/brone_cli_terminal/list_parameters
+/brone_cli_terminal/set_parameters
+/brone_cli_terminal/set_parameters_atomically
+/brone_state_machine/describe_parameters
+/brone_state_machine/get_parameter_types
+/brone_state_machine/get_parameters
+/brone_state_machine/get_type_description
+/brone_state_machine/list_parameters
+/brone_state_machine/set_parameters
+/brone_state_machine/set_parameters_atomically
+
+$ [bashrc] ros2 node list
+/brone_cli_terminal
+/brone_state_machine
+/dummy_publisher
+/network_monitor_gui
+
+
+========== MESSAGE DEFINITIONS (must match on both machines) ==========
+$ [bashrc] ros2 interface show robotis_controller_msgs/srv/SetModule || echo MISSING
+string module_name
+---
+bool result
+
+$ [bashrc] ros2 interface show audio_gaze_msgs/msg/AudioCue || echo MISSING
+# A single audio perception event: is someone speaking right now, and from
+# what direction relative to the robot's forward/camera-center axis?
+
+std_msgs/Header header
+	builtin_interfaces/Time stamp
+		int32 sec
+		uint32 nanosec
+	string frame_id
+
+bool is_speech          # Voice Activity Detection result: true if speech energy detected
+float32 direction_deg   # Direction of Arrival, degrees. 0 = straight ahead (camera center).
+                         # Negative = to the robot's left, positive = to the robot's right.
+                         # Range: -180 to 180 (mic arrays like ReSpeaker report 0-360;
+                         # convert to this convention in the driver/adapter node).
+float32 confidence      # 0.0-1.0, VAD/DOA confidence. Mock node can just send 1.0.
+
+
+========== USB / CAMERA / AUDIO ==========
+$ lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 2357:0120 TP-Link Archer T2U PLUS [RTL8821AU]
+Bus 003 Device 003: ID 0403:6014 Future Technology Devices International, Ltd FT232H Single HS USB-UART/FIFO IC
+Bus 003 Device 004: ID 8087:0033 Intel Corp. AX211 Bluetooth
+Bus 003 Device 005: ID 1a86:8095 QinHeng Electronics USB Hub
+Bus 003 Device 006: ID 1a86:8095 QinHeng Electronics USB Hub
+Bus 003 Device 007: ID 0bda:8152 Realtek Semiconductor Corp. RTL8152 Fast Ethernet Adapter
+Bus 003 Device 008: ID 0461:0010 Primax Electronics, Ltd HP PR1101U / Primax PMX-KPR1101U Keyboard
+Bus 003 Device 009: ID 0020:0b21 Generic CS202
+Bus 003 Device 011: ID 2886:001a Seeed Technology Co., Ltd. reSpeaker XVF3800 4-Mic Array
+Bus 003 Device 015: ID 046d:c05a Logitech, Inc. M90/M100 Optical Mouse
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+
+$ v4l2-ctl --list-devices 2>/dev/null || ls -l /dev/video* 2>/dev/null
+
+$ arecord -l 2>/dev/null
+**** List of CAPTURE Hardware Devices ****
+card 0: PCH [HDA Intel PCH], device 0: ALC269VB Analog [ALC269VB Analog]
+  Subdevices: 1/1
+  Subdevice #0: subdevice #0
+card 2: Array [reSpeaker XVF3800 4-Mic Array], device 0: USB Audio [USB Audio]
+  Subdevices: 0/1
+  Subdevice #0: subdevice #0
+
+$ pactl list sources short 2>/dev/null | cut -c1-110
+41	brone-mic-xvf	PipeWire	float32le 1ch 48000Hz	RUNNING
+43	brone-mic-raw4	PipeWire	float32le 4ch 48000Hz	SUSPENDED
+46	brone-mic-wireless	PipeWire	float32le 1ch 48000Hz	IDLE
+74	alsa_output.usb-Generic_CS202_20210726905926-00.pro-output-0.monitor	PipeWire	s16le 2ch 48000Hz	IDLE
+75	alsa_output.usb-Seeed_Studio_reSpeaker_XVF3800_4-Mic_Array_114993701262200060-00.analog-stereo.monitor	Pipe
+76	alsa_input.usb-Seeed_Studio_reSpeaker_XVF3800_4-Mic_Array_114993701262200060-00.analog-surround-51	PipeWire
+77	alsa_output.pci-0000_00_1f.3.hdmi-stereo.monitor	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+78	alsa_input.pci-0000_00_1f.3.analog-stereo	PipeWire	s32le 2ch 48000Hz	SUSPENDED
+
+
+========== PYTHON / ML STACK ==========
+$ python3 --version
+Python 3.12.3
+
+$ python3 -c "import torch; print(\"torch\", torch.__version__, \"cuda\", torch.cuda.is_available())"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'torch'
+
+$ python3 -c "import cv2; print(\"opencv\", cv2.__version__)"
+opencv 4.13.0
+
+$ python3 -c "import mediapipe; print(\"mediapipe\", mediapipe.__version__)"
+
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.4.2 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+Traceback (most recent call last):  File "<string>", line 1, in <module>
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/__init__.py", line 15, in <module>
+    import mediapipe.tasks.python as tasks
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/tasks/python/__init__.py", line 22, in <module>
+    from . import vision
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/tasks/python/vision/__init__.py", line 18, in <module>
+    import mediapipe.tasks.python.vision.drawing_styles
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/tasks/python/vision/drawing_styles.py", line 18, in <module>
+    from mediapipe.tasks.python.vision import drawing_utils
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/tasks/python/vision/drawing_utils.py", line 21, in <module>
+    import matplotlib.pyplot as plt
+  File "/usr/lib/python3/dist-packages/matplotlib/__init__.py", line 113, in <module>
+    from . import _api, _version, cbook, _docstring, rcsetup
+  File "/usr/lib/python3/dist-packages/matplotlib/rcsetup.py", line 27, in <module>
+    from matplotlib.colors import Colormap, is_color_like
+  File "/usr/lib/python3/dist-packages/matplotlib/colors.py", line 56, in <module>
+    from matplotlib import _api, _cm, cbook, scale
+  File "/usr/lib/python3/dist-packages/matplotlib/scale.py", line 22, in <module>
+    from matplotlib.ticker import (
+  File "/usr/lib/python3/dist-packages/matplotlib/ticker.py", line 138, in <module>
+    from matplotlib import transforms as mtransforms
+  File "/usr/lib/python3/dist-packages/matplotlib/transforms.py", line 49, in <module>
+    from matplotlib._path import (
+Traceback (most recent call last):
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/numpy/core/_multiarray_umath.py", line 46, in __getattr__
+    raise ImportError(msg)
+ImportError: 
+A module that was compiled using NumPy 1.x cannot be run in
+NumPy 2.4.2 as it may crash. To support both 1.x and 2.x
+versions of NumPy, modules must be compiled with NumPy 2.0.
+Some module may need to rebuild instead e.g. with 'pybind11>=2.12'.
+
+If you are a user of the module, the easiest solution will be to
+downgrade to 'numpy<2' or try to upgrade the affected module.
+We expect that some modules will need time to support NumPy 2.
+
+
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/__init__.py", line 15, in <module>
+    import mediapipe.tasks.python as tasks
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/tasks/python/__init__.py", line 22, in <module>
+    from . import vision
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/tasks/python/vision/__init__.py", line 18, in <module>
+    import mediapipe.tasks.python.vision.drawing_styles
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/tasks/python/vision/drawing_styles.py", line 18, in <module>
+    from mediapipe.tasks.python.vision import drawing_utils
+  File "/home/brone-ub/.local/lib/python3.12/site-packages/mediapipe/tasks/python/vision/drawing_utils.py", line 21, in <module>
+    import matplotlib.pyplot as plt
+  File "/usr/lib/python3/dist-packages/matplotlib/__init__.py", line 113, in <module>
+    from . import _api, _version, cbook, _docstring, rcsetup
+  File "/usr/lib/python3/dist-packages/matplotlib/rcsetup.py", line 27, in <module>
+    from matplotlib.colors import Colormap, is_color_like
+  File "/usr/lib/python3/dist-packages/matplotlib/colors.py", line 56, in <module>
+    from matplotlib import _api, _cm, cbook, scale
+  File "/usr/lib/python3/dist-packages/matplotlib/scale.py", line 22, in <module>
+    from matplotlib.ticker import (
+  File "/usr/lib/python3/dist-packages/matplotlib/ticker.py", line 138, in <module>
+    from matplotlib import transforms as mtransforms
+  File "/usr/lib/python3/dist-packages/matplotlib/transforms.py", line 49, in <module>
+    from matplotlib._path import (
+ImportError: numpy.core.multiarray failed to import
+
+$ python3 -c "import ultralytics; print(\"ultralytics\", ultralytics.__version__)"
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'ultralytics'
+
+$ python3 -c "import sounddevice; print(\"sounddevice\", sounddevice.__version__)"
+sounddevice 0.5.5
+
+$ ls /usr/src/tensorrt 2>/dev/null >/dev/null && echo "TensorRT present"; nvcc --version 2>/dev/null | tail -1
+
+
+========== BRONE SERVICES / PROCESSES ==========
+$ systemctl list-units --all --no-pager 2>/dev/null | grep -iE "brone|mosquitto|ros" || echo "(none)"
+  dev-disk-by\x2dloop\x2dref-\x5cx2fvar\x5cx2flib\x5cx2fsnapd\x5cx2fsnaps\x5cx2fmosquitto_1134.snap.device                      loaded    active   plugged   /dev/disk/by-loop-ref/\x2fvar\x2flib\x2fsnapd\x2fsnaps\x2fmosquitto_1134.snap
+  dev-disk-by\x2dloop\x2dref-\x5cx2fvar\x5cx2flib\x5cx2fsnapd\x5cx2fsnaps\x5cx2fmosquitto_1389.snap.device                      loaded    active   plugged   /dev/disk/by-loop-ref/\x2fvar\x2flib\x2fsnapd\x2fsnaps\x2fmosquitto_1389.snap
+  run-snapd-ns-mosquitto.mnt.mount                                                                                              loaded    active   mounted   /run/snapd/ns/mosquitto.mnt
+  snap-mosquitto-1134.mount                                                                                                     loaded    active   mounted   Mount unit for mosquitto, revision 1134
+  snap-mosquitto-1389.mount                                                                                                     loaded    active   mounted   Mount unit for mosquitto, revision 1389
+  session-12.scope                                                                                                              loaded    active   running   Session 12 of User brone-ub
+  session-16.scope                                                                                                              loaded    active   running   Session 16 of User brone-ub
+  session-3.scope                                                                                                               loaded    active   running   Session 3 of User brone-ub
+  session-5.scope                                                                                                               loaded    active   running   Session 5 of User brone-ub
+  session-6.scope                                                                                                               loaded    active   running   Session 6 of User brone-ub
+  brone-nat.service                                                                                                             loaded    active   exited    BRONE Robot NAT/IP Masquerading for Jetson
+  snap.mosquitto.mosquitto.service                                                                                              loaded    active   running   Service for snap application mosquitto.mosquitto
+
+$ ps -eo pid,etime,cmd | grep -iE "ros2|_node|op3|mosquitto|python3" | grep -v grep
+   1199    01:01:58 /usr/bin/python3 /usr/bin/networkd-dispatcher --run-startup-triggers
+   1560    01:01:57 /bin/sh /snap/mosquitto/1389/launcher.sh
+   1572    01:01:57 /usr/bin/python3 /usr/share/unattended-upgrades/unattended-upgrade-shutdown --wait-for-signal
+   1931    01:01:56 /snap/mosquitto/1389/usr/sbin/mosquitto -c /snap/mosquitto/1389/default_config.conf
+   5560       28:34 python3 network_monitor_gui.py --ros-args -p topology:=nuc2nuc
+   5561       28:34 python3 dummy_publisher.py --topology nuc2nuc --samples 0
+   6441       22:02 bash -c cd ~/brone_main_ws/src/brone_core/scripts/ python3 brone_talk_monitor.py exec bash
+   6442       22:02 python3 brone_talk_monitor.py
+   6463       22:01 bash -c source /opt/ros/jazzy/setup.bash source ~/brone_main_ws/install/setup.bash unset CYCLONEDDS_URI ros2 run brone_core state_machine_node.py exec bash
+   6483       22:01 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 run brone_core state_machine_node.py
+   6486       22:01 python3 /home/brone-ub/brone_main_ws/install/brone_core/lib/brone_core/state_machine_node.py
+   6521       22:00 bash -c source /opt/ros/jazzy/setup.bash source ~/brone_main_ws/install/setup.bash unset CYCLONEDDS_URI ros2 run brone_core cli_command_node.py exec bash
+   6542       22:00 /usr/bin/python3 /opt/ros/jazzy/bin/ros2 run brone_core cli_command_node.py
+   6545       21:59 python3 /home/brone-ub/brone_main_ws/install/brone_core/lib/brone_core/cli_command_node.py
+  12522       03:22 /home/brone-ub/brone_talk/.venv/bin/python3.12 /home/brone-ub/brone_talk/.venv/bin/brone-talk run
+  13379       00:04 /usr/bin/python3 -c from ros2cli.daemon.daemonize import main; main() --name ros2-daemon --ros-domain-id 30 --rmw-implementation rmw_fastrtps_cpp
+
+
+========== DONE ==========

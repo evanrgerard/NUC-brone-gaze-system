@@ -2,27 +2,51 @@
 # Prepare a tmux session for one evaluation run on the NUC.
 #
 #   brone_session.sh <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC]
+#                    [--talk] [--beam doa|target] [--eyes]
 #   e.g. brone_session.sh AV S2 1
+#        brone_session.sh AV-NS S1 1 --talk                (talkgaze, talk pakai ch0)
+#        brone_session.sh AV-NS S1 1 --talk --beam target  (talk dengar beam ke target)
+#
+# --talk  mode talkgaze (docs/TALK_GAZE_INTEGRATION.md): adds `tb`
+#         (talk_bridge_node) and `cli` windows, runs the gaze node with
+#         talk_sync:=true, records /brone/talk/*. In `cli`, type `talkgaze`.
+# --beam  also runs beam_to_pipewire_node (`beam` window) and steers the
+#         beam at the DoA or the gaze target. brone-talk only HEARS the beam if
+#         the 20-talkgaze-beam.conf drop-in is installed (the check window
+#         prints which PipeWire node the talk unit reads).
+# --eyes  adds `eye` (gaze_mqtt_bridge_node): the gaze target's x (-1..1)
+#         goes to the face GUI as MQTT robot/gaze/eye {"x": ...}.
 #
 # It only CREATES the windows and TYPES each command without pressing Enter,
 # so nothing starts (and no servo moves) until you press Enter in a window.
 # The `check` window runs the read-only audio pre-flight automatically.
 # Start order (wait for the signal in each window before the next one):
-#   op3 -> state -> cam -> [mic -> doa  (AV / AV-NS only)] -> gaze -> res -> rec -> trig
+#   op3 -> state -> cam -> [mic -> doa  (AV / AV-NS only)] -> [beam] -> [tb] -> gaze -> [eye]
+#       -> res -> rec -> trig -> [cli: talkgaze]
 # `res` logs CPU/RAM per node to ~/runs/<RUN>_resources.csv (Ctrl+C it with rec).
 #
 # Re-running it with a session already open does nothing; kill it first with
 #   tmux kill-session -t brone
 set -euo pipefail
 
-COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC]}"
+COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--talk] [--beam doa|target] [--eyes]}"
 SCEN="${2:?scenario, e.g. S2}"
 TRIAL="${3:?trial number}"
 shift 3
 HYST=""
-if [[ "${1:-}" == "--hyst" ]]; then
-  HYST=" -p hysteresis_enabled:=true -p hysteresis_delta:=${2:?delta} -p hysteresis_hold_sec:=${3:?hold_sec}"
-fi
+TALK=0
+BEAM=""
+EYES=0
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --hyst) HYST=" -p hysteresis_enabled:=true -p hysteresis_delta:=${2:?delta} -p hysteresis_hold_sec:=${3:?hold_sec}"; shift 3 ;;
+    --talk) TALK=1; shift ;;
+    --eyes) EYES=1; shift ;;
+    --beam) BEAM="${2:?--beam needs doa or target}"; shift 2
+            [[ "$BEAM" == doa || "$BEAM" == target ]] || { echo "--beam must be doa or target" >&2; exit 2; } ;;
+    *) echo "unknown option: $1" >&2; exit 2 ;;
+  esac
+done
 
 SESSION="${SESSION:-brone}"
 HOME_DIR="${HOME_DIR:-$HOME}"
@@ -37,7 +61,17 @@ case "$COND" in
   *) echo "condition must be V, AV or AV-NS" >&2; exit 2 ;;
 esac
 HYTAG=""; [[ -n "$HYST" ]] && HYTAG="+H"
+[[ "$TALK" == 1 ]] && HYTAG+="+T"
+[[ -n "$BEAM" ]] && HYTAG+="+B${BEAM:0:1}"
 RUN="$(date +%Y%m%d)_${COND}${HYTAG}_${SCEN}_t${TRIAL}"
+TALK_SERVICE="${BRONE_TALK_SERVICE:-brone-talk.service}"
+
+if [[ -n "$BEAM" && "$AUDIO" != 1 ]]; then
+  echo "--beam needs the mic pipeline: use condition AV or AV-NS" >&2; exit 2
+fi
+if [[ "$TALK" == 1 && "$AUDIO" != 1 ]]; then
+  echo "NOTE: --talk with V: no /audio/cue, so the echo gate has nothing to gate (talk still runs)." >&2
+fi
 
 if [[ -n "$HYST" ]] && ! grep -q "TargetSelector" "$GAZE_PY" 2>/dev/null; then
   echo "WARNING: $GAZE_PY has no TargetSelector -> hysteresis is NOT deployed on this machine." >&2
@@ -52,9 +86,14 @@ fi
 
 SRC="source /opt/ros/jazzy/setup.bash; source $HOME_DIR/robotis_ws/install/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash"
 TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
+[[ "$TALK" == 1 ]] && TOPICS+=" /brone/talk/speaking /brone/talk/active /brone/talk/state /gaze/target_bearing"
+[[ -n "$BEAM" ]] && TOPICS+=" /audio/talk_input_source"
 GAZE_ARGS="--ros-args -p audio_mode:=${MODE}"
 [[ "$AUDIO" == 1 ]] && GAZE_ARGS+=" -p mic_mount:=body"
+[[ "$TALK" == 1 ]] && GAZE_ARGS+=" -p talk_sync:=true"
 GAZE_ARGS+="$HYST"
+DOA_ARGS="--ros-args --params-file $PARAMS"
+[[ -n "$BEAM" ]] && DOA_ARGS+=" -p publish_beamformed_audio:=true -p steer_source:=$BEAM"
 
 mkdir -p "$HOME_DIR/runs"
 
@@ -69,25 +108,39 @@ mk() {  # name  command  [autorun]
 
 tmux new-session -d -s "$SESSION" -n check
 tmux send-keys -t "$SESSION:check" "$SRC" C-m
-tmux send-keys -t "$SESSION:check" "echo RUN=$RUN; echo COND=$COND mode=$MODE hyst='${HYST:-none}'; pactl list sources short | cut -c1-110" C-m
+tmux send-keys -t "$SESSION:check" "echo RUN=$RUN; echo COND=$COND mode=$MODE hyst='${HYST:-none}' talk=$TALK beam='${BEAM:-off}'; pactl list sources short | cut -c1-110" C-m
+if [[ "$TALK" == 1 ]]; then
+  # Which PipeWire node will brone-talk read, and is the speaker still the default sink?
+  tmux send-keys -t "$SESSION:check" "systemctl --user show $TALK_SERVICE -p Environment | tr ' ' '\\n' | grep -E 'BRONE_(AUDIO_INPUT|INPUT_)'; echo default-sink: \$(pactl get-default-sink)" C-m
+fi
 if [[ "$AUDIO" == 1 ]]; then
   tmux send-keys -t "$SESSION:check" "PIPEWIRE_NODE=brone-mic-raw4 timeout 10 python3 -c \"import sounddevice as sd, numpy as np; d=sd.rec(32000,16000,4,device='pipewire'); sd.wait(); print('rms per channel:', np.sqrt((d**2).mean(0)))\"" C-m
 fi
 
-# root window: sudo bash -c with explicit paths (HOME is not trusted under sudo)
+# root window: sudo bash -c with explicit paths (HOME is not trusted under sudo).
+# Source ONLY brone_main_ws, as in the manual T2: sourcing robotis_ws too made
+# ros2 launch pick robotis_ws's unpatched op3_manager, which then crashed with
+# "stack smashing detected". --preserve-env carries the DDS settings from
+# ~/.bashrc (ROS_DOMAIN_ID=30, FastRTPS profile) into the root shell; a
+# non-interactive `sudo bash -c` would otherwise drop them.
+ROOT_ENV="ROS_DOMAIN_ID,RMW_IMPLEMENTATION,FASTRTPS_DEFAULT_PROFILES_FILE,ROS_AUTOMATIC_DISCOVERY_RANGE,ROS_LOCALHOST_ONLY,CYCLONEDDS_URI"
 tmux new-window -t "$SESSION" -n op3
-tmux send-keys -t "$SESSION:op3" "sudo bash -c 'source /opt/ros/jazzy/setup.bash; source $HOME_DIR/robotis_ws/install/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash; ros2 launch op3_manager op3_manager.launch.py'"
+tmux send-keys -t "$SESSION:op3" "sudo --preserve-env=$ROOT_ENV bash -c 'source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash; ros2 pkg prefix op3_manager; ros2 launch op3_manager op3_manager.launch.py'"
 
 mk state "ros2 run brone_core state_machine_node.py"
 mk cam   "ros2 run usb_cam usb_cam_node_exe"
 if [[ "$AUDIO" == 1 ]]; then
   mk mic "ros2 run audio_gaze real_mic_array_node --ros-args --params-file $PARAMS"
-  mk doa "ros2 run audio_gaze gcc_phat_node --ros-args --params-file $PARAMS"
+  mk doa "ros2 run audio_gaze gcc_phat_node $DOA_ARGS"
 fi
+[[ -n "$BEAM" ]] && mk beam "ros2 run audio_gaze beam_to_pipewire_node --ros-args --params-file $PARAMS"
+[[ "$TALK" == 1 ]] && mk tb "ros2 run brone_core talk_bridge_node.py"
 mk gaze "ros2 run brone_core brone_gaze_node.py $GAZE_ARGS"
+[[ "$EYES" == 1 ]] && mk eye "ros2 run brone_core gaze_mqtt_bridge_node.py"
 mk res  "python3 $TOOLS_DIR/resource_monitor.py record --out $HOME_DIR/runs/${RUN}_resources.csv"
 mk rec  "ros2 bag record -o $HOME_DIR/runs/$RUN $TOPICS"
 mk trig "ros2 topic pub --once /experiment/trigger std_msgs/msg/Bool \"{data: true}\""
+[[ "$TALK" == 1 ]] && mk cli "ros2 run brone_core cli_command_node.py   # lalu ketik: talkgaze"
 
 tmux select-window -t "$SESSION:check"
 echo "Session '$SESSION' ready for run $RUN."

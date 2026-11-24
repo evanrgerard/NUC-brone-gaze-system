@@ -11,6 +11,7 @@
   ─────────────────────────────────────────────────────────────────
   init        Berdirikan robot (Action Page 5) + wajah happy
   talk        Mode percakapan STT → LLM → TTS
+  talkgaze    Percakapan + kepala menatap lawan bicara (gaze + audio)
   eyefollow   Mode pelacakan wajah (FER aktif di Jetson)
   fer         Mode cermin ekspresi wajah
   wave        Lambaian tangan manual (Action Page 6)
@@ -56,6 +57,7 @@ BANNER = """
 ╠══════════════════════════════════════════════════════════════╣
 ║  \033[1;32minit\033[1;36m        Berdirikan robot + wajah happy                  ║
 ║  \033[1;32mtalk\033[1;36m        Mode percakapan STT → LLM → TTS                ║
+║  \033[1;32mtalkgaze\033[1;36m    Percakapan + kepala menatap lawan bicara        ║
 ║  \033[1;32meyefollow\033[1;36m   Mode pelacakan wajah (FER aktif di Jetson)      ║
 ║  \033[1;32mfer\033[1;36m         Mode cermin ekspresi wajah                      ║
 ║  \033[1;32mwave\033[1;36m        Lambaian tangan manual                          ║
@@ -95,7 +97,7 @@ class CLICommandNode(Node):
 
     # Perintah yang dikirim ke State Machine
     VALID_COMMANDS: frozenset = frozenset([
-        'init', 'talk', 'eyefollow', 'fer',
+        'init', 'talk', 'talkgaze', 'eyefollow', 'fer',
         'wave', 'expression', 'anya', 'stop',
     ])
 

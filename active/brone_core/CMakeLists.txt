@@ -28,6 +28,10 @@ install(PROGRAMS
   scripts/state_machine_node.py
   scripts/cli_command_node.py
   scripts/brone_talk_monitor.py
+  # MQTT brone-talk -> ROS (/brone/talk/*), untuk mode talkgaze
+  scripts/talk_bridge_node.py
+  # ROS -> MQTT robot/gaze/eye {"x"} untuk pupil GUI wajah (Jetson)
+  scripts/gaze_mqtt_bridge_node.py
   # NOTE: brone_gaze_node.py dijalankan MANUAL oleh operator,
   #       tidak melalui BOS CLI. Tetap diinstall untuk kemudahan akses.
   scripts/brone_gaze_node.py

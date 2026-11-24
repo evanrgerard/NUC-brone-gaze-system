@@ -11,6 +11,9 @@
   ─────────────────────────────────────────────────────────────────
   init        : Berdirikan robot (Action Page 5) + wajah happy
   talk        : Mode percakapan (STT → LLM → TTS) LOKAL di NUC (brone-talk.service)
+  talkgaze    : talk + kepala menatap lawan bicara (gaze node + audio fusion,
+                dijalankan manual dengan -p talk_sync:=true; lihat
+                docs/TALK_GAZE_INTEGRATION.md)
   eyefollow   : Mode pelacakan wajah — Gaze node dijalankan manual
   fer         : Mode cermin ekspresi wajah (FER v2 di Jetson)
   wave        : Lambaian tangan manual (Action Page 6)
@@ -64,6 +67,7 @@ class State(Enum):
     IDLE            = auto()
     INIT            = auto()   # Robot berdiri, semua standby
     TALK_MODE       = auto()   # Mode percakapan STT→LLM→TTS
+    TALK_GAZE_MODE  = auto()   # Percakapan + gaze (head_control_module aktif)
     EYE_FOLLOW_MODE = auto()   # Mode eyefollow (FER di Jetson)
     FER_MODE        = auto()   # Mode cermin ekspresi
     WAVE_MODE       = auto()   # Sedang melambai
@@ -270,6 +274,11 @@ class BroneStateMachine(Node):
         if state == State.TALK_MODE:
             self._stop_talk_engine()
 
+        elif state == State.TALK_GAZE_MODE:
+            self._stop_talk_engine()
+            # Lepas head_control_module agar gaze node tidak lagi menggerakkan kepala
+            self.set_module('action_module')
+
         elif state in (State.EYE_FOLLOW_MODE, State.FER_MODE):
             self._send_jetson_cmd('stop_fer')
             # Kembalikan modul ke action_module (melepas head_control_module)
@@ -326,6 +335,9 @@ class BroneStateMachine(Node):
 
         elif command == 'talk':
             self._handle_talk()
+
+        elif command == 'talkgaze':
+            self._handle_talk_gaze()
 
         elif command == 'eyefollow':
             self._handle_eyefollow()
@@ -402,6 +414,43 @@ class BroneStateMachine(Node):
         self.get_logger().info(
             '[TALK] brone-talk.service dimulai — menunggu warmup selesai...')
 
+    # Unit systemd --user brone-talk. Varian (mis. brone-talk-v4.service)
+    # dipilih lewat env BRONE_TALK_SERVICE tanpa mengubah kode.
+    TALK_SERVICE = os.getenv('BRONE_TALK_SERVICE', 'brone-talk.service')
+
+    TALK_GAZE_HEAD_DELAY = 1.0   # detik sebelum head_control_module diaktifkan
+
+    def _handle_talk_gaze(self) -> None:
+        """Mode gabungan: percakapan + kepala menatap lawan bicara.
+
+        brone-talk.service dinyalakan seperti `talk`, tapi modul kepala
+        diserahkan ke head_control_module supaya brone_gaze_node (dijalankan
+        operator dengan -p talk_sync:=true, plus talk_bridge_node) bisa
+        menggerakkan kepala. FER Jetson TIDAK dinyalakan: kepala hanya
+        boleh punya satu pengendali, yaitu gaze node di NUC.
+        """
+        self._cleanup_current_mode()
+        self.current_state = State.TALK_GAZE_MODE
+
+        self.set_display_mode('conversation')
+        self.talk_ready = False
+        self.talk_stage = '-'
+        self._start_talk_engine()
+
+        def _enable_head():
+            # Mode bisa sudah berganti sebelum timer jalan; jangan rebut kepala.
+            if self.current_state == State.TALK_GAZE_MODE:
+                self.set_module('head_control_module')
+        threading.Timer(self.TALK_GAZE_HEAD_DELAY, _enable_head).start()
+
+        self._cancel_talk_watchdog()
+        self._talk_watchdog = self.create_timer(
+            self.TALK_READY_TIMEOUT, self._talk_watchdog_fire)
+
+        self.get_logger().info(
+            '[TALKGAZE] brone-talk.service dimulai + head_control_module. '
+            'Pastikan talk_bridge_node dan brone_gaze_node (talk_sync:=true) jalan.')
+
     # ================================================================
     #  UMPAN BALIK ENGINE TALK (MQTT dari brone-talk.service)
     # ================================================================
@@ -466,7 +515,7 @@ class BroneStateMachine(Node):
     def _talk_watchdog_fire(self) -> None:
         """One-shot: peringatkan kalau engine tak kunjung siap."""
         self._cancel_talk_watchdog()
-        if self.current_state == State.TALK_MODE and not self.talk_ready:
+        if self.current_state in (State.TALK_MODE, State.TALK_GAZE_MODE) and not self.talk_ready:
             self.get_logger().error(
                 f'[TALK] Engine belum siap setelah {self.TALK_READY_TIMEOUT:.0f}s '
                 f'(tahap terakhir: {self.talk_stage}). '
@@ -476,12 +525,12 @@ class BroneStateMachine(Node):
         """Nyalakan brone-talk.service (systemd --user) di NUC ini."""
         try:
             result = subprocess.run(
-                ['systemctl', '--user', 'start', 'brone-talk.service'],
+                ['systemctl', '--user', 'start', self.TALK_SERVICE],
                 capture_output=True, text=True, timeout=10,
             )
             if result.returncode != 0:
                 self.get_logger().error(
-                    f'[TALK] Gagal start brone-talk.service: {result.stderr.strip()}')
+                    f'[TALK] Gagal start {self.TALK_SERVICE}: {result.stderr.strip()}')
         except Exception as exc:
             self.get_logger().error(f'[TALK] Exception saat start brone-talk.service: {exc}')
 
@@ -492,12 +541,12 @@ class BroneStateMachine(Node):
         self._cancel_talk_watchdog()
         try:
             result = subprocess.run(
-                ['systemctl', '--user', 'stop', 'brone-talk.service'],
+                ['systemctl', '--user', 'stop', self.TALK_SERVICE],
                 capture_output=True, text=True, timeout=10,
             )
             if result.returncode != 0:
                 self.get_logger().error(
-                    f'[TALK] Gagal stop brone-talk.service: {result.stderr.strip()}')
+                    f'[TALK] Gagal stop {self.TALK_SERVICE}: {result.stderr.strip()}')
         except Exception as exc:
             self.get_logger().error(f'[TALK] Exception saat stop brone-talk.service: {exc}')
 

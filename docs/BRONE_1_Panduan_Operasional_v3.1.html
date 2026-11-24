@@ -74,6 +74,7 @@
 <h2>1 Cara Sistem Ini Bekerja</h2>
 <p>BRONE adalah robot humanoid ROBOTIS OP3 dengan leher dua derajat kebebasan (<i>pan</i> dan <i>tilt</i>). Seluruh rantai persepsi–keputusan–aktuasi untuk eksperimen gaze berjalan pada satu komputer, yaitu Intel NUC di dalam badan robot. Jetson hanya dibutuhkan untuk layar wajah, sehingga untuk eksperimen gaze Jetson dapat dibiarkan mati.</p>
 <p class="new"><b>Diubah di v3.1.</b> Mode percakapan (STT → LLM → TTS) <b>tidak</b> berjalan di Jetson. Ia berjalan lokal di NUC sebagai <i>user service</i> systemd <code>brone-talk.service</code> (varian: <code>brone-talk-v4.service</code>), dimulai oleh <code>state_machine_node</code> dan dipantau lewat MQTT. Layanan ini membaca mikrofon XVF3800 yang sama dengan pipeline audio gaze, melalui PipeWire (Bab 5.1).</p>
+<p class="new"><b>Draf v3.2 (24 Nov 2026, belum diuji di NUC).</b> Mode baru <code>talkgaze</code>: percakapan dan gaze berjalan bersamaan. <code>talk_bridge_node</code> menerjemahkan telemetri MQTT brone-talk (<code>robot/expression</code>, <code>robot/voice_stage</code>; broker Jetson <code>192.168.100.2:1883</code>) menjadi <code>/brone/talk/speaking</code> dan <code>/brone/talk/active</code>. Gaze node dengan <code>-p talk_sync:=true</code> mengabaikan <code>/audio/cue</code> selama robot bicara, supaya kepala tidak menoleh ke speaker sendiri. Opsional: talk mendengar beam yang diarahkan ke target gaze (<code>brone-mic-beam</code>). Kode brone-talk tidak diubah. Detail: <code>docs/TALK_GAZE_INTEGRATION.md</code>.</p>
 <p>Alur kerja dalam satu kalimat: kamera menghasilkan <i>frame</i>, YOLO mendeteksi dan melacak setiap orang, MediaPipe menurunkan tujuh isyarat sosial per orang, pengendali <i>fuzzy</i> memberi skor prioritas, orang dengan skor tertinggi menjadi target, dan servo leher mengarahkan kepala kepadanya.</p>
 <div class="box"><div class="t">Empat komponen yang harus hidup (Pipeline A)</div><div class="b">
 <p>1. <code>op3_manager</code> — jembatan ke servo Dynamixel melalui OpenCR. 2. <code>usb_cam</code> — citra dari kamera BRIO. 3. <code>state_machine_node</code> — mengaktifkan <code>head_control_module</code>. 4. <code>brone_gaze_node</code> — deteksi, penilaian <i>fuzzy</i>, kendali kepala.</p>
@@ -457,6 +458,18 @@ python xvf_host.py DOA_VALUE             # estimasi arah dari perangkat</code></
 <tr><td>10</td><td>Bab 5.3, 8, 9</td><td><code>unset CYCLONEDDS_URI</code>, <code>RMW_IMPLEMENTATION</code>, <code>ROS_DOMAIN_ID=30</code> ditandai [verifikasi]; larangan <code>(.venv)</code> ditambahkan.</td></tr>
 <tr><td>11</td><td>Bab 6, 7</td><td>Paragraf duplikat dihapus; penomoran terminal diselaraskan dengan manual hibrida.</td></tr>
 <tr><td>12</td><td>Bab 14</td><td>Catatan rencana varian terpisah (audio-visual vs peningkatan visi) dan implikasinya terhadap validitas ablasi.</td></tr>
+</table>
+
+<h1>Lampiran D — Draf v3.2: Integrasi Talk + Gaze-Audio</h1>
+<p>Belum diuji di NUC. Panduan lengkap, langkah pemasangan dan status verifikasi: <code>docs/TALK_GAZE_INTEGRATION.md</code>.</p>
+<table>
+<tr><th>#</th><th>Bagian</th><th>Perubahan</th></tr>
+<tr><td>1</td><td>State machine / CLI</td><td>Command <code>talkgaze</code>: <code>brone-talk.service</code> + <code>head_control_module</code>, tanpa FER Jetson. Nama unit via env <code>BRONE_TALK_SERVICE</code>.</td></tr>
+<tr><td>2</td><td>MQTT</td><td>Topic yang ada didokumentasikan: <code>robot/expression</code>, <code>robot/mode</code>, <code>robot/power</code> (state machine → Jetson); <code>robot/voice_status</code>, <code>robot/voice_stage</code>, <code>robot/vad_status</code> (brone-talk). Data gaze tidak menumpang topic tersebut.</td></tr>
+<tr><td>3</td><td>Node baru</td><td><code>talk_bridge_node.py</code> (brone_core), <code>beam_to_pipewire_node</code> (audio_gaze).</td></tr>
+<tr><td>4</td><td>Gaze node</td><td><code>talk_sync</code>, <code>talk_lock_target</code>, <code>/gaze/target_bearing</code>; metrik + <code>talk_sync</code>/<code>talk_speaking</code>/<code>talk_active</code>.</td></tr>
+<tr><td>5</td><td>Audio</td><td><code>gcc_phat_node</code> <code>steer_source:=doa|target</code>; PipeWire <code>20-brone-mic-beam.conf</code>; drop-in talk <code>10-talkgaze-mic.conf</code> / <code>20-talkgaze-beam.conf</code>.</td></tr>
+<tr><td>6</td><td>Sesi</td><td><code>tools/brone_session.sh … --talk [--beam doa|target]</code>.</td></tr>
 </table>
 
 </body>
