@@ -2,13 +2,12 @@
 
     python3 -m pytest active/brone_core/test
 """
-import json
 import os
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'scripts'))
 
-from gaze_mqtt_bridge_node import EyeXTracker  # noqa: E402
+from gaze_mqtt_bridge_node import EyeXTracker, pan_to_x  # noqa: E402
 
 
 def test_no_target_yet_is_centre():
@@ -49,4 +48,23 @@ def test_bad_values_are_ignored():
 
 
 def test_payload_is_type_gaze_and_x():
-    assert EyeXTracker.payload(-0.123456) == '{"type": "Gaze", "x": -0.123}'
+    assert EyeXTracker.payload(-0.123456) == '{"type": "gaze", "x": -0.123}'
+
+
+def test_pan_to_x_convention():
+    # Head turned to the robot's right (negative pan) -> +x, like a face on the image's right.
+    assert pan_to_x(-1.4) == 1.0
+    assert pan_to_x(1.4) == -1.0
+    assert pan_to_x(0.0) == 0.0
+    assert abs(pan_to_x(-0.7) - 0.5) < 1e-9
+
+
+def test_pan_beyond_limit_is_clamped_by_tracker():
+    t = EyeXTracker(0.5)
+    t.update(pan_to_x(-2.0), now=0.0)
+    assert t.value(0.0) == 1.0
+
+
+def test_payload_never_sends_negative_zero():
+    assert EyeXTracker.payload(pan_to_x(0.0)) == '{"type": "gaze", "x": 0.0}'
+    assert EyeXTracker.payload(-0.0001) == '{"type": "gaze", "x": 0.0}'

@@ -78,6 +78,10 @@ def main():
     ap.add_argument('--min-conf', type=float, default=0.3)
     ap.add_argument('--current-yaw', type=float, default=0.0,
                     help='mic_array_yaw_offset_deg currently in the YAML')
+    ap.add_argument('--out-dir', default='~',
+                    help='folder for the raw-frames CSV (default: home), e.g. data/calibration')
+    ap.add_argument('--tag', default='',
+                    help='added to the file name, e.g. before / after / noise')
     args = ap.parse_args()
     angles = [float(a) for a in args.angles.split(',')]
 
@@ -112,7 +116,10 @@ def main():
         pairs.append((true_deg, mean))
         log += [(true_deg, d, c) for d, c in rows]
 
-    path = os.path.expanduser(time.strftime('~/doa_calib_%Y%m%d_%H%M%S.csv'))
+    out_dir = os.path.expanduser(args.out_dir)
+    os.makedirs(out_dir, exist_ok=True)
+    tag = f'_{args.tag}' if args.tag else ''
+    path = os.path.join(out_dir, time.strftime(f'doa_calib_%Y%m%d_%H%M%S{tag}.csv'))
     with open(path, 'w', newline='') as f:
         w = csv.writer(f)
         w.writerow(['true_deg', 'direction_deg', 'confidence'])

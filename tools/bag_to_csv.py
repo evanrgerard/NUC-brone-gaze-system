@@ -3,14 +3,19 @@
 
     source /opt/ros/jazzy/setup.bash
     source ~/robotis_ws/install/setup.bash     # needed for /audio/cue (audio_gaze_msgs)
-    python3 bag_to_csv.py ~/runs/<run_folder>
+    python3 bag_to_csv.py data/runs/<RUN>        # run folder made by brone_session.sh
+    python3 bag_to_csv.py ~/runs/<old_bag_folder> # older layout: the bag folder itself
 
-Writes into <run_folder>/csv/ :
+The bag is <RUN>/bag/ (new layout) or the folder itself (old layout).
+Writes into <RUN>/csv/ (old layout: <bag_folder>/csv/) :
     gaze_metrics.csv   every /experiment/gaze_metrics JSON frame, one flat row
                        (nested values such as participants/switch_event are kept
                        as JSON text columns)
     joint_states.csv   head_pan / head_tilt from /robotis/present_joint_states
     audio_cue.csv      is_speech / direction_deg / confidence from /audio/cue
+    rosout.csv         every log line of every node (level, node, message)
+Every CSV has bag_time_sec (seconds since the first recorded message) and
+bag_epoch_sec (wall-clock Unix time), which lines up with events.csv.
 The summary printed at the end is only a quick sanity check (frame-based ToT,
 mean FPS and latency, number of switch events); scenario-level metrics such as
 target accuracy and gaze lag need the script/annotation and are done offline.
@@ -48,7 +53,10 @@ def read_bag(path):
             continue
         if t0 is None:
             t0 = t_ns
-        yield topic, deserialize_message(data, msg_cls[topic]), (t_ns - t0) / 1e9
+        yield topic, deserialize_message(data, msg_cls[topic]), (t_ns - t0) / 1e9, t_ns / 1e9
+
+
+LEVELS = {10: 'DEBUG', 20: 'INFO', 30: 'WARN', 40: 'ERROR', 50: 'FATAL'}
 
 
 def flat(value):
@@ -65,25 +73,33 @@ def write_csv(path, header, rows):
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
-    bag = os.path.expanduser(sys.argv[1]).rstrip('/')
-    out = os.path.join(bag, 'csv')
+    root = os.path.expanduser(sys.argv[1]).rstrip('/')
+    bag = os.path.join(root, 'bag')
+    if not os.path.isfile(os.path.join(bag, 'metadata.yaml')):
+        bag = root  # old layout: the argument is the bag folder itself
+    out = os.path.join(root, 'csv')
     os.makedirs(out, exist_ok=True)
 
-    metrics, joints, cues = [], [], []
-    for topic, msg, t in read_bag(bag):
+    metrics, joints, cues, logs = [], [], [], []
+    for topic, msg, t, ep in read_bag(bag):
         if topic == '/experiment/gaze_metrics':
             try:
                 d = json.loads(msg.data)
             except ValueError:
                 continue
             d['bag_time_sec'] = round(t, 4)
+            d['bag_epoch_sec'] = round(ep, 4)
             metrics.append(d)
         elif topic == '/robotis/present_joint_states':
             if 'head_pan' in msg.name and 'head_tilt' in msg.name:
-                joints.append((round(t, 4), msg.position[msg.name.index('head_pan')],
+                joints.append((round(t, 4), round(ep, 4), msg.position[msg.name.index('head_pan')],
                                msg.position[msg.name.index('head_tilt')]))
         elif topic == '/audio/cue':
-            cues.append((round(t, 4), bool(msg.is_speech), msg.direction_deg, msg.confidence))
+            cues.append((round(t, 4), round(ep, 4), bool(msg.is_speech), msg.direction_deg,
+                         msg.confidence))
+        elif topic == '/rosout':
+            logs.append((round(t, 4), round(ep, 4), LEVELS.get(msg.level, msg.level),
+                         msg.name, msg.msg))
 
     if metrics:
         cols = []
@@ -93,12 +109,15 @@ def main():
                     cols.append(k)
         write_csv(os.path.join(out, 'gaze_metrics.csv'), cols,
                   [[flat(d.get(k)) for k in cols] for d in metrics])
-    write_csv(os.path.join(out, 'joint_states.csv'), ['bag_time_sec', 'head_pan', 'head_tilt'], joints)
+    write_csv(os.path.join(out, 'joint_states.csv'),
+              ['bag_time_sec', 'bag_epoch_sec', 'head_pan', 'head_tilt'], joints)
     write_csv(os.path.join(out, 'audio_cue.csv'),
-              ['bag_time_sec', 'is_speech', 'direction_deg', 'confidence'], cues)
+              ['bag_time_sec', 'bag_epoch_sec', 'is_speech', 'direction_deg', 'confidence'], cues)
+    write_csv(os.path.join(out, 'rosout.csv'),
+              ['bag_time_sec', 'bag_epoch_sec', 'level', 'node', 'message'], logs)
 
     print(f'\n{bag}\n  gaze_metrics frames: {len(metrics)}  joint_states: {len(joints)}  '
-          f'audio_cue: {len(cues)}\n  CSV in {out}')
+          f'audio_cue: {len(cues)}  rosout: {len(logs)}\n  CSV in {out}')
     if metrics:
         n = len(metrics)
         on = sum(1 for d in metrics if d.get('is_on_target'))
@@ -113,7 +132,7 @@ def main():
     else:
         print('  WARNING: no /experiment/gaze_metrics frames. Was the trigger sent before '
               'the scenario (and recording already running)?')
-    speech = sum(1 for c in cues if c[1])
+    speech = sum(1 for c in cues if c[2])
     if cues:
         print(f'  /audio/cue: {speech}/{len(cues)} frames with is_speech')
 

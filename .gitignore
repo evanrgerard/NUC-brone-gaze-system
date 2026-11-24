@@ -27,3 +27,7 @@ COLCON_IGNORE
 *.tar.gz
 *.run
 *.deb
+
+# experiment data (data/): commit the CSV/txt/yaml, never the raw rosbag payload
+*.mcap
+*.mcap.zstd

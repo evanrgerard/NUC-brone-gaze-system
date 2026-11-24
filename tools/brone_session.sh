@@ -2,7 +2,7 @@
 # Prepare a tmux session for one evaluation run on the NUC.
 #
 #   brone_session.sh <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC]
-#                    [--talk] [--beam doa|target] [--eyes]
+#                    [--talk] [--beam doa|target] [--eyes | --eyes-pan]
 #   e.g. brone_session.sh AV S2 1
 #        brone_session.sh AV-NS S1 1 --talk                (talkgaze, talk pakai ch0)
 #        brone_session.sh AV-NS S1 1 --talk --beam target  (talk dengar beam ke target)
@@ -15,7 +15,9 @@
 #         the 20-talkgaze-beam.conf drop-in is installed (the check window
 #         prints which PipeWire node the talk unit reads).
 # --eyes  adds `eye` (gaze_mqtt_bridge_node): the gaze target's x (-1..1)
-#         goes to the face GUI as MQTT robot/gaze/eye {"type": "Gaze", "x": ...}.
+#         goes to the face GUI as MQTT robot/gaze {"type": "gaze", "x": ...}.
+# --eyes-pan  same, but x comes from the measured head_pan servo angle
+#         (x = -pan / 1.4) instead of the target's position in the image.
 #
 # It only CREATES the windows and TYPES each command without pressing Enter,
 # so nothing starts (and no servo moves) until you press Enter in a window.
@@ -23,13 +25,20 @@
 # Start order (wait for the signal in each window before the next one):
 #   op3 -> state -> cam -> [mic -> doa  (AV / AV-NS only)] -> [beam] -> [tb] -> gaze -> [eye]
 #       -> res -> rec -> trig -> [cli: talkgaze]
-# `res` logs CPU/RAM per node to ~/runs/<RUN>_resources.csv (Ctrl+C it with rec).
+# Everything for one run lands in ONE folder inside this repo:
+#   data/runs/<RUN>/info.txt                 condition, node args, repo commit, gaze-node md5
+#   data/runs/<RUN>/real_audio_params.yaml   snapshot of the audio params used
+#   data/runs/<RUN>/events.csv               `trig` + what you type in `mark` (epoch time)
+#   data/runs/<RUN>/resources.csv            `res`: CPU/RAM per node (Ctrl+C it with rec)
+#   data/runs/<RUN>/bag/                     `rec`: rosbag (the .mcap is git-ignored)
+#   data/runs/<RUN>/csv/                     made afterwards by tools/bag_to_csv.py
+# Override the location with RUNS_DIR=/some/dir.
 #
 # Re-running it with a session already open does nothing; kill it first with
 #   tmux kill-session -t brone
 set -euo pipefail
 
-COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--talk] [--beam doa|target] [--eyes]}"
+COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--talk] [--beam doa|target] [--eyes | --eyes-pan]}"
 SCEN="${2:?scenario, e.g. S2}"
 TRIAL="${3:?trial number}"
 shift 3
@@ -42,6 +51,7 @@ while [[ $# -gt 0 ]]; do
     --hyst) HYST=" -p hysteresis_enabled:=true -p hysteresis_delta:=${2:?delta} -p hysteresis_hold_sec:=${3:?hold_sec}"; shift 3 ;;
     --talk) TALK=1; shift ;;
     --eyes) EYES=1; shift ;;
+    --eyes-pan) EYES=pan; shift ;;
     --beam) BEAM="${2:?--beam needs doa or target}"; shift 2
             [[ "$BEAM" == doa || "$BEAM" == target ]] || { echo "--beam must be doa or target" >&2; exit 2; } ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -53,6 +63,8 @@ HOME_DIR="${HOME_DIR:-$HOME}"
 GAZE_PY="$HOME_DIR/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py"
 PARAMS="$HOME_DIR/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO_DIR="$(cd "$TOOLS_DIR/.." && pwd)"
+RUNS_DIR="${RUNS_DIR:-$REPO_DIR/data/runs}"
 # The bridge nodes run straight from this repo (python3 <path>), so nothing
 # has to be copied into or rebuilt in ~/brone_main_ws.
 BRIDGE_DIR="$(cd "$TOOLS_DIR/../active/brone_core/scripts" && pwd)"
@@ -67,6 +79,7 @@ HYTAG=""; [[ -n "$HYST" ]] && HYTAG="+H"
 [[ "$TALK" == 1 ]] && HYTAG+="+T"
 [[ -n "$BEAM" ]] && HYTAG+="+B${BEAM:0:1}"
 RUN="$(date +%Y%m%d)_${COND}${HYTAG}_${SCEN}_t${TRIAL}"
+RUN_DIR="$RUNS_DIR/$RUN"
 TALK_SERVICE="${BRONE_TALK_SERVICE:-brone-talk.service}"
 
 if [[ -n "$BEAM" && "$AUDIO" != 1 ]]; then
@@ -98,7 +111,27 @@ GAZE_ARGS+="$HYST"
 DOA_ARGS="--ros-args --params-file $PARAMS"
 [[ -n "$BEAM" ]] && DOA_ARGS+=" -p publish_beamformed_audio:=true -p steer_source:=$BEAM"
 
-mkdir -p "$HOME_DIR/runs"
+if [[ -e "$RUN_DIR/bag" ]]; then
+  echo "$RUN_DIR/bag already exists (this run was recorded before)." >&2
+  echo "Use another trial number, or move that folder away first." >&2
+  exit 5
+fi
+mkdir -p "$RUN_DIR"
+{
+  echo "run: $RUN"
+  echo "created: $(date -Iseconds)"
+  echo "host: $(hostname)"
+  echo "condition: $COND  audio_mode: $MODE  scenario: $SCEN  trial: $TRIAL"
+  echo "options: hyst='${HYST:-none}' talk=$TALK beam='${BEAM:-off}' eyes=$EYES"
+  echo "gaze_args: $GAZE_ARGS"
+  echo "doa_args: $DOA_ARGS"
+  echo "topics: $TOPICS"
+  echo "repo_commit: $(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo '?')" \
+       "($(git -C "$REPO_DIR" status --porcelain 2>/dev/null | wc -l) uncommitted files)"
+  echo "gaze_node: $GAZE_PY md5=$( [[ -f "$GAZE_PY" ]] && md5sum < "$GAZE_PY" | cut -c1-32 || echo missing)"
+} > "$RUN_DIR/info.txt"
+[[ -f "$PARAMS" ]] && cp "$PARAMS" "$RUN_DIR/real_audio_params.yaml"
+[[ -f "$RUN_DIR/events.csv" ]] || echo "epoch_sec,event" > "$RUN_DIR/events.csv"
 
 # window helper: create window, run the source line (harmless), then TYPE the command
 mk() {  # name  command  [autorun]
@@ -140,9 +173,12 @@ fi
 [[ "$TALK" == 1 ]] && mk tb "python3 $BRIDGE_DIR/talk_bridge_node.py"
 mk gaze "ros2 run brone_core brone_gaze_node.py $GAZE_ARGS"
 [[ "$EYES" == 1 ]] && mk eye "python3 $BRIDGE_DIR/gaze_mqtt_bridge_node.py"
-mk res  "python3 $TOOLS_DIR/resource_monitor.py record --out $HOME_DIR/runs/${RUN}_resources.csv"
-mk rec  "ros2 bag record -o $HOME_DIR/runs/$RUN $TOPICS"
-mk trig "ros2 topic pub --once /experiment/trigger std_msgs/msg/Bool \"{data: true}\""
+[[ "$EYES" == pan ]] && mk eye "python3 $BRIDGE_DIR/gaze_mqtt_bridge_node.py --ros-args -p x_source:=pan"
+mk res  "python3 $TOOLS_DIR/resource_monitor.py record --out $RUN_DIR/resources.csv"
+mk rec  "ros2 bag record -o $RUN_DIR/bag $TOPICS"
+mk trig "echo \"\$(date +%s.%N),trigger\" >> $RUN_DIR/events.csv; ros2 topic pub --once /experiment/trigger std_msgs/msg/Bool \"{data: true}\""
+# event logger: waits for typed lines only, moves nothing -> started right away
+mk mark "bash $TOOLS_DIR/mark_events.sh $RUN_DIR/events.csv" 1
 [[ "$TALK" == 1 ]] && mk cli "ros2 run brone_core cli_command_node.py   # lalu ketik: talkgaze"
 
 tmux select-window -t "$SESSION:check"
