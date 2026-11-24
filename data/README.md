@@ -18,8 +18,17 @@ data/
 │   ├── resources.csv             CPU/RAM per node every second (resource_monitor.py)
 │   ├── bag/                      rosbag: metadata.yaml committed, *.mcap ignored
 │   └── csv/                      bag_to_csv.py: gaze_metrics, joint_states, audio_cue, rosout
+├── sources/<SCEN>_take<N>/                   brone_source.sh: sensor input of one scenario
+│   ├── info.txt · events.csv · real_audio_params.yaml
+│   ├── bag/                      /image_raw /camera_info /audio/mic_array_raw /robotis/present_joint_states
+│   └── csv/joint_states.csv      made by replay_batch.sh (used to align events)
 └── questionnaire/   gqs_responses.csv        Godspeed (GQS) answers, entered by hand
 ```
+
+Replay runs (`tools/replay_batch.sh`) are named `<date>_<COND>_R<SCEN>_take<N>_t<trial>`
+and also carry `logs/` (stdout of every node). In a replay the camera images do
+not follow the commanded head, so use them for compute cost, FPS/latency,
+DoA/VAD, FIS choice and `command_pan`, not for `is_on_target`/ToT.
 
 `<RUN>` = `YYYYMMDD_<V|AV|AV-NS>[+flags]_<scenario>_t<trial>`, e.g. `20261125_AV_S2_t1`.
 
