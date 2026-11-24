@@ -53,6 +53,9 @@ HOME_DIR="${HOME_DIR:-$HOME}"
 GAZE_PY="$HOME_DIR/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py"
 PARAMS="$HOME_DIR/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The bridge nodes run straight from this repo (python3 <path>), so nothing
+# has to be copied into or rebuilt in ~/brone_main_ws.
+BRIDGE_DIR="$(cd "$TOOLS_DIR/../active/brone_core/scripts" && pwd)"
 
 case "$COND" in
   V)     MODE="off";           AUDIO=0 ;;
@@ -134,9 +137,9 @@ if [[ "$AUDIO" == 1 ]]; then
   mk doa "ros2 run audio_gaze gcc_phat_node $DOA_ARGS"
 fi
 [[ -n "$BEAM" ]] && mk beam "ros2 run audio_gaze beam_to_pipewire_node --ros-args --params-file $PARAMS"
-[[ "$TALK" == 1 ]] && mk tb "ros2 run brone_core talk_bridge_node.py"
+[[ "$TALK" == 1 ]] && mk tb "python3 $BRIDGE_DIR/talk_bridge_node.py"
 mk gaze "ros2 run brone_core brone_gaze_node.py $GAZE_ARGS"
-[[ "$EYES" == 1 ]] && mk eye "ros2 run brone_core gaze_mqtt_bridge_node.py"
+[[ "$EYES" == 1 ]] && mk eye "python3 $BRIDGE_DIR/gaze_mqtt_bridge_node.py"
 mk res  "python3 $TOOLS_DIR/resource_monitor.py record --out $HOME_DIR/runs/${RUN}_resources.csv"
 mk rec  "ros2 bag record -o $HOME_DIR/runs/$RUN $TOPICS"
 mk trig "ros2 topic pub --once /experiment/trigger std_msgs/msg/Bool \"{data: true}\""
