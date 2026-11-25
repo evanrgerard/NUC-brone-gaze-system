@@ -61,7 +61,11 @@ LOG="$REPO_DIR/data/auto_logs/$(date +%Y%m%d_%H%M%S)_${SCEN}.log"
 exec > >(tee -a "$LOG") 2>&1
 
 say()  { echo "[$(date +%H:%M:%S)] $*"; }
-die()  { say "STOP: $*"; exit 1; }
+die()  {  # keep the message on screen: inside tmux the window would close at once
+  say "STOP: $*"
+  if [[ -t 0 ]]; then read -r -p "Tekan Enter untuk menutup." _ || true; fi
+  exit 1
+}
 
 # ---------------------------------------------------------------- pre-flight
 NEED_AUDIO=0
