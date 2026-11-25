@@ -201,6 +201,14 @@ ALL=()  # base nodes are stopped explicitly by shutdown_all
 
 # ---------------------------------------------------------------- one run
 DONE=()
+RUN_IDX=0
+describe() {  # cond -> what it means, shown to the people in the room
+  case "$1" in
+    V)     echo "V = Visual saja (audio MATI; robot tidak memakai suara)" ;;
+    AV-NS) echo "AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)" ;;
+    AV)    echo "AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)" ;;
+  esac
+}
 run_one() {  # cond trial
   local cond="$1" trial="$2" mode audio=0
   case "$cond" in V) mode=off ;; AV) mode=fusion_search; audio=1 ;; AV-NS) mode=fusion; audio=1 ;; esac
@@ -227,7 +235,11 @@ run_one() {  # cond trial
   if [[ -f "$PARAMS" ]]; then cp "$PARAMS" "$dir/real_audio_params.yaml"; fi
   echo "epoch_sec,event" > "$dir/events.csv"
 
+  RUN_IDX=$(( RUN_IDX + 1 ))
+  local label="RUN ${RUN_IDX}/$(( TRIALS * N )) | Skenario ${SCEN}, trial ${trial} dari ${TRIALS} | Kondisi $(describe "$cond")"
   say "=== $run"
+  python3 "$TOOLS_DIR/scenario_player.py" "$TIMELINE" --events /dev/null --setup-only --label "$label" || true
+  say "    robot sedang bersiap (~20-30 s), ambil posisi sekarang ..."
   bash "$TOOLS_DIR/head_center.sh" 0.0 0.02 > "$dir/logs/head.log" 2>&1 || true
   grep measured "$dir/logs/head.log" | sed 's/^/    head /' || say "    head: could not centre (see logs/head.log)"
 
@@ -252,7 +264,7 @@ run_one() {  # cond trial
 
   say "    scenario running ..."
   local sink_args=(); [[ -n "$SINK" ]] && sink_args=(--sink "$SINK")
-  python3 "$TOOLS_DIR/scenario_player.py" "$TIMELINE" --events "$dir/events.csv" "${sink_args[@]}" \
+  python3 "$TOOLS_DIR/scenario_player.py" "$TIMELINE" --events "$dir/events.csv" --label "$label" "${sink_args[@]}" \
     || say "    WARNING: scenario_player reported a problem"
   sleep 2
   stop "$rec" rec; stop "$res" res

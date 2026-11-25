@@ -1,5 +1,7 @@
 # S1: satu orang (A) di depan robot (0 deg, ~1,5 m), bicara dengan jeda.
-# Kolom: t_sec,dur_sec,speaker,file
+# Kolom: # pos,<orang>,<derajat>,<meter>,<catatan>: 0 = depan robot, negatif = KIRI robot, positif = KANAN robot
+pos,A,0,1.5,menghadap robot
+t_sec,dur_sec,speaker,file
 #   file kosong  -> orang sungguhan, layar menampilkan "A: BICARA" / "A: STOP"
 #   file terisi  -> NUC memutar klip WAV itu ke --sink (A = speaker kiri)
 #   contoh dengan klip: 5,10,A,voices/A_1.wav

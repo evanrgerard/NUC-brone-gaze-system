@@ -1,6 +1,9 @@
 # S2: dua orang di dalam FOV, A di -20 deg (kiri robot), B di +20 deg (kanan robot),
 # ~1,5 m, bicara bergantian. Yang tidak bicara diam.
-# Kolom: t_sec,dur_sec,speaker,file
+# Kolom: # pos,<orang>,<derajat>,<meter>,<catatan>: 0 = depan robot, negatif = KIRI robot, positif = KANAN robot
+pos,A,-20,1.5,menghadap robot
+pos,B,20,1.5,menghadap robot
+t_sec,dur_sec,speaker,file
 #   file kosong  -> orang sungguhan, layar menampilkan "A: BICARA" / "B: STOP"
 #   file terisi  -> NUC memutar klip: A = speaker KIRI, B = speaker KANAN dari --sink
 #   contoh dengan klip: 5,8,A,voices/A_1.wav
