@@ -59,6 +59,7 @@ for p in op3_manager usb_cam_node_exe real_mic_array_node brone_gaze_node gcc_ph
   fi
 done
 
+export RCUTILS_LOGGING_BUFFERED_STREAM=0 PYTHONUNBUFFERED=1
 set +u
 source /opt/ros/jazzy/setup.bash
 source "$HOME_DIR/robotis_ws/install/setup.bash"

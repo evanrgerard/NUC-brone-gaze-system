@@ -93,6 +93,10 @@ sudo -v || die "sudo failed"
 ( while true; do sudo -n -v 2>/dev/null; sleep 50; done ) &
 SUDO_KEEP=$!
 
+# node logs go to files: make ROS and Python write each line immediately,
+# otherwise the "ready" lines this script waits for can sit in a buffer
+export RCUTILS_LOGGING_BUFFERED_STREAM=0 PYTHONUNBUFFERED=1
+
 set +u
 source /opt/ros/jazzy/setup.bash
 source "$HOME_DIR/robotis_ws/install/setup.bash"
@@ -188,7 +192,9 @@ say "  camera up"
 if [[ "$NEED_AUDIO" == 1 ]]; then
   say "Starting microphone ..."
   start MIC "$BASE_LOGS/mic.log" ros2 run audio_gaze real_mic_array_node --ros-args --params-file "$PARAMS"
-  wait_log "$BASE_LOGS/mic.log" "MIC OK" 30 || { shutdown_all; die "mic: no audio (see $BASE_LOGS/mic.log)"; }
+  # wait for the topic itself (the deployed node may not print "[MIC OK]");
+  # the pre-flight RMS check already proved the audio is not silent
+  wait_topic /audio/mic_array_raw 45 || { shutdown_all; die "mic: no /audio/mic_array_raw (see $BASE_LOGS/mic.log)"; }
   say "  microphone up"
 fi
 ALL=()  # base nodes are stopped explicitly by shutdown_all
