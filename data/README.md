@@ -22,6 +22,8 @@ data/
 │   ├── info.txt · events.csv · real_audio_params.yaml
 │   ├── bag/                      /image_raw /camera_info /audio/mic_array_raw /robotis/present_joint_states
 │   └── csv/joint_states.csv      made by replay_batch.sh (used to align events)
+├── scenarios/       S1.csv, S2.csv, voices/  timelines for brone_auto.sh / scenario_player.py
+├── auto_logs/       <time>_<SCEN>.log        console of one brone_auto.sh call (+ _nodes/ base-node logs)
 └── questionnaire/   gqs_responses.csv        Godspeed (GQS) answers, entered by hand
 ```
 
