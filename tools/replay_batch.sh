@@ -113,7 +113,7 @@ run_one() {  # cond trial
   local dir="$RUNS_DIR/$run"
   if [[ -e "$dir/bag" ]]; then echo "skip $run (already recorded)"; return 0; fi
   mkdir -p "$dir/logs"
-  local gaze_args=(--ros-args -p audio_mode:=$mode)
+  local gaze_args=(--ros-args -p "audio_mode:='$mode'")  # quoted: bare 'off' is parsed as bool False
   [[ "$audio" == 1 ]] && gaze_args+=(-p mic_mount:=body)
   {
     echo "run: $run"

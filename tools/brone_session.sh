@@ -104,7 +104,7 @@ SRC="source /opt/ros/jazzy/setup.bash; source $HOME_DIR/robotis_ws/install/setup
 TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
 [[ "$TALK" == 1 ]] && TOPICS+=" /brone/talk/speaking /brone/talk/active /brone/talk/state /gaze/target_bearing"
 [[ -n "$BEAM" ]] && TOPICS+=" /audio/talk_input_source"
-GAZE_ARGS="--ros-args -p audio_mode:=${MODE}"
+GAZE_ARGS="--ros-args -p \"audio_mode:='${MODE}'\""  # quoted: bare 'off' is parsed as bool False
 [[ "$AUDIO" == 1 ]] && GAZE_ARGS+=" -p mic_mount:=body"
 [[ "$TALK" == 1 ]] && GAZE_ARGS+=" -p talk_sync:=true"
 GAZE_ARGS+="$HYST"
