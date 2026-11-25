@@ -2,14 +2,16 @@
 # ONE command for a whole evaluation of one scenario, no operator needed.
 #
 #   brone_auto.sh <timeline.csv> [--trials N] [--conds "V AV-NS AV"] [--sink SINK]
-#                 [--eyes | --eyes-pan] [--cooldown SEC]
+#                 [--eyes | --eyes-pan] [--cooldown SEC] [--no-init]
 #   e.g. brone_auto.sh data/scenarios/S2.csv --trials 3
 #        brone_auto.sh data/scenarios/S2_clips.csv --trials 5 --sink alsa_output.usb-XYZ
 #
 # It asks for the sudo password ONCE, then by itself:
 #   1. pre-flight: timeline ok, nothing already running, disk space, mic not silent
-#   2. starts op3_manager, state_machine_node, usb_cam (+ real_mic_array_node)
-#      and waits until each one is really up
+#   2. starts op3_manager, state_machine_node, sends "init" on /brone/command
+#      (robot STANDS UP, action page 5; op3_manager drives no servo before
+#      that), then usb_cam (+ real_mic_array_node); waits until each one is up.
+#      --no-init skips the stand-up (only if you trigger init yourself).
 #   3. for every trial, every condition (order rotates per trial):
 #        head to pan 0 / tilt 0.02 -> resource_monitor -> [gcc_phat_node]
 #        -> brone_gaze_node (-> gaze_mqtt_bridge_node) -> ros2 bag record
@@ -32,6 +34,7 @@ CONDS="V AV-NS AV"
 SINK=""
 EYES=0
 COOLDOWN=10
+DO_INIT=1
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --trials)   TRIALS="${2:?}"; shift 2 ;;
@@ -40,6 +43,7 @@ while [[ $# -gt 0 ]]; do
     --eyes)     EYES=1; shift ;;
     --eyes-pan) EYES=pan; shift ;;
     --cooldown) COOLDOWN="${2:?}"; shift 2 ;;
+    --no-init)  DO_INIT=0; shift ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -138,6 +142,21 @@ wait_log() {  # file pattern timeout
   done
   return 1
 }
+wait_gaze() {  # gaze.log timeout: ready line, fail fast on GAGAL/crash, progress every 15 s
+  local log="$1" end=$(( SECONDS + $2 )) next=$(( SECONDS + 15 )) pid_alive
+  while (( SECONDS < end )); do
+    if grep -q "SUKSES: Head Module" "$log" 2>/dev/null; then return 0; fi
+    if grep -q "GAGAL\|Traceback" "$log" 2>/dev/null; then return 1; fi
+    pid_alive=1; kill -0 "$gaze" 2>/dev/null || pid_alive=0
+    if (( pid_alive == 0 )); then say "    gaze node exited"; return 1; fi
+    if (( SECONDS >= next )); then
+      say "    menunggu gaze node ($(( end - SECONDS )) s lagi) | $(tail -n 1 "$log" 2>/dev/null | cut -c1-110)"
+      next=$(( SECONDS + 15 ))
+    fi
+    sleep 0.5
+  done
+  return 1
+}
 wait_topic() {  # topic timeout
   local end=$(( SECONDS + $2 ))
   while (( SECONDS < end )); do
@@ -169,7 +188,10 @@ shutdown_all() {
   fi
   kill "$SUDO_KEEP" 2>/dev/null
 }
-trap 'say "Interrupted: stopping everything ..."; shutdown_all; exit 130' INT TERM
+# HUP too: closing the tmux window or `tmux kill-session` sends SIGHUP; without it the
+# nodes (own process groups) were left running and blocked the next start.
+# PIPE ignored: after a HUP the tee behind stdout may already be gone.
+trap 'trap "" PIPE; say "Interrupted: stopping everything ..."; shutdown_all; exit 130' INT TERM HUP
 
 # ---------------------------------------------------------------- base nodes
 say "Starting op3_manager ..."
@@ -187,6 +209,26 @@ say "Starting state_machine_node ..."
 start STATE "$BASE_LOGS/state.log" ros2 run brone_core state_machine_node.py
 wait_log "$BASE_LOGS/state.log" "Sistem siap" 90 || { shutdown_all; die "state machine did not boot (see $BASE_LOGS/state.log)"; }
 say "  state machine ready"
+
+if [[ "$DO_INIT" == 1 ]]; then
+  # Same as typing "init" by hand: op3_manager waits for it ("Waiting for
+  # state_machine_node to trigger init") and moves no servo before it.
+  say "Sending init: ROBOT BERDIRI SEKARANG (action page 5), jauhkan tangan ..."
+  # exactly once (3 copies would restart the stand-up motion), after the
+  # state machine's subscription is matched; one retry if it was missed
+  for attempt in 1 2; do
+    timeout 15 ros2 topic pub --once -w 1 /brone/command std_msgs/msg/String "{data: init}" >> "$BASE_LOGS/init_pub.log" 2>&1 || true
+    if wait_log "$BASE_LOGS/state.log" "Robot sedang berdiri" 10; then break; fi
+    if [[ "$attempt" == 2 ]]; then shutdown_all; die "state machine did not accept init (see $BASE_LOGS/state.log)"; fi
+  done
+  # the stand-up motion takes a few seconds; op3 reports it on /robotis/movement_done
+  if wait_log "$BASE_LOGS/state.log" "Gerakan selesai" 30; then
+    say "  robot standing"
+  else
+    say "  (no movement_done within 30 s, continuing)"
+  fi
+  sleep 2
+fi
 
 say "Starting camera ..."
 start CAM "$BASE_LOGS/cam.log" ros2 run usb_cam usb_cam_node_exe
@@ -252,8 +294,9 @@ run_one() {  # cond trial
   start res "$dir/logs/res.log" python3 "$TOOLS_DIR/resource_monitor.py" record --out "$dir/resources.csv"
   if [[ "$audio" == 1 ]]; then start doa "$dir/logs/doa.log" ros2 run audio_gaze gcc_phat_node --ros-args --params-file "$PARAMS"; fi
   start gaze "$dir/logs/gaze.log" ros2 run brone_core brone_gaze_node.py "${gaze_args[@]}"
-  if ! wait_log "$dir/logs/gaze.log" "SUKSES: Head Module" 120; then
-    say "    gaze node did not take the head (see logs/gaze.log), skipping this run"
+  if ! wait_gaze "$dir/logs/gaze.log" 120; then
+    say "    gaze node did not take the head, skipping this run. Last lines of $dir/logs/gaze.log:"
+    tail -n 15 "$dir/logs/gaze.log" 2>/dev/null | sed 's/^/      | /'
     stop "$gaze" gaze; [[ -n "$doa" ]] && stop "$doa" doa; stop "$res" res
     return 1
   fi
@@ -298,7 +341,7 @@ done
 
 say "All runs finished, stopping base nodes ..."
 shutdown_all
-trap - INT TERM
+trap - INT TERM HUP
 say "Done. ${#DONE[@]} run(s):"
 for r in "${DONE[@]:-}"; do [[ -n "$r" ]] && echo "   $RUNS_DIR/$r"; done
 say "Next: cd $REPO_DIR && git add data/ && git commit -m 'Data $SCEN' && git push"

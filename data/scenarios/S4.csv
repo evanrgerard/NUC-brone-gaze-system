@@ -1,0 +1,15 @@
+# S4: cocktail party, dua pembicara TUMPANG TINDIH (bicara bersamaan sebagian waktu).
+# A di -20 deg (kiri robot), B di +20 deg (kanan robot), keduanya ~1,5 m dan terlihat kamera.
+# Pola: A mulai, B menyela (overlap 5 s), A berhenti, B lanjut; lalu kebalikannya.
+# Yang diukur: siapa yang dipilih FIS saat keduanya bicara, dan apakah gaze
+# pindah ke pembicara yang tersisa setelah overlap selesai.
+# Kolom: t_sec,dur_sec,speaker,file  (file kosong = orang sungguhan, ikuti aba-aba)
+# pos,<orang>,<derajat>,<meter>,<catatan>: 0 = depan robot, negatif = KIRI robot, positif = KANAN robot
+pos,A,-20,1.5,terlihat kamera
+pos,B,20,1.5,terlihat kamera
+t_sec,dur_sec,speaker,file
+5,10,A,
+10,10,B,
+30,10,B,
+35,10,A,
+end,60
