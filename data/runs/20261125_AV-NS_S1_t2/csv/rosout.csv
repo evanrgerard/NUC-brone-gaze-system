@@ -1,0 +1,23 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1795589639.0803,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1795589639.0804,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1795589639.0804,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261125_AV-NS_S1_t2/bag'
+0.0,1795589639.0804,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0002,1795589639.0805,INFO,rosbag2_recorder,Listening for topics...
+0.0002,1795589639.0805,INFO,rosbag2_recorder,Recording...
+0.0003,1795589639.0806,INFO,rosbag2_recorder,Topics discovery started.
+0.0857,1795589639.166,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+0.0908,1795589639.1711,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+0.0961,1795589639.1765,INFO,rosbag2_recorder,Subscribed to topic '/robotis/present_joint_states'
+0.0962,1795589639.1766,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+0.0963,1795589639.1766,INFO,rosbag2_recorder,Topics discovery stopped.
+0.1645,1795589639.2449,INFO,robotis_controller,Successfully set control module: none
+0.1645,1795589639.2449,INFO,gcc_phat_node,"GCC-PHAT/SRP-PHAT SSL node running, listening on /audio/mic_array_raw. Feed it real capture-driver frames or run sim_mic_array_node for a hardware-free test."
+0.1646,1795589639.2449,INFO,robotis_controller,Successfully set control module: head_control_module
+0.1646,1795589639.245,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+0.1647,1795589639.245,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+0.1647,1795589639.245,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+0.1647,1795589639.245,INFO,algo_gaze_node,"[AUDIO] audio_mode=fusion, mic_mount=body, hfov=78.0 deg, tol=15.0 deg"
+0.1647,1795589639.245,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=0.00, Tilt=0.02"
+0.1647,1795589639.245,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+5.7599,1795589644.8403,WARN,algo_gaze_node,>>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<

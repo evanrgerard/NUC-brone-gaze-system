@@ -1,0 +1,29 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-16-15-03-402874-brone-ub-NUC12WSHi7-19572
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [op3_manager-1]: process started with pid [19644]
+[op3_manager-1] [INFO] [1795598103.463452421] [op3_manager]: manager->init
+[op3_manager-1] [INFO] [1795598103.482290152] [op3_manager]: Torque on DXLs!
+[op3_manager-1] /dev/ttyUSB0 added. (baudrate: 2000000)
+[op3_manager-1] (/dev/ttyUSB0) [ID:  1]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  2]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  3]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  4]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  5]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  6]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  7]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  8]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  9]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 10]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 11]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 12]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 13]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 14]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 15]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 16]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 19]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 20]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:200]        OPEN-CR added. 
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [op3_manager-1]: sending signal 'SIGINT' to process[op3_manager-1]
+[op3_manager-1] [INFO] [1795598108.757237086] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[op3_manager-1] [INFO] [1795598108.760485698] [rclcpp]: signal_handler(SIGINT/SIGTERM)

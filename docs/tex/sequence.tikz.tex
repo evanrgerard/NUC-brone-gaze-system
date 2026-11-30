@@ -1,0 +1,34 @@
+\begin{center}
+\begin{tikzpicture}[
+    part/.style={draw, rounded corners=3pt, minimum width=2.1cm, minimum height=0.8cm, font=\scriptsize\bfseries, align=center, fill=gray!8},
+    msg/.style={-{Stealth[length=2mm]}, thick},
+    ret/.style={-{Stealth[length=2mm]}, thick, dashed},
+    txt/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}]
+  % participants
+  \foreach \x/\n/\t in {0/P/Pembicara, 2.5/MIC/real\_mic\_\\array\_node, 5/DOA/gcc\_phat\\\_node, 7.5/CAM/usb\_cam, 10/G/brone\_gaze\\\_node, 12.5/OP3/op3\_manager\\(head module)} {
+    \node[part] (\n) at (\x,0) {\t};
+    \draw[gray, dashed] (\x,-0.45) -- (\x,-11.2);
+  }
+  % messages
+  \draw[msg] (0,-1.1) -- node[txt, above] {suara} (2.5,-1.1);
+  \draw[msg] (2.5,-1.9) -- node[txt, above] {/audio/mic\_array\_raw (64 ms)} (5,-1.9);
+  \draw[msg] (5,-2.7) -- node[txt, above] {/audio/cue (is\_speech, direction\_deg, confidence)} (10,-2.7);
+  \draw[msg] (7.5,-3.5) -- node[txt, above] {/image\_raw} (10,-3.5);
+  \draw[msg] (10,-4.2) -- ++(0.6,0) -- ++(0,-0.5) -- ++(-0.6,0);
+  \node[txt, anchor=west] at (10.7,-4.45) {YOLO + MediaPipe,\\cocokkan suara $\pm$15\dg};
+  \draw[msg] (10,-5.3) -- ++(0.6,0) -- ++(0,-0.5) -- ++(-0.6,0);
+  \node[txt, anchor=west] at (10.7,-5.55) {FIS 7 input, 12 aturan,\\EMA $\alpha$ 0,2, pilih target};
+  % alt frame
+  \draw[thick, gray] (7.0,-6.3) rectangle (13.6,-9.1);
+  \node[font=\scriptsize\bfseries, anchor=north west, fill=gray!15] at (7.0,-6.3) {alt};
+  \node[font=\scriptsize, anchor=north west] at (7.6,-6.35) {[suara cocok dengan orang terlihat]};
+  \draw[msg] (10,-7.1) -- node[txt, above] {set\_joint\_states: tracking wajah} (12.5,-7.1);
+  \draw[gray, dashed] (7.0,-7.6) -- (13.6,-7.6);
+  \node[font=\scriptsize, anchor=north west] at (7.6,-7.65) {[suara tidak cocok, AV]};
+  \draw[msg] (10,-8.5) -- node[txt, above] {set\_joint\_states: pan ke suara (8\%/siklus)} (12.5,-8.5);
+  % return + publish
+  \draw[ret] (12.5,-9.8) -- node[txt, above] {/robotis/present\_joint\_states} (10,-9.8);
+  \draw[msg] (10,-10.4) -- ++(0.6,0) -- ++(0,-0.5) -- ++(-0.6,0);
+  \node[txt, anchor=west] at (10.7,-10.65) {publish /experiment/gaze\_metrics\\(saat merekam)};
+\end{tikzpicture}
+\end{center}

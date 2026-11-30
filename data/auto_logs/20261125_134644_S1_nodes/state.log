@@ -1,0 +1,34 @@
+[INFO] [1795589218.060212361] [brone_state_machine]: [MQTT] Terhubung ke Jetson di 192.168.100.2
+[INFO] [1795589218.060411660] [brone_state_machine]: ============================================================
+[INFO] [1795589218.060925701] [brone_state_machine]:   BOS v4.0: BRONE State Machine AKTIF
+[INFO] [1795589218.061430518] [brone_state_machine]:   Memulai Auto-Init Sequence...
+[INFO] [1795589218.061849947] [brone_state_machine]: ============================================================
+[INFO] [1795589221.064535997] [brone_state_machine]: [BOOT] op3_manager terdeteksi! Melanjutkan...
+[INFO] [1795589221.065609897] [brone_state_machine]: [DDS] Mengirim "start_display" ke Jetson (3x)...
+[INFO] [1795589221.066287544] [brone_state_machine]: [SYS] Modul diaktifkan: action_module
+[INFO] [1795589222.568109295] [brone_state_machine]: [DISPLAY] Ekspresi: happy
+[INFO] [1795589222.568979908] [brone_state_machine]: [BOOT] Sistem siap. Wajah aktif, menunggu perintah...
+[INFO] [1795589222.569583903] [brone_state_machine]: [BOOT] Ketik "init" untuk berdirikan robot.
+[INFO] [1795589223.570143007] [brone_state_machine]: [DISPLAY] Power: ON
+[INFO] [1795589224.571030064] [brone_state_machine]: [DISPLAY] Power: ON
+[INFO] [1795589225.569211569] [brone_state_machine]: [DISPLAY] Power: ON
+[INFO] [1795589226.570370312] [brone_state_machine]: [DISPLAY] Power: ON
+[INFO] [1795589227.569320745] [brone_state_machine]: [DISPLAY] Power: ON
+[INFO] [1795589227.569936698] [brone_state_machine]: [BOOT] Display power ON dikirim (5x).
+[INFO] [1795598086.593014003] [brone_state_machine]: [SYS] BOS dihentikan oleh user (Ctrl+C).
+Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:423
+[INFO] [1795598086.593423675] [brone_state_machine]: [SHUTDOWN] Membersihkan semua subsistem...
+Failed to publish log message to rosout: publisher's context is invalid, at ./src/rcl/publisher.c:423
+Traceback (most recent call last):
+  File "/home/brone-ub/brone_main_ws/install/brone_core/lib/brone_core/state_machine_node.py", line 899, in <module>
+    main()
+  File "/home/brone-ub/brone_main_ws/install/brone_core/lib/brone_core/state_machine_node.py", line 895, in main
+    rclpy.shutdown()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/__init__.py", line 134, in shutdown
+    _shutdown(context=context)
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/utilities.py", line 82, in shutdown
+    context.shutdown()
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/context.py", line 129, in shutdown
+    self.__context.shutdown()
+rclpy._rclpy_pybind11.RCLError: failed to shutdown: rcl_shutdown already called on the given context, at ./src/rcl/init.c:333
+[ros2run]: Process exited with failure 1

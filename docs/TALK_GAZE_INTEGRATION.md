@@ -1,6 +1,7 @@
 # Integrasi Talk + Gaze-Audio (mode `talkgaze`)
 
-Status: **draf, 24 Nov 2026. Belum diuji di NUC/robot.** Logika murni sudah
+Status: **draf, 24 Nov 2026 (diperbarui 27 Nov: bring-up satu perintah,
+`robot/gaze/context`, evaluasi `--talk`). Belum diuji di NUC/robot.** Logika murni sudah
 di-unit-test, dan node audio sudah di-smoke-test di laptop (ROS Humble +
 PipeWire). Lihat bagian "Status verifikasi".
 
@@ -58,7 +59,11 @@ XVF3800 (USB, 6 ch) ─ PipeWire ─┬─ brone-mic-xvf  (ch0, olahan chip) ─
 | `20-brone-mic-beam.conf` (baru) | `docs/nuc_config/` | PipeWire: sink `brone-beam-sink` → source `brone-mic-beam`. |
 | `brone-talk.service.d/*.conf` (baru) | `docs/nuc_config/` | Drop-in systemd talk: `10-talkgaze-mic.conf` (ch0), `20-talkgaze-beam.conf` (beam). |
 | `gaze_mqtt_bridge_node.py` (baru) | `active/brone_core/scripts/` | ROS → MQTT `robot/gaze` `{"type": "gaze", "x"}` untuk pupil GUI wajah. Lihat "Kontrak GUI". |
-| `brone_session.sh` | `tools/` | Opsi `--talk`, `--beam doa\|target`, dan `--eyes`. |
+| `brone_session.sh` | `tools/` | Opsi `--talk`, `--beam doa\|target`, `--eyes`, dan `--context`. |
+| `brone_talkgaze.sh` (baru) | `tools/` | **Mode pakai, satu perintah**: pre-flight, menyalakan semua node berurutan, `talkgaze`, lalu memantau. Pengaman mic talk (drop-in beam hanya terpasang selama beam jalan). Lihat "Menjalankan sebagai satu sistem". |
+| `brone_auto.sh` | `tools/` | Opsi `--talk`: evaluasi otomatis dengan talk menyala, `talk_sync:=true`, merekam `/brone/talk/*`. Run diberi tanda `+T`. |
+| `session_report.py` | `tools/` | Run `+T` mendapat kolom echo (robot bicara %, audio/audio search saat robot bicara, kecepatan pan) dan area oranye di timeline. |
+| `gaze_mqtt_bridge_node.py` `publish_context` | `active/brone_core/scripts/` | Opsional: ringkasan "siapa di depan robot" ke MQTT `robot/gaze/context` dari topic yang sudah ada, plus salinan file lokal `context_file` (`/run/user/1000/brone/gaze_context.json`) untuk pembaca di NUC tanpa broker. Gaze node tidak diubah. Kontrak: [GAZE_CONTEXT_CONTRACT.md](GAZE_CONTEXT_CONTRACT.md). |
 
 ### Sinyal talk yang dipakai (dari `brone_talk.py`, hanya dibaca)
 
@@ -93,6 +98,60 @@ ditangani tim GUI.
 Jalankan: `python3 active/brone_core/scripts/gaze_mqtt_bridge_node.py` (tambah `--ros-args -p x_source:=pan` untuk mode servo), atau `brone_session.sh … --eyes` / `--eyes-pan`.
 Cek dari mesin mana pun yang bisa menjangkau broker:
 `mosquitto_sub -h 192.168.100.2 -t robot/gaze -v`.
+
+## Menjalankan sebagai satu sistem (`tools/brone_talkgaze.sh`)
+
+Untuk demo atau pemakaian harian, bukan eksperimen (tidak merekam rosbag):
+
+```bash
+tools/brone_talkgaze.sh --check                 # pre-flight saja, tidak menyalakan apa pun
+tools/brone_talkgaze.sh                         # talk (mic ch0) + gaze AV-NS
+tools/brone_talkgaze.sh --eyes --context        # + pupil GUI + robot/gaze/context
+tools/brone_talkgaze.sh --beam target           # talk mendengar orang yang ditatap (Fase 3)
+```
+
+Urutan: op3_manager → state machine → `init` → kamera → mic + gcc_phat →
+[beam] → talk_bridge → gaze (`talk_sync:=true`) → [eye bridge] → `talkgaze` →
+menunggu "Engine SIAP". Setelah itu skrip memantau dan mencetak `!!` untuk
+`[... GAGAL]`, node mati, MQTT terputus, error talk, atau beam jatuh ke
+fallback. Ctrl+C mengirim `stop` (talk mati) dan mematikan semua node.
+
+Pre-flight menghentikan start kalau: unit talk tidak ada, paho-mqtt tidak ada,
+broker Jetson tidak terjangkau, default sink = `brone-beam-sink`, gaze node di
+`~/brone_main_ws` belum versi talk (tidak ada `talk_sync`), mic hening, node
+sudah jalan, atau (dengan `--beam`) sink/source beam atau `pacat` tidak ada.
+
+**Pengaman mic talk.** Talk membaca mic hanya saat start. Skrip menghentikan
+talk dulu, lalu:
+- dengan `--beam`: memasang `20-talkgaze-beam.conf` selama sesi dan
+  melepasnya lagi saat keluar;
+- tanpa `--beam`: melepas sisa `20-talkgaze-beam.conf` dari sesi lama.
+
+Akibatnya talk tidak pernah tertinggal membaca `brone-mic-beam` yang hening.
+`10-talkgaze-mic.conf` tidak disentuh skrip (keputusan Fase 0/1), hanya
+diperingatkan kalau belum ada.
+
+Log: `data/auto_logs/<waktu>_talkgaze.log` dan `..._talkgaze_nodes/<node>.log`.
+
+## Evaluasi gabungan (`brone_auto.sh --talk`)
+
+```bash
+tools/brone_auto.sh data/scenarios/S1.csv --conds "AV-NS" --talk --trials 3
+python3 tools/session_report.py data/reports/<nama> data/runs/<tanggal>_*+T_*
+```
+
+Talk dinyalakan langsung lewat systemd (bukan `talkgaze`, supaya
+`head_center.sh` tetap bisa memusatkan kepala di antara run). Talk hanya
+menjawab setelah wake word, jadi **timeline harus berisi wake word dan
+pertanyaan**, kalau tidak, robot tidak pernah bicara dan tidak ada data echo.
+Kolom echo di `ringkasan.csv`:
+
+| Kolom | Ideal dengan `talk_sync` |
+|---|---|
+| Robot bicara (%) | > 0 (kalau 0, run tidak menguji echo) |
+| Audio aktif saat robot bicara (%) | ~0 |
+| Audio search saat robot bicara (%) | 0 |
+| Kecepatan pan saat robot bicara vs diam (deg/s) | saat bicara tidak lebih besar |
 
 ## Langkah pemasangan di NUC
 
@@ -198,3 +257,12 @@ Peringatan `[TALK-SYNC GAGAL]` berarti bridge tidak jalan, dan gating echo
 | `20-brone-mic-beam.conf` di PipeWire NUC | **belum** |
 | Mode `talkgaze` dengan op3_manager dan robot | **belum** |
 | A/B STT ch0 vs beam | **belum** |
+| `ContextRelay` unit test (5) | lulus (laptop) |
+| `robot/gaze/context` end-to-end (tidak ada orang → target → robot bicara → hilang) | lulus (laptop, ROS Humble, broker lokal amqtt) |
+| `brone_talkgaze.sh --check` | dijalankan di laptop: semua cek gagal sesuai harapan (bukan NUC) |
+| `brone_talkgaze.sh` penuh, `brone_auto.sh --talk` | **belum** (butuh NUC + robot) |
+| `session_report.py` kolom echo | lulus (run tiruan `+T` dari data 25 Nov), data lama tetap sama |
+
+Catatan 25 Nov: header `gaze_metrics.csv` dari NUC tidak punya kolom `talk_*`,
+artinya gaze node yang terpasang di `~/brone_main_ws` **belum versi talk**.
+Deploy `brone_core` dulu (pre-flight kedua skrip mengecek ini).

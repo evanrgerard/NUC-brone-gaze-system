@@ -2,7 +2,7 @@
 # Prepare a tmux session for one evaluation run on the NUC.
 #
 #   brone_session.sh <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC]
-#                    [--talk] [--beam doa|target] [--eyes | --eyes-pan]
+#                    [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context]
 #   e.g. brone_session.sh AV S2 1
 #        brone_session.sh AV-NS S1 1 --talk                (talkgaze, talk pakai ch0)
 #        brone_session.sh AV-NS S1 1 --talk --beam target  (talk dengar beam ke target)
@@ -18,6 +18,10 @@
 #         goes to the face GUI as MQTT robot/gaze {"type": "gaze", "x": ...}.
 # --eyes-pan  same, but x comes from the measured head_pan servo angle
 #         (x = -pan / 1.4) instead of the target's position in the image.
+# --context  the eye bridge also publishes MQTT robot/gaze/context (who is in
+#         front of the robot; docs/GAZE_CONTEXT_CONTRACT.md) and writes the
+#         same JSON to $CONTEXT_FILE (default /run/user/<uid>/brone/
+#         gaze_context.json). Adds `eye` if --eyes was not given.
 #
 # It only CREATES the windows and TYPES each command without pressing Enter,
 # so nothing starts (and no servo moves) until you press Enter in a window.
@@ -38,7 +42,7 @@
 #   tmux kill-session -t brone
 set -euo pipefail
 
-COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--talk] [--beam doa|target] [--eyes | --eyes-pan]}"
+COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context]}"
 SCEN="${2:?scenario, e.g. S2}"
 TRIAL="${3:?trial number}"
 shift 3
@@ -46,12 +50,15 @@ HYST=""
 TALK=0
 BEAM=""
 EYES=0
+CONTEXT=0
+CONTEXT_FILE="${CONTEXT_FILE:-/run/user/$(id -u)/brone/gaze_context.json}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --hyst) HYST=" -p hysteresis_enabled:=true -p hysteresis_delta:=${2:?delta} -p hysteresis_hold_sec:=${3:?hold_sec}"; shift 3 ;;
     --talk) TALK=1; shift ;;
     --eyes) EYES=1; shift ;;
     --eyes-pan) EYES=pan; shift ;;
+    --context) CONTEXT=1; shift ;;
     --beam) BEAM="${2:?--beam needs doa or target}"; shift 2
             [[ "$BEAM" == doa || "$BEAM" == target ]] || { echo "--beam must be doa or target" >&2; exit 2; } ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -122,7 +129,7 @@ mkdir -p "$RUN_DIR"
   echo "created: $(date -Iseconds)"
   echo "host: $(hostname)"
   echo "condition: $COND  audio_mode: $MODE  scenario: $SCEN  trial: $TRIAL"
-  echo "options: hyst='${HYST:-none}' talk=$TALK beam='${BEAM:-off}' eyes=$EYES"
+  echo "options: hyst='${HYST:-none}' talk=$TALK beam='${BEAM:-off}' eyes=$EYES context=$CONTEXT"
   echo "gaze_args: $GAZE_ARGS"
   echo "doa_args: $DOA_ARGS"
   echo "topics: $TOPICS"
@@ -172,8 +179,12 @@ fi
 [[ -n "$BEAM" ]] && mk beam "ros2 run audio_gaze beam_to_pipewire_node --ros-args --params-file $PARAMS"
 [[ "$TALK" == 1 ]] && mk tb "python3 $BRIDGE_DIR/talk_bridge_node.py"
 mk gaze "ros2 run brone_core brone_gaze_node.py $GAZE_ARGS"
-[[ "$EYES" == 1 ]] && mk eye "python3 $BRIDGE_DIR/gaze_mqtt_bridge_node.py"
-[[ "$EYES" == pan ]] && mk eye "python3 $BRIDGE_DIR/gaze_mqtt_bridge_node.py --ros-args -p x_source:=pan"
+EYE_ARGS=""
+[[ "$EYES" == pan ]] && EYE_ARGS+=" -p x_source:=pan"
+[[ "$CONTEXT" == 1 ]] && EYE_ARGS+=" -p publish_context:=true -p context_file:=$CONTEXT_FILE"
+if [[ "$EYES" != 0 || "$CONTEXT" == 1 ]]; then
+  mk eye "python3 $BRIDGE_DIR/gaze_mqtt_bridge_node.py${EYE_ARGS:+ --ros-args$EYE_ARGS}"
+fi
 mk res  "python3 $TOOLS_DIR/resource_monitor.py record --out $RUN_DIR/resources.csv"
 mk rec  "ros2 bag record -o $RUN_DIR/bag $TOPICS"
 mk trig "echo \"\$(date +%s.%N),trigger\" >> $RUN_DIR/events.csv; ros2 topic pub --once /experiment/trigger std_msgs/msg/Bool \"{data: true}\""

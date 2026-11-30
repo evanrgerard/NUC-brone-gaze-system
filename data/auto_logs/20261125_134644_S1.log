@@ -1,0 +1,452 @@
+[13:46:44] Scenario S1, 5 trial(s) x [V AV-NS AV], log: /home/brone-ub/brone-gaze-repo/data/auto_logs/20261125_134644_S1.log
+total 60.0 s, audio: no (people, prompted)
+     5.0  A mulai      prompt
+    15.0  A selesai    prompt
+    25.0  A mulai      prompt
+    35.0  A selesai    prompt
+    45.0  A mulai      prompt
+    55.0  A selesai    prompt
+[13:46:45] mic RMS: 0.0027391945477575064
+[13:46:46] sudo password (asked once, needed for op3_manager):
+[13:46:50] Starting op3_manager ...
+[13:46:57]   op3_manager up
+[13:46:57] Starting state_machine_node ...
+[13:47:02]   state machine ready
+[13:47:02] Starting camera ...
+[13:47:04]   camera up
+[13:47:04] Starting microphone ...
+[13:47:06]   microphone up
+[13:47:06] === 20261125_V_S1_t1
+
+############################################################
+  RUN 1/15
+  Skenario S1, trial 1 dari 5
+  Kondisi V = Visual saja (audio MATI; robot tidak memakai suara)
+
+  POSISI (sudut dilihat dari robot; KIRI robot = sebelah KANAN-mu
+  kalau kamu berdiri menghadap robot):
+    A: DEPAN robot, 0 deg, 1.5 m (menghadap robot) -> bicara 3x saat aba-aba
+
+  Durasi skenario 60 s. Bersiap di posisi masing-masing.
+############################################################
+
+[13:47:06]     robot sedang bersiap (~20-30 s), ambil posisi sekarang ...
+    head measured: pan +0.000 rad (+0.0 deg)   tilt +0.021 rad (+1.2 deg)
+[13:49:13]     gaze node did not take the head (see logs/gaze.log), skipping this run
+[13:49:14] === 20261125_AV-NS_S1_t1
+
+############################################################
+  RUN 2/15
+  Skenario S1, trial 1 dari 5
+  Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)
+
+  POSISI (sudut dilihat dari robot; KIRI robot = sebelah KANAN-mu
+  kalau kamu berdiri menghadap robot):
+    A: DEPAN robot, 0 deg, 1.5 m (menghadap robot) -> bicara 3x saat aba-aba
+
+  Durasi skenario 60 s. Bersiap di posisi masing-masing.
+############################################################
+
+[13:49:14]     robot sedang bersiap (~20-30 s), ambil posisi sekarang ...
+    head measured: pan +0.002 rad (+0.1 deg)   tilt +0.021 rad (+1.2 deg)
+[13:50:13]     scenario running ...
+
+>>> RUN 2/15 | Skenario S1, trial 1 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)
+Skenario mulai dalam 3 ...
+Skenario mulai dalam 2 ...
+Skenario mulai dalam 1 ...
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 2/15 | Skenario S1, trial 1 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 2/15 | Skenario S1, trial 1 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 2/15 | Skenario S1, trial 1 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 2/15 | Skenario S1, trial 1 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 2/15 | Skenario S1, trial 1 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 2/15 | Skenario S1, trial 1 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+     gaze_metrics frames: 259  joint_states: 8955  audio_cue: 1088  rosout: 21
+     ToT (frame fraction, rough): 0.00%
+     mean FPS: 7.06   mean latency: 142.4 ms
+[13:51:20]     cooling down 10s
+[13:51:30] === 20261125_AV_S1_t1
+
+############################################################
+  RUN 3/15
+  Skenario S1, trial 1 dari 5
+  Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)
+
+  POSISI (sudut dilihat dari robot; KIRI robot = sebelah KANAN-mu
+  kalau kamu berdiri menghadap robot):
+    A: DEPAN robot, 0 deg, 1.5 m (menghadap robot) -> bicara 3x saat aba-aba
+
+  Durasi skenario 60 s. Bersiap di posisi masing-masing.
+############################################################
+
+[13:51:30]     robot sedang bersiap (~20-30 s), ambil posisi sekarang ...
+    head measured: pan +0.000 rad (+0.0 deg)   tilt +0.021 rad (+1.2 deg)
+[13:52:29]     scenario running ...
+
+>>> RUN 3/15 | Skenario S1, trial 1 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)
+Skenario mulai dalam 3 ...
+Skenario mulai dalam 2 ...
+Skenario mulai dalam 1 ...
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 3/15 | Skenario S1, trial 1 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 3/15 | Skenario S1, trial 1 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 3/15 | Skenario S1, trial 1 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 3/15 | Skenario S1, trial 1 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 3/15 | Skenario S1, trial 1 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 3/15 | Skenario S1, trial 1 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+     gaze_metrics frames: 226  joint_states: 8906  audio_cue: 1113  rosout: 31
+     ToT (frame fraction, rough): 0.00%
+     mean FPS: 7.40   mean latency: 135.6 ms
+[13:53:37]     cooling down 10s
+[13:53:47] === 20261125_AV-NS_S1_t2
+
+############################################################
+  RUN 4/15
+  Skenario S1, trial 2 dari 5
+  Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)
+
+  POSISI (sudut dilihat dari robot; KIRI robot = sebelah KANAN-mu
+  kalau kamu berdiri menghadap robot):
+    A: DEPAN robot, 0 deg, 1.5 m (menghadap robot) -> bicara 3x saat aba-aba
+
+  Durasi skenario 60 s. Bersiap di posisi masing-masing.
+############################################################
+
+[13:53:47]     robot sedang bersiap (~20-30 s), ambil posisi sekarang ...
+    head measured: pan +0.000 rad (+0.0 deg)   tilt +0.020 rad (+1.1 deg)
+[13:54:06]     scenario running ...
+
+>>> RUN 4/15 | Skenario S1, trial 2 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)
+Skenario mulai dalam 3 ...
+Skenario mulai dalam 2 ...
+Skenario mulai dalam 1 ...
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 4/15 | Skenario S1, trial 2 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 4/15 | Skenario S1, trial 2 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 4/15 | Skenario S1, trial 2 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 4/15 | Skenario S1, trial 2 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 4/15 | Skenario S1, trial 2 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 4/15 | Skenario S1, trial 2 dari 5 | Kondisi AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)]
+====================================================
+====================================================
+
+     gaze_metrics frames: 367  joint_states: 8987  audio_cue: 1124  rosout: 22
+     ToT (frame fraction, rough): 0.00%
+     mean FPS: 6.83   mean latency: 146.9 ms
+[13:55:14]     cooling down 10s
+[13:55:24] === 20261125_AV_S1_t2
+
+############################################################
+  RUN 5/15
+  Skenario S1, trial 2 dari 5
+  Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)
+
+  POSISI (sudut dilihat dari robot; KIRI robot = sebelah KANAN-mu
+  kalau kamu berdiri menghadap robot):
+    A: DEPAN robot, 0 deg, 1.5 m (menghadap robot) -> bicara 3x saat aba-aba
+
+  Durasi skenario 60 s. Bersiap di posisi masing-masing.
+############################################################
+
+[13:55:24]     robot sedang bersiap (~20-30 s), ambil posisi sekarang ...
+    head measured: pan +0.000 rad (+0.0 deg)   tilt +0.020 rad (+1.1 deg)
+[13:56:21]     scenario running ...
+
+>>> RUN 5/15 | Skenario S1, trial 2 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)
+Skenario mulai dalam 3 ...
+Skenario mulai dalam 2 ...
+Skenario mulai dalam 1 ...
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 5/15 | Skenario S1, trial 2 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 5/15 | Skenario S1, trial 2 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 5/15 | Skenario S1, trial 2 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 5/15 | Skenario S1, trial 2 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 5/15 | Skenario S1, trial 2 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 5/15 | Skenario S1, trial 2 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+     gaze_metrics frames: 176  joint_states: 8458  audio_cue: 1049  rosout: 39
+     ToT (frame fraction, rough): 0.00%
+     mean FPS: 7.18   mean latency: 140.3 ms
+[13:57:29]     cooling down 10s
+[13:57:39] === 20261125_V_S1_t2
+
+############################################################
+  RUN 6/15
+  Skenario S1, trial 2 dari 5
+  Kondisi V = Visual saja (audio MATI; robot tidak memakai suara)
+
+  POSISI (sudut dilihat dari robot; KIRI robot = sebelah KANAN-mu
+  kalau kamu berdiri menghadap robot):
+    A: DEPAN robot, 0 deg, 1.5 m (menghadap robot) -> bicara 3x saat aba-aba
+
+  Durasi skenario 60 s. Bersiap di posisi masing-masing.
+############################################################
+
+[13:57:39]     robot sedang bersiap (~20-30 s), ambil posisi sekarang ...
+    head measured: pan +0.000 rad (+0.0 deg)   tilt +0.020 rad (+1.1 deg)
+[13:59:46]     gaze node did not take the head (see logs/gaze.log), skipping this run
+[13:59:46] === 20261125_AV_S1_t3
+
+############################################################
+  RUN 7/15
+  Skenario S1, trial 3 dari 5
+  Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)
+
+  POSISI (sudut dilihat dari robot; KIRI robot = sebelah KANAN-mu
+  kalau kamu berdiri menghadap robot):
+    A: DEPAN robot, 0 deg, 1.5 m (menghadap robot) -> bicara 3x saat aba-aba
+
+  Durasi skenario 60 s. Bersiap di posisi masing-masing.
+############################################################
+
+[13:59:46]     robot sedang bersiap (~20-30 s), ambil posisi sekarang ...
+    head measured: pan +0.002 rad (+0.1 deg)   tilt +0.020 rad (+1.1 deg)
+[14:00:03]     scenario running ...
+
+>>> RUN 7/15 | Skenario S1, trial 3 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)
+Skenario mulai dalam 3 ...
+Skenario mulai dalam 2 ...
+Skenario mulai dalam 1 ...
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 7/15 | Skenario S1, trial 3 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 7/15 | Skenario S1, trial 3 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 7/15 | Skenario S1, trial 3 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 7/15 | Skenario S1, trial 3 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): BICARA
+      [RUN 7/15 | Skenario S1, trial 3 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+
+
+====================================================
+====================================================
+      A (DEPAN robot, 0 deg): STOP
+      [RUN 7/15 | Skenario S1, trial 3 dari 5 | Kondisi AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)]
+====================================================
+====================================================
+
+     gaze_metrics frames: 138  joint_states: 8722  audio_cue: 1089  rosout: 36
+     ToT (frame fraction, rough): 15.94%
+     mean FPS: 5.72   mean latency: 175.6 ms
+[14:01:11]     cooling down 10s

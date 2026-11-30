@@ -1,0 +1,35 @@
+[INFO] [1795589772.439339008] [algo_gaze_node]: Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+[INFO] [1795589772.439746682] [algo_gaze_node]: Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+[INFO] [1795589772.464753072] [algo_gaze_node]: Setup Kamera Brio Selesai.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[INFO] [1795589772.567536140] [algo_gaze_node]: [AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=15.0 deg
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795589772.588184   12937 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589772.620792   12937 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589772.622189   12940 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589772.623051   12937 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589772.624153   12938 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589772.637147   12938 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589772.638143   12940 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589772.642133   12937 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[INFO] [1795589772.770216666] [algo_gaze_node]: SYNC OK (C++ Module): Start from Pan=0.00, Tilt=0.02
+[INFO] [1795589772.773155497] [algo_gaze_node]: SUKSES: Head Module C++ Aktif.
+[INFO] [1795589776.375811506] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 116.0 deg.
+[INFO] [1795589777.069124412] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795589779.485388958] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -154.0 deg.
+[WARN] [1795589779.843701654] [algo_gaze_node]: >>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+[INFO] [1795589780.060131201] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795589783.046454303] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 64.0 deg.
+[INFO] [1795589784.138386745] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795589793.531209930] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -120.0 deg.
+[INFO] [1795589793.895098187] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795589807.543276410] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 140.0 deg.
+[INFO] [1795589807.806710745] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795589824.035926522] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -112.0 deg.
+[INFO] [1795589824.409685961] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795589824.905878021] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 78.0 deg.
+[INFO] [1795589825.197769665] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795589825.721231337] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -42.0 deg.
+[INFO] [1795589826.000475614] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795589844.392811397] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -36.0 deg.
+[INFO] [1795589844.784390594] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.

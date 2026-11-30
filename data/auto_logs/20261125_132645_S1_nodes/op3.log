@@ -1,0 +1,39 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-13-27-01-999030-brone-ub-NUC12WSHi7-5180
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [op3_manager-1]: process started with pid [5245]
+[op3_manager-1] [INFO] [1795588022.238165929] [op3_manager]: manager->init
+[op3_manager-1] [INFO] [1795588022.261249900] [op3_manager]: Torque on DXLs!
+[op3_manager-1] /dev/ttyUSB0 added. (baudrate: 2000000)
+[op3_manager-1] (/dev/ttyUSB0) [ID:  1]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  2]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  3]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  4]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  5]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  6]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  7]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  8]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  9]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 10]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 11]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 12]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 13]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 14]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 15]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 16]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 19]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 20]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:200]        OPEN-CR added. 
+[op3_manager-1] [INFO] [1795588031.529773192] [robotis_controller]: Load offsets...
+[op3_manager-1] [WARN] [1795588031.858066897] [op3_head_control_module]: Head control - angle unit : 30.000000
+[op3_manager-1] [INFO] [1795588031.910730158] [op3_tuning_module]: parse pose for moving init pose
+[op3_manager-1] [WARN] [1795588031.916123159] [op3_tuning_module]: Get the init gain from Dxl init file
+[op3_manager-1] [INFO] [1795588031.917310748] [robotis_controller]: FIRST BULKREAD
+[op3_manager-1] [INFO] [1795588031.940671991] [robotis_controller]: FIRST BULKREAD END
+[op3_manager-1] [INFO] [1795588032.049268028] [op3_manager]: Manager ready. Waiting for state_machine_node to trigger init...
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [op3_manager-1]: sending signal 'SIGINT' to process[op3_manager-1]
+child process pid 5245 exit status already read:  will report returncode 255
+[op3_manager-1] [INFO] [1795588073.605170480] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[ERROR] [op3_manager-1]: process has died [pid 5245, exit code 255, cmd '/home/brone-ub/brone_main_ws/install/op3_manager/lib/op3_manager/op3_manager --ros-args --params-file /tmp/launch_params_dh3027v4'].
+[op3_manager-1] cannot publish data, at ./src/rmw_publish.cpp:66 during '__function__'
+[op3_manager-1] Fail in delete datareader, at ./src/rmw_service.cpp:89 during '__function__'

@@ -1,0 +1,32 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1795589542.8455,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1795589542.8455,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1795589542.8455,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261125_AV_S1_t1/bag'
+0.0001,1795589542.8456,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0002,1795589542.8457,INFO,rosbag2_recorder,Listening for topics...
+0.0002,1795589542.8457,INFO,rosbag2_recorder,Recording...
+0.0003,1795589542.8458,INFO,rosbag2_recorder,Topics discovery started.
+0.0956,1795589542.9411,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+0.1035,1795589542.9491,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+0.1261,1795589542.9716,INFO,rosbag2_recorder,Subscribed to topic '/robotis/present_joint_states'
+0.1263,1795589542.9718,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+0.1263,1795589542.9719,INFO,rosbag2_recorder,Topics discovery stopped.
+0.1691,1795589543.0146,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+0.1691,1795589543.0147,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+0.1691,1795589543.0147,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+0.1691,1795589543.0147,INFO,algo_gaze_node,"[AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=15.0 deg"
+0.1692,1795589543.0147,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=0.00, Tilt=0.02"
+0.1692,1795589543.0147,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+0.1692,1795589543.0147,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -56.0 deg.
+0.1692,1795589543.0147,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+0.1929,1795589543.0384,INFO,robotis_controller,Successfully set control module: none
+0.1929,1795589543.0385,INFO,robotis_controller,Successfully set control module: head_control_module
+5.0696,1795589547.9151,WARN,algo_gaze_node,>>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+9.6164,1795589552.462,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+9.9167,1795589552.7622,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+17.1562,1795589560.0017,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+17.3324,1795589560.1779,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+18.6378,1795589561.4833,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.0 deg.
+19.202,1795589562.0475,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+69.7156,1795589612.5611,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 118.0 deg.
+70.1429,1795589612.9884,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.

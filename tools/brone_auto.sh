@@ -2,9 +2,25 @@
 # ONE command for a whole evaluation of one scenario, no operator needed.
 #
 #   brone_auto.sh <timeline.csv> [--trials N] [--conds "V AV-NS AV"] [--sink SINK]
-#                 [--eyes | --eyes-pan] [--cooldown SEC] [--no-init]
+#                 [--hyst DELTA HOLD_SEC] [--eyes | --eyes-pan] [--talk]
+#                 [--cooldown SEC] [--no-init]
 #   e.g. brone_auto.sh data/scenarios/S2.csv --trials 3
+#        brone_auto.sh data/scenarios/S2.csv --trials 3 --conds "V V+H AV AV+H" --hyst 0.02 1.0
 #        brone_auto.sh data/scenarios/S2_clips.csv --trials 5 --sink alsa_output.usb-XYZ
+#        brone_auto.sh data/scenarios/S1.csv --conds "AV-NS" --talk   (talk + gaze)
+#
+# Conditions: V, AV-NS, AV, each optionally with "+H" (V+H, AV+H, AV-NS+H).
+# "+H" runs the gaze node with hysteresis_enabled:=true and the delta / hold
+# given by --hyst (required as soon as one +H condition is listed). Without
+# +H the gaze node keeps its default (hysteresis off = original behaviour).
+#
+# --talk  evaluate talk + gaze together (docs/TALK_GAZE_INTEGRATION.md):
+#         starts brone-talk.service (its code is NOT touched) and
+#         talk_bridge_node once, runs every gaze node with talk_sync:=true and
+#         records /brone/talk/* + /gaze/target_bearing. Runs are tagged +T.
+#         Talk only speaks after its wake word: put it in the timeline, or the
+#         run measures nothing about echo. Talk uses its normal mic (ch0); a
+#         leftover 20-talkgaze-beam.conf drop-in stops the pre-flight.
 #
 # It asks for the sudo password ONCE, then by itself:
 #   1. pre-flight: timeline ok, nothing already running, disk space, mic not silent
@@ -27,14 +43,17 @@
 # of the head before starting.
 set -euo pipefail
 
-TIMELINE="${1:?usage: $0 <timeline.csv> [--trials N] [--conds \"V AV-NS AV\"] [--sink SINK] [--eyes|--eyes-pan]}"
+TIMELINE="${1:?usage: $0 <timeline.csv> [--trials N] [--conds \"V V+H AV AV+H\"] [--hyst DELTA HOLD_SEC] [--sink SINK] [--eyes|--eyes-pan]}"
 shift
 TRIALS=3
 CONDS="V AV-NS AV"
 SINK=""
 EYES=0
+TALK=0
 COOLDOWN=10
 DO_INIT=1
+HYST_DELTA=""
+HYST_HOLD=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --trials)   TRIALS="${2:?}"; shift 2 ;;
@@ -42,8 +61,10 @@ while [[ $# -gt 0 ]]; do
     --sink)     SINK="${2:?}"; shift 2 ;;
     --eyes)     EYES=1; shift ;;
     --eyes-pan) EYES=pan; shift ;;
+    --talk)     TALK=1; shift ;;
     --cooldown) COOLDOWN="${2:?}"; shift 2 ;;
     --no-init)  DO_INIT=0; shift ;;
+    --hyst)     HYST_DELTA="${2:?--hyst needs DELTA HOLD_SEC}"; HYST_HOLD="${3:?--hyst needs DELTA HOLD_SEC}"; shift 3 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
@@ -58,6 +79,8 @@ SCEN="$(basename "$TIMELINE" .csv)"
 PARAMS="$HOME_DIR/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
 GAZE_PY="$HOME_DIR/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py"
 TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
+TALK_SERVICE="${BRONE_TALK_SERVICE:-brone-talk.service}"
+if [[ "$TALK" == 1 ]]; then TOPICS+=" /brone/talk/speaking /brone/talk/active /brone/talk/state /gaze/target_bearing"; fi
 ROOT_ENV="ROS_DOMAIN_ID,RMW_IMPLEMENTATION,FASTRTPS_DEFAULT_PROFILES_FILE,ROS_AUTOMATIC_DISCOVERY_RANGE,ROS_LOCALHOST_ONLY,CYCLONEDDS_URI"
 
 mkdir -p "$REPO_DIR/data/auto_logs"
@@ -73,9 +96,26 @@ die()  {  # keep the message on screen: inside tmux the window would close at on
 
 # ---------------------------------------------------------------- pre-flight
 NEED_AUDIO=0
+NEED_HYST=0
 for c in $CONDS; do
-  case "$c" in V) ;; AV|AV-NS) NEED_AUDIO=1 ;; *) die "bad condition '$c' (V, AV-NS, AV)" ;; esac
+  case "$c" in
+    V|V+H) ;;
+    AV|AV-NS|AV+H|AV-NS+H) NEED_AUDIO=1 ;;
+    *) die "bad condition '$c' (V, AV-NS, AV, each optionally +H)" ;;
+  esac
+  if [[ "$c" == *+H ]]; then NEED_HYST=1; fi
 done
+if [[ "$NEED_HYST" == 1 ]]; then
+  if [[ -z "$HYST_DELTA" ]]; then die "a +H condition needs --hyst DELTA HOLD_SEC (e.g. --hyst 0.02 1.0)"; fi
+  for v in "$HYST_DELTA" "$HYST_HOLD"; do
+    if ! [[ "$v" =~ ^[0-9]+([.][0-9]+)?$ ]]; then die "--hyst values must be numbers >= 0, got '$v'"; fi
+  done
+  if ! grep -q "TargetSelector" "$GAZE_PY" 2>/dev/null; then
+    die "$GAZE_PY has no TargetSelector: hysteresis is not deployed on this machine (+H runs would be identical to no H)"
+  fi
+elif [[ -n "$HYST_DELTA" ]]; then
+  say "note: --hyst given but no +H condition in --conds; it is ignored"
+fi
 say "Scenario $SCEN, $TRIALS trial(s) x [$CONDS], log: $LOG"
 PLAN=$(python3 "$TOOLS_DIR/scenario_player.py" "$TIMELINE" --events /dev/null --check) \
   || die "timeline $TIMELINE is not valid"
@@ -87,6 +127,20 @@ fi
 for p in op3_manager usb_cam_node_exe real_mic_array_node brone_gaze_node gcc_phat_node state_machine_node; do
   if pgrep -f "$p" >/dev/null; then die "'$p' is already running. Stop it (or tmux kill-session -t brone) first."; fi
 done
+if [[ "$TALK" == 1 ]]; then
+  systemctl --user cat "$TALK_SERVICE" > /dev/null 2>&1 || die "--talk: unit $TALK_SERVICE not found (set BRONE_TALK_SERVICE)"
+  if [[ -f "$HOME_DIR/.config/systemd/user/$TALK_SERVICE.d/20-talkgaze-beam.conf" ]]; then
+    die "--talk: 20-talkgaze-beam.conf is installed but brone_auto runs no beam node -> talk would be deaf. Remove it (and systemctl --user daemon-reload)."
+  fi
+  python3 -c "import paho.mqtt" 2>/dev/null || die "--talk: system python3 has no paho-mqtt (talk_bridge_node)"
+  python3 -c "import socket; socket.create_connection(('${BRONE_MQTT_BROKER:-192.168.100.2}',1883),2).close()" 2>/dev/null \
+    || die "--talk: MQTT broker ${BRONE_MQTT_BROKER:-192.168.100.2}:1883 unreachable (echo gating would be off)"
+  grep -q talk_sync "$GAZE_PY" 2>/dev/null || die "--talk: $GAZE_PY has no talk_sync: deploy brone_core first"
+  if pgrep -f talk_bridge_node >/dev/null; then die "'talk_bridge_node' is already running"; fi
+  if systemctl --user is-active -q "$TALK_SERVICE"; then
+    say "--talk: $TALK_SERVICE is running; it is restarted so this session's logs are complete"
+  fi
+fi
 avail_gb=$(df -BG --output=avail "$REPO_DIR" | tail -1 | tr -dc '0-9')
 if (( avail_gb < 3 )); then die "only ${avail_gb} GB free disk"; fi
 if [[ "$NEED_AUDIO" == 1 ]]; then
@@ -166,7 +220,7 @@ wait_topic() {  # topic timeout
   return 1
 }
 
-OP3=""; STATE=""; CAM=""; MIC=""
+OP3=""; STATE=""; CAM=""; MIC=""; TB=""
 BASE_LOGS="$REPO_DIR/data/auto_logs/$(basename "$LOG" .log)_nodes"
 mkdir -p "$BASE_LOGS"
 shutdown_all() {
@@ -174,6 +228,10 @@ shutdown_all() {
   for p in "${ALL[@]:-}"; do [[ -n "$p" ]] && kill -INT -- "-$p" 2>/dev/null; done
   sleep 3
   if [[ -n "$MIC" ]]; then stop "$MIC" mic; fi
+  if [[ -n "$TB" ]]; then
+    systemctl --user stop "$TALK_SERVICE" 2>/dev/null
+    stop "$TB" talk_bridge
+  fi
   if [[ -n "$CAM" ]]; then stop "$CAM" cam; fi
   if [[ -n "$STATE" ]]; then stop "$STATE" state; fi
   if [[ -n "$OP3" ]]; then
@@ -243,35 +301,53 @@ if [[ "$NEED_AUDIO" == 1 ]]; then
   wait_topic /audio/mic_array_raw 45 || { shutdown_all; die "mic: no /audio/mic_array_raw (see $BASE_LOGS/mic.log)"; }
   say "  microphone up"
 fi
+if [[ "$TALK" == 1 ]]; then
+  say "Starting talk_bridge_node + $TALK_SERVICE ..."
+  start TB "$BASE_LOGS/talk_bridge.log" python3 "$BRIDGE_DIR/talk_bridge_node.py"
+  wait_log "$BASE_LOGS/talk_bridge.log" "MQTT terhubung" 20 || { shutdown_all; die "talk_bridge_node: no MQTT (see $BASE_LOGS/talk_bridge.log)"; }
+  # started directly, not via `talkgaze`: the state machine would hand the head
+  # to head_control_module between runs, while head_center.sh needs it
+  systemctl --user restart "$TALK_SERVICE" || { shutdown_all; die "could not start $TALK_SERVICE"; }
+  if wait_log "$BASE_LOGS/state.log" "Engine SIAP" 90; then say "  talk ready"
+  else say "  WARNING: talk not ready after 90 s (journalctl --user -u $TALK_SERVICE)"; fi
+fi
 ALL=()  # base nodes are stopped explicitly by shutdown_all
 
 # ---------------------------------------------------------------- one run
 DONE=()
 RUN_IDX=0
 describe() {  # cond -> what it means, shown to the people in the room
-  case "$1" in
-    V)     echo "V = Visual saja (audio MATI; robot tidak memakai suara)" ;;
-    AV-NS) echo "AV-NS = Audio-Visual TANPA menoleh ke suara (fusion)" ;;
-    AV)    echo "AV = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)" ;;
+  local h=""
+  if [[ "$1" == *+H ]]; then h=" + HYSTERESIS (target ditahan: delta $HYST_DELTA, $HYST_HOLD s)"; fi
+  case "${1%+H}" in
+    V)     echo "${1} = Visual saja (audio MATI; robot tidak memakai suara)$h" ;;
+    AV-NS) echo "${1} = Audio-Visual TANPA menoleh ke suara (fusion)$h" ;;
+    AV)    echo "${1} = Audio-Visual + MENOLEH ke suara di luar kamera (fusion_search)$h" ;;
   esac
 }
 run_one() {  # cond trial
-  local cond="$1" trial="$2" mode audio=0
-  case "$cond" in V) mode=off ;; AV) mode=fusion_search; audio=1 ;; AV-NS) mode=fusion; audio=1 ;; esac
+  local cond="$1" trial="$2" mode audio=0 hyst=0
+  case "${cond%+H}" in V) mode=off ;; AV) mode=fusion_search; audio=1 ;; AV-NS) mode=fusion; audio=1 ;; esac
+  if [[ "$cond" == *+H ]]; then hyst=1; fi
   local tag=""; [[ "$EYES" != 0 ]] && tag="+E"
+  [[ "$TALK" == 1 ]] && tag+="+T"
   local run="$(date +%Y%m%d)_${cond}${tag}_${SCEN}_t${trial}"
   local dir="$RUNS_DIR/$run"
   if [[ -e "$dir/bag" ]]; then say "skip $run (already recorded)"; return 0; fi
   mkdir -p "$dir/logs"
   local gaze_args=(--ros-args -p "audio_mode:='$mode'")  # quoted: bare 'off' is parsed as bool False
   if [[ "$audio" == 1 ]]; then gaze_args+=(-p mic_mount:=body); fi
+  if [[ "$TALK" == 1 ]]; then gaze_args+=(-p talk_sync:=true); fi
+  if [[ "$hyst" == 1 ]]; then
+    gaze_args+=(-p hysteresis_enabled:=true -p "hysteresis_delta:=$HYST_DELTA" -p "hysteresis_hold_sec:=$HYST_HOLD")
+  fi
   {
     echo "run: $run"
     echo "created: $(date -Iseconds)"
     echo "host: $(hostname)"
     echo "mode: LIVE, automatic (brone_auto.sh), scenario timeline $(basename "$TIMELINE")"
     echo "condition: $cond  audio_mode: $mode  scenario: $SCEN  trial: $trial"
-    echo "options: eyes=$EYES sink='${SINK:-none}'"
+    echo "options: eyes=$EYES talk=$TALK sink='${SINK:-none}' hysteresis=$hyst delta=${HYST_DELTA:-none} hold_sec=${HYST_HOLD:-none}"
     echo "gaze_args: ${gaze_args[*]}"
     echo "topics: $TOPICS"
     echo "repo_commit: $(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo '?')"

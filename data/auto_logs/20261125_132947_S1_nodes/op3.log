@@ -1,0 +1,45 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-13-29-53-396343-brone-ub-NUC12WSHi7-6004
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [op3_manager-1]: process started with pid [6041]
+[op3_manager-1] [INFO] [1795588193.447337897] [op3_manager]: manager->init
+[op3_manager-1] [INFO] [1795588193.465943222] [op3_manager]: Torque on DXLs!
+[op3_manager-1] /dev/ttyUSB0 added. (baudrate: 2000000)
+[op3_manager-1] (/dev/ttyUSB0) [ID:  1]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  2]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  3]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  4]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  5]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  6]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  7]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  8]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  9]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 10]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 11]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 12]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 13]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 14]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 15]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 16]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 19]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 20]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:200]        OPEN-CR added. 
+[op3_manager-1] [INFO] [1795588199.738037426] [robotis_controller]: Load offsets...
+[op3_manager-1] [WARN] [1795588200.062362304] [op3_head_control_module]: Head control - angle unit : 30.000000
+[op3_manager-1] [INFO] [1795588200.090581867] [op3_tuning_module]: parse pose for moving init pose
+[op3_manager-1] [WARN] [1795588200.090999409] [op3_tuning_module]: Get the init gain from Dxl init file
+[op3_manager-1] [INFO] [1795588200.091737143] [robotis_controller]: FIRST BULKREAD
+[op3_manager-1] [INFO] [1795588200.121908855] [robotis_controller]: FIRST BULKREAD END
+[op3_manager-1] [INFO] [1795588200.231031569] [op3_manager]: Manager ready. Waiting for state_machine_node to trigger init...
+[op3_manager-1] [INFO] [1795588211.443298488] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795588221.150920519] [robotis_controller]: Successfully set control module: none
+[op3_manager-1] [INFO] [1795588221.352349042] [robotis_controller]: Successfully set control module: head_control_module
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [op3_manager-1]: sending signal 'SIGINT' to process[op3_manager-1]
+[op3_manager-1] [INFO] [1795588258.672000412] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[op3_manager-1] [INFO] [1795588258.699293025] [rclcpp]: signal_handler(SIGINT/SIGTERM)
+[op3_manager-1] Failed to delete datawriter, at ./src/publisher.cpp:45 during '__function__'
+[op3_manager-1] [ERROR] [1795588258.828402404] [op3_manager.rclcpp]: Error in destruction of rcl publisher handle: cannot publish data, at ./src/rmw_publish.cpp:66, at ./src/rcl/publisher.c:201
+[op3_manager-1] Failed to delete datawriter, at ./src/publisher.cpp:45 during '__function__'
+[op3_manager-1] [ERROR] [1795588258.828457485] [op3_manager.rclcpp]: Error in destruction of rcl publisher handle: cannot publish data, at ./src/rmw_publish.cpp:66, at ./src/rcl/publisher.c:201
+[INFO] [op3_manager-1]: process has finished cleanly [pid 6041]
+[op3_manager-1] head_control_module : disable

@@ -1,0 +1,33 @@
+[INFO] [1795589994.452366063] [algo_gaze_node]: Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+[INFO] [1795589994.452768298] [algo_gaze_node]: Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+[INFO] [1795589994.477972893] [algo_gaze_node]: Setup Kamera Brio Selesai.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[INFO] [1795589994.581266034] [algo_gaze_node]: [AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=15.0 deg
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795589994.596914   14207 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589994.624284   14207 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589994.625675   14208 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589994.626694   14207 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589994.627651   14217 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589994.640603   14217 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589994.643894   14214 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589994.643914   14204 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[INFO] [1795589994.783777737] [algo_gaze_node]: SYNC OK (C++ Module): Start from Pan=0.00, Tilt=0.02
+[INFO] [1795589994.785590167] [algo_gaze_node]: SUKSES: Head Module C++ Aktif.
+W0000 00:00:1795589996.386161   14215 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+[WARN] [1795590002.165986271] [algo_gaze_node]: >>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+[INFO] [1795590015.699605896] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -42.0 deg.
+[INFO] [1795590016.166716592] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795590022.159599003] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 26400.44 ms
+[INFO] [1795590022.650261548] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1795590025.941561225] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 30184.94 ms
+[WARN] [1795590028.430613465] [algo_gaze_node]: >>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<
+[INFO] [1795590029.736758784] [algo_gaze_node]: --- Selesai Mengangguk (Kuat & Smooth) ---
+[INFO] [1795590030.700616271] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1795590042.660302459] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 46900.24 ms
+[INFO] [1795590047.283538246] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -126.0 deg.
+[INFO] [1795590047.778565198] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795590049.338555423] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1795590056.061661986] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -44.0 deg.
+[INFO] [1795590056.532018318] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1795590069.731597449] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 73972.42 ms

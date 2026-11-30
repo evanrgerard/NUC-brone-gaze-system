@@ -1,0 +1,30 @@
+[INFO] [1795600437.001532459] [algo_gaze_node]: Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+[INFO] [1795600437.001923914] [algo_gaze_node]: Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+[INFO] [1795600437.027205493] [algo_gaze_node]: Setup Kamera Brio Selesai.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+Traceback (most recent call last):
+  File "/home/brone-ub/brone_main_ws/install/brone_core/lib/brone_core/brone_gaze_node.py", line 1076, in <module>
+    main()
+  File "/home/brone-ub/brone_main_ws/install/brone_core/lib/brone_core/brone_gaze_node.py", line 1064, in main
+    node = FuzzyGazeNode()
+           ^^^^^^^^^^^^^^^
+  File "/home/brone-ub/brone_main_ws/install/brone_core/lib/brone_core/brone_gaze_node.py", line 219, in __init__
+    self.declare_parameter('audio_mode', 'off')
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 389, in declare_parameter
+    return self.declare_parameters('', [args], ignore_override)[0]
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 528, in declare_parameters
+    self._declare_parameter_common(
+  File "/opt/ros/jazzy/lib/python3.12/site-packages/rclpy/node.py", line 584, in _declare_parameter_common
+    raise InvalidParameterTypeException(
+rclpy.exceptions.InvalidParameterTypeException: Trying to set parameter 'audio_mode' to 'False' of type 'BOOL', expecting type 'STRING': audio_mode
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795600437.152840   24967 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795600437.185730   24967 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795600437.187590   24973 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795600437.188053   24970 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795600437.189958   24976 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795600437.206926   24973 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795600437.209247   24970 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795600437.212119   24976 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[ros2run]: Process exited with failure 1

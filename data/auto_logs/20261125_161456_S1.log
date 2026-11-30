@@ -1,0 +1,11 @@
+[16:14:56] Scenario S1, 5 trial(s) x [V AV-NS AV], log: /home/brone-ub/brone-gaze-repo/data/auto_logs/20261125_161456_S1.log
+total 60.0 s, audio: no (people, prompted)
+     5.0  A mulai      prompt
+    15.0  A selesai    prompt
+    25.0  A mulai      prompt
+    35.0  A selesai    prompt
+    45.0  A mulai      prompt
+    55.0  A selesai    prompt
+[16:14:58] mic RMS: 0.0037564283702522516
+[16:14:58] sudo password (asked once, needed for op3_manager):
+[16:15:02] Starting op3_manager ...

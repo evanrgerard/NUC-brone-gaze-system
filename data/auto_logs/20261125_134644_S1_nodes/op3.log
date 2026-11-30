@@ -1,0 +1,49 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-13-46-50-703644-brone-ub-NUC12WSHi7-8125
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [op3_manager-1]: process started with pid [8170]
+[op3_manager-1] [INFO] [1795589210.756272764] [op3_manager]: manager->init
+[op3_manager-1] [INFO] [1795589210.775178205] [op3_manager]: Torque on DXLs!
+[op3_manager-1] /dev/ttyUSB0 added. (baudrate: 2000000)
+[op3_manager-1] (/dev/ttyUSB0) [ID:  1]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  2]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  3]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  4]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  5]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  6]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  7]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  8]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  9]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 10]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 11]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 12]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 13]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 14]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 15]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 16]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 19]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 20]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:200]        OPEN-CR added. 
+[op3_manager-1] [INFO] [1795589217.048727117] [robotis_controller]: Load offsets...
+[op3_manager-1] [WARN] [1795589217.380490899] [op3_head_control_module]: Head control - angle unit : 30.000000
+[op3_manager-1] [INFO] [1795589217.416438328] [op3_tuning_module]: parse pose for moving init pose
+[op3_manager-1] [WARN] [1795589217.416885226] [op3_tuning_module]: Get the init gain from Dxl init file
+[op3_manager-1] [INFO] [1795589217.417726120] [robotis_controller]: FIRST BULKREAD
+[op3_manager-1] [INFO] [1795589217.446819251] [robotis_controller]: FIRST BULKREAD END
+[op3_manager-1] [INFO] [1795589217.555463175] [op3_manager]: Manager ready. Waiting for state_machine_node to trigger init...
+[op3_manager-1] [INFO] [1795589227.266237406] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589354.686863076] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589402.181358973] [robotis_controller]: Successfully set control module: none
+[op3_manager-1] [INFO] [1795589402.382220665] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589491.183252749] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589538.392397723] [robotis_controller]: Successfully set control module: none
+[op3_manager-1] [INFO] [1795589538.593770351] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589627.874284667] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589635.231249975] [robotis_controller]: Successfully set control module: none
+[op3_manager-1] [INFO] [1795589635.432727554] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589725.199760846] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589772.568512480] [robotis_controller]: Successfully set control module: none
+[op3_manager-1] [INFO] [1795589772.769948830] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589859.786474764] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589987.460241986] [robotis_controller]: Successfully set control module: head_control_module
+[op3_manager-1] [INFO] [1795589994.582510807] [robotis_controller]: Successfully set control module: none
+[op3_manager-1] [INFO] [1795589994.783485886] [robotis_controller]: Successfully set control module: head_control_module

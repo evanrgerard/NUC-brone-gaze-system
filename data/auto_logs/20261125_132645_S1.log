@@ -1,0 +1,18 @@
+[13:26:45] Scenario S1, 5 trial(s) x [V AV-NS AV], log: /home/brone-ub/brone-gaze-repo/data/auto_logs/20261125_132645_S1.log
+total 60.0 s, audio: no (people, prompted)
+     5.0  A mulai      prompt
+    15.0  A selesai    prompt
+    25.0  A mulai      prompt
+    35.0  A selesai    prompt
+    45.0  A mulai      prompt
+    55.0  A selesai    prompt
+[13:26:47] mic RMS: 0.004704282619059086
+[13:26:47] sudo password (asked once, needed for op3_manager):
+[13:27:01] Starting op3_manager ...
+[13:27:12]   op3_manager up
+[13:27:12] Starting state_machine_node ...
+[13:27:17]   state machine ready
+[13:27:17] Starting camera ...
+[13:27:20]   camera up
+[13:27:20] Starting microphone ...
+[13:27:54] STOP: mic: no audio (see /home/brone-ub/brone-gaze-repo/data/auto_logs/20261125_132645_S1_nodes/mic.log)

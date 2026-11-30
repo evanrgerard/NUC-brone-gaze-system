@@ -1,0 +1,55 @@
+[16:15:34] Scenario S1, 5 trial(s) x [V AV-NS AV], log: /home/brone-ub/brone-gaze-repo/data/auto_logs/20261125_161534_S1.log
+total 60.0 s, audio: no (people, prompted)
+     5.0  A mulai      prompt
+    15.0  A selesai    prompt
+    25.0  A mulai      prompt
+    35.0  A selesai    prompt
+    45.0  A mulai      prompt
+    55.0  A selesai    prompt
+[16:15:36] mic RMS: 0.0031590017024427652
+[16:15:36] sudo password (asked once, needed for op3_manager):
+[16:15:39] Starting op3_manager ...
+[16:15:47]   op3_manager up
+[16:15:47] Starting state_machine_node ...
+[16:15:52]   state machine ready
+[16:15:52] Starting camera ...
+[16:15:54]   camera up
+[16:15:54] Starting microphone ...
+[16:15:56]   microphone up
+[16:15:56] === 20261125_V_S1_t1
+
+############################################################
+  RUN 1/15
+  Skenario S1, trial 1 dari 5
+  Kondisi V = Visual saja (audio MATI; robot tidak memakai suara)
+
+  POSISI (sudut dilihat dari robot; KIRI robot = sebelah KANAN-mu
+  kalau kamu berdiri menghadap robot):
+    A: DEPAN robot, 0 deg, 1.5 m (menghadap robot) -> bicara 3x saat aba-aba
+
+  Durasi skenario 60 s. Bersiap di posisi masing-masing.
+############################################################
+
+[16:15:56]     robot sedang bersiap (~20-30 s), ambil posisi sekarang ...
+    head measured: pan +0.000 rad (+0.0 deg)   tilt +0.020 rad (+1.1 deg)
+[16:18:03]     gaze node did not take the head (see logs/gaze.log), skipping this run
+[16:18:04] skip 20261125_AV-NS_S1_t1 (already recorded)
+[16:18:04] skip 20261125_AV_S1_t1 (already recorded)
+[16:18:04] skip 20261125_AV-NS_S1_t2 (already recorded)
+[16:18:04] skip 20261125_AV_S1_t2 (already recorded)
+[16:18:04] === 20261125_V_S1_t2
+
+############################################################
+  RUN 2/15
+  Skenario S1, trial 2 dari 5
+  Kondisi V = Visual saja (audio MATI; robot tidak memakai suara)
+
+  POSISI (sudut dilihat dari robot; KIRI robot = sebelah KANAN-mu
+  kalau kamu berdiri menghadap robot):
+    A: DEPAN robot, 0 deg, 1.5 m (menghadap robot) -> bicara 3x saat aba-aba
+
+  Durasi skenario 60 s. Bersiap di posisi masing-masing.
+############################################################
+
+[16:18:04]     robot sedang bersiap (~20-30 s), ambil posisi sekarang ...
+    head measured: pan +0.000 rad (+0.0 deg)   tilt +0.020 rad (+1.1 deg)

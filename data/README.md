@@ -24,7 +24,7 @@ data/
 │   └── csv/joint_states.csv      made by replay_batch.sh (used to align events)
 ├── scenarios/       S1.csv, S2.csv, voices/  timelines for brone_auto.sh / scenario_player.py
 ├── auto_logs/       <time>_<SCEN>.log        console of one brone_auto.sh call (+ _nodes/ base-node logs)
-└── questionnaire/   gqs_responses.csv        Godspeed (GQS) answers, entered by hand
+└── questionnaire/   rosas_responses.csv      RoSAS answers (Bagian B), entered by hand
 ```
 
 Replay runs (`tools/replay_batch.sh`) are named `<date>_<COND>_R<SCEN>_take<N>_t<trial>`

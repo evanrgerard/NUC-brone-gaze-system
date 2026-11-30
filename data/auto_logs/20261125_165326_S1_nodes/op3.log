@@ -1,0 +1,36 @@
+[INFO] [launch]: All log files can be found below /root/.ros/log/2026-11-25-16-53-33-160196-brone-ub-NUC12WSHi7-24406
+[INFO] [launch]: Default logging verbosity is set to INFO
+[INFO] [op3_manager-1]: process started with pid [24443]
+[op3_manager-1] [INFO] [1795600413.213794630] [op3_manager]: manager->init
+[op3_manager-1] [INFO] [1795600413.234468145] [op3_manager]: Torque on DXLs!
+[op3_manager-1] /dev/ttyUSB0 added. (baudrate: 2000000)
+[op3_manager-1] (/dev/ttyUSB0) [ID:  1]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  2]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  3]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  4]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  5]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  6]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  7]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  8]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:  9]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 10]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 11]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 12]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 13]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 14]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 15]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 16]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 19]     XM540-W270 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID: 20]     XM430-W350 added. 
+[op3_manager-1] (/dev/ttyUSB0) [ID:200]        OPEN-CR added. 
+[op3_manager-1] [INFO] [1795600419.490957384] [robotis_controller]: Load offsets...
+[op3_manager-1] [WARN] [1795600419.824246373] [op3_head_control_module]: Head control - angle unit : 30.000000
+[op3_manager-1] [INFO] [1795600419.871105533] [op3_tuning_module]: parse pose for moving init pose
+[op3_manager-1] [WARN] [1795600419.871894403] [op3_tuning_module]: Get the init gain from Dxl init file
+[op3_manager-1] [INFO] [1795600419.872955172] [robotis_controller]: FIRST BULKREAD
+[op3_manager-1] [INFO] [1795600419.906121368] [robotis_controller]: FIRST BULKREAD END
+[op3_manager-1] [INFO] [1795600420.014963304] [op3_manager]: Manager ready. Waiting for state_machine_node to trigger init...
+[op3_manager-1] [INFO] [1795600429.955804515] [robotis_controller]: Successfully set control module: head_control_module
+[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)
+[INFO] [op3_manager-1]: sending signal 'SIGINT' to process[op3_manager-1]
+[op3_manager-1] [INFO] [1795600462.043808225] [rclcpp]: signal_handler(SIGINT/SIGTERM)

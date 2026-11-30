@@ -27,8 +27,10 @@ mode the head looks at whoever the robot is talking to, audio cues are gated
 while the robot's own speaker plays, and, optionally, talk hears a beam
 steered at the gaze target. The talk code is left unchanged: the integration
 uses `talk_bridge_node.py` (MQTT → `/brone/talk/*`), systemd drop-ins, and a
-PipeWire virtual source. See `docs/TALK_GAZE_INTEGRATION.md` (draft, not yet
-tested on the NUC).
+PipeWire virtual source. To run everything as one system with one command:
+`tools/brone_talkgaze.sh` (`--check` for the pre-flight only). Evaluation with
+talk on: `tools/brone_auto.sh ... --talk`. See `docs/TALK_GAZE_INTEGRATION.md`
+(draft, not yet tested on the NUC).
 
 The NUC actually runs **two separate colcon workspaces**, which is easy to
 mix up (layout verified on the NUC, 2026-10-19):
@@ -79,6 +81,8 @@ found, the node logs an error and silently forces `audio_mode` back to `off`.
   - `brone_hybrid_main_ws_manual.md` — operating the NUC workspace.
   - `TALK_GAZE_INTEGRATION.md` — talk + gaze-audio integration (`talkgaze`
     mode, echo gating, beam-to-talk mic path), install steps and status.
+  - `GAZE_CONTEXT_CONTRACT.md` — proposed MQTT `robot/gaze/context` (who is in
+    front of the robot) for brone-talk to read later.
   - `analisis_eksperimen.md` — current experiment analysis.
 - **`robotis_patch/`** — a patched `robotis_controller.cpp` for the ROBOTIS
   framework.
@@ -283,6 +287,13 @@ behavior): `audio_mode` (`off` default, `fusion`, `fusion_search`),
 whether the current pan is added to the visual azimuth before comparing with
 the acoustic direction). Log line when audio is on:
 `[AUDIO] audio_mode=…, mic_mount=body, hfov=78.0 deg, tol=15.0 deg`.
+
+**`brone_gaze_node.py` head motion** (experimental): `motion_profile`
+(`legacy` default = original behavior; `smooth` = vision sets a goal angle
+and a 50 Hz profile turns the head fast with a soft landing, via
+`set_joint_states_offset`). Tuning parameters (`smooth_*`) and the method:
+[docs/SERVO_CONTROL.md §14](docs/SERVO_CONTROL.md). Needs
+`colcon build --packages-select brone_core` once, to install `head_motion.py`.
 
 **Healthy-system checks**
 

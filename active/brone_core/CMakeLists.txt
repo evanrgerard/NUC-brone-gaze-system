@@ -37,4 +37,12 @@ install(PROGRAMS
   scripts/brone_gaze_node.py
   DESTINATION lib/${PROJECT_NAME}
 )
+# Modul pure-Python yang di-import brone_gaze_node.py (motion_profile=smooth);
+# harus satu folder dengan node supaya `import head_motion` jalan.
+install(FILES
+  scripts/head_motion.py
+  # Pemilihan target + hysteresis (hysteresis_enabled, default mati)
+  scripts/target_selector.py
+  DESTINATION lib/${PROJECT_NAME}
+)
 ament_package()

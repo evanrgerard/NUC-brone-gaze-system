@@ -1,0 +1,22 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1795589405.9692,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1795589405.9692,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1795589405.9692,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261125_AV-NS_S1_t1/bag'
+0.0002,1795589405.9694,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0005,1795589405.9698,INFO,rosbag2_recorder,Listening for topics...
+0.0006,1795589405.9698,INFO,rosbag2_recorder,Recording...
+0.0006,1795589405.9698,INFO,rosbag2_recorder,Topics discovery started.
+0.4785,1795589406.4477,INFO,rosbag2_recorder,Subscribed to topic '/robotis/present_joint_states'
+0.5501,1795589406.5193,INFO,robotis_controller,Successfully set control module: none
+0.5501,1795589406.5193,INFO,robotis_controller,Successfully set control module: head_control_module
+2.4807,1795589408.4499,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+2.7166,1795589408.6858,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+2.7166,1795589408.6858,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+2.7167,1795589408.6859,INFO,rosbag2_recorder,Topics discovery stopped.
+2.7943,1795589408.7635,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+2.7943,1795589408.7635,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+2.7943,1795589408.7635,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+2.7943,1795589408.7635,INFO,algo_gaze_node,"[AUDIO] audio_mode=fusion, mic_mount=body, hfov=78.0 deg, tol=15.0 deg"
+2.7943,1795589408.7635,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=0.00, Tilt=0.02"
+2.7943,1795589408.7635,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+5.7928,1795589411.762,WARN,algo_gaze_node,>>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<

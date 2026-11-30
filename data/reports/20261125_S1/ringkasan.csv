@@ -1,0 +1,8 @@
+Run,Kondisi,Status,FPS,Latensi (ms),Latensi p95 (ms),Wajah terdeteksi (%),On-target (%),VAD saat bicara (%),VAD saat diam (%),"DOA median (deg, benar=0)",CPU sistem (%),CPU gaze node (%),RAM sistem (GB)
+20261125_V_S1_t1,V,gagal,,,,,,,,,,,
+20261125_V_S1_t2,V,gagal,,,,,,,,,,,
+20261125_AV-NS_S1_t1,AV-NS,ok,7.1,142,156,0,0,2.1,0.2,-51,309,179,3.9
+20261125_AV-NS_S1_t2,AV-NS,ok,6.8,147,159,0,0,2.6,4.3,-106,505,362,4.1
+20261125_AV_S1_t1,AV,ok,7.4,136,144,0,0,2.1,1.3,-92,238,143,3.8
+20261125_AV_S1_t2,AV,ok,7.2,140,151,0,0,2.6,6.4,-95,234,114,4.6
+20261125_AV_S1_t3,AV,ok,5.7,176,196,100,18,4.0,1.5,-46,275,158,4.7

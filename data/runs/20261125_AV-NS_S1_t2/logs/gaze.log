@@ -1,0 +1,17 @@
+[INFO] [1795589635.088600085] [algo_gaze_node]: Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+[INFO] [1795589635.088986942] [algo_gaze_node]: Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+[INFO] [1795589635.115512144] [algo_gaze_node]: Setup Kamera Brio Selesai.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[INFO] [1795589635.229655872] [algo_gaze_node]: [AUDIO] audio_mode=fusion, mic_mount=body, hfov=78.0 deg, tol=15.0 deg
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1795589635.248729   10813 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589635.275377   10813 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589635.277274   10814 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589635.277271   10815 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589635.278160   10813 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589635.293179   10813 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589635.294507   10815 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1795589635.295237   10814 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[INFO] [1795589635.433747462] [algo_gaze_node]: SYNC OK (C++ Module): Start from Pan=0.00, Tilt=0.02
+[INFO] [1795589635.442257445] [algo_gaze_node]: SUKSES: Head Module C++ Aktif.
+[WARN] [1795589644.840128316] [algo_gaze_node]: >>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<

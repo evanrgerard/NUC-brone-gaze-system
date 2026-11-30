@@ -1,0 +1,27 @@
+\begin{center}
+\begin{tikzpicture}[
+    st/.style={draw, rounded corners=4pt, minimum width=2.6cm, minimum height=0.9cm, font=\small\bfseries, align=center},
+    ed/.style={-{Stealth[length=2.2mm]}, thick},
+    lb/.style={font=\scriptsize, align=center, fill=white, inner sep=1.5pt},
+    node distance=1.6cm and 2.6cm]
+  \node[st] (sync) {MENUNGGU\\SYNC};
+  \node[st, below=of sync] (track) {TRACKING};
+  \node[st, right=of track] (on) {ON\_TARGET};
+  \node[st, right=of on] (nod) {ANGGUK};
+  \node[st, below=2.2cm of track] (diam) {DIAM};
+  \node[st, below=2.2cm of on] (search) {SEARCH};
+
+  \draw[ed] (sync) -- node[lb, right] {joint state valid +\\head module aktif} (track);
+  \draw[ed] (track.15) -- node[lb, above] {galat $\le$ 16 px} (on.165);
+  \draw[ed] (on.195) -- node[lb, below] {galat $>$ 16 px} (track.345);
+  \draw[ed] (on) -- node[lb, above] {stabil $>$ 2 s,\\belum angguk} (nod);
+  \draw[ed] (nod.north) to[bend right=35] node[lb, above] {1,0 s selesai} (track.north east);
+  \draw[ed] (track.west) to[out=150, in=210, looseness=5] node[lb, left] {skor lain $>$\\skor target:\\pindah target} (track.west);
+  \draw[ed] (track) -- node[lb, left] {tidak ada orang} (diam);
+  \draw[ed] (diam.20) -- node[lb, right, pos=0.4] {orang\\terdeteksi} (track.250);
+  \draw[ed] (track.290) -- node[lb, sloped, above, pos=0.55] {AV: suara tidak cocok} (search.155);
+  \draw[ed] (on) -- node[lb, right] {AV: suara\\tidak cocok} (search);
+  \draw[ed] (search.west) -- node[lb, below] {AV: ada suara} (diam.east);
+  \draw[ed] (search.east) to[out=0, in=-30, looseness=1.2] node[lb, right] {cocok, atau\\cue $>$ 0,5 s} (track.south east);
+\end{tikzpicture}
+\end{center}

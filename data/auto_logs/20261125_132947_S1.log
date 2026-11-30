@@ -1,0 +1,48 @@
+[13:29:47] Scenario S1, 1 trial(s) x [AV-NS], log: /home/brone-ub/brone-gaze-repo/data/auto_logs/20261125_132947_S1.log
+total 60.0 s, audio: no (people, prompted)
+     5.0  A mulai      prompt
+    15.0  A selesai    prompt
+    25.0  A mulai      prompt
+    35.0  A selesai    prompt
+    45.0  A mulai      prompt
+    55.0  A selesai    prompt
+[13:29:48] mic RMS: 0.003473318414762616
+[13:29:49] sudo password (asked once, needed for op3_manager):
+[13:29:52] Starting op3_manager ...
+[13:30:01]   op3_manager up
+[13:30:01] Starting state_machine_node ...
+[13:30:06]   state machine ready
+[13:30:06] Starting camera ...
+[13:30:08]   camera up
+[13:30:08] Starting microphone ...
+[13:30:10]   microphone up
+[13:30:10] === 20261125_AV-NS_S1_t1
+    head measured: pan +0.000 rad (+0.0 deg)   tilt +0.020 rad (+1.1 deg)
+[13:30:29]     scenario running ...
+Skenario mulai dalam 3 ...
+Skenario mulai dalam 2 ...
+Skenario mulai dalam 1 ...
+
+
+============================================
+============================================
+      A: BICARA
+============================================
+============================================
+
+
+
+============================================
+============================================
+      A: STOP
+============================================
+============================================
+
+
+
+============================================
+============================================
+      A: BICARA
+============================================
+============================================
+
