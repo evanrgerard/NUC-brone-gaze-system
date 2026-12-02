@@ -1,0 +1,49 @@
+# Tunable values for the REAL microphone-array pipeline
+# (real_mic_array_node -> gcc_phat_node). Edit directly, no code changes, no
+# --ros-args -p flags. Loaded by audio_gcc_phat_real.launch.py.
+#
+# *** mic_array_radius_m measured 2026-10-11 (caliper: 91mm opposite-mic
+# diagonal / 2 -- cross-checked against 63mm adjacent spacing, consistent
+# with a square layout: 91/sqrt(2) = 64.3mm, close to the measured 63mm). ***
+# mic_start_angle_deg / mic_array_yaw_offset_deg are STILL PLACEHOLDERS --
+# calibrate via the empirical known-angle test (README.md 4f/5) before
+# trusting direction_deg.
+
+real_mic_array_node:
+  ros__parameters:
+    sample_rate: 16000    # must be a rate your device actually supports --
+                           # check: python3 -c "import sounddevice as sd; print(sd.query_devices())"
+    frame_size: 1024
+    # ReSpeaker XVF3800 (6-channel firmware): ch0-1 are the chip's own
+    # AEC/beamformed output, ch2-5 are the 4 raw mic capsules. PipeWire holds
+    # the device, so it's read through the PipeWire node "brone-mic-raw4"
+    # (~/.config/pipewire/pipewire.conf.d/10-brone-xvf3800.conf), which
+    # already carries ONLY ch2-5, in order (verified 2026-10-12 against a
+    # direct 6-channel capture: raw4 ch0..3 == XVF ch2..5, correlation 1.000).
+    # Opening "default"/an index instead gets the mono default source upmixed
+    # to identical channels, or the wrong device (indices shift on hotplug).
+    num_channels: 4
+    raw_channel_indices: [0, 1, 2, 3]
+    input_device: 0             # ignored when input_device_name is set
+    input_device_name: pipewire
+    pipewire_node: brone-mic-raw4
+
+gcc_phat_node:
+  ros__parameters:
+    mic_array_radius_m: 0.0455      # measured: 91mm opposite-mic diagonal / 2
+    mic_start_angle_deg: 0.0        # PLACEHOLDER -- which physical mic is "channel 0", and its
+                                     # angle in the array's own frame
+    mic_array_yaw_offset_deg: -75.9   # PLACEHOLDER -- how the array is mounted relative to the
+                                     # robot's forward axis; calibrate once mounted
+    speed_of_sound_mps: 343.0
+    doa_grid_step_deg: 2.0
+    vad_snr_threshold_db: 4.0       # real rooms are noisier than the simulation -- may need raising
+    noise_floor_alpha: 0.95
+    # DoA-safe noise filtering (audio_gaze/dsp/noise.py): speech-band VAD +
+    # band weight, and per-bin SNR weight vs. the noise learned in silence.
+    band_low_hz: 300.0
+    band_high_hz: 4000.0
+    snr_weighting: true
+    min_doa_confidence: 0.3         # coherence (0..1) since 2026-10-12, not the old z-score
+    noise_floor_warmup_sec: 1.5
+    publish_beamformed_audio: true
