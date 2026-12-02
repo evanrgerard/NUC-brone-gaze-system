@@ -2,7 +2,7 @@
 # Prepare a tmux session for one evaluation run on the NUC.
 #
 #   brone_session.sh <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC]
-#                    [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context]
+#                    [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context] [--rekam-av] [--gui]
 #   e.g. brone_session.sh AV S2 1
 #        brone_session.sh AV-NS S1 1 --talk                (talkgaze, talk pakai ch0)
 #        brone_session.sh AV-NS S1 1 --talk --beam target  (talk dengar beam ke target)
@@ -22,13 +22,29 @@
 #         front of the robot; docs/GAZE_CONTEXT_CONTRACT.md) and writes the
 #         same JSON to $CONTEXT_FILE (default /run/user/<uid>/brone/
 #         gaze_context.json). Adds `eye` if --eyes was not given.
+# --rekam-av  adds `av` (tools/av_recorder.py -> video_gaze.mp4, the gaze overlay in
+#         real time) and `wav` (parecord of brone-mic-xvf -> audio_mic.wav, 16 kHz
+#         mono) to the run folder, and in AV/AV-NS records /audio/mic_array_raw in
+#         the bag. Start both right after `gaze`, stop them with Ctrl+C with `rec`.
+#         Costs CPU: not for SA1/SA7 resource runs.
+# --gui   adds `gui`: starts the face GUI (Tauri app brone_face_ascar) on the
+#         machine that drives the face screen, over SSH from the NUC:
+#           ssh -t $GUI_HOST 'cd $GUI_DIR && DISPLAY=$GUI_DISPLAY \
+#             WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 ./src-tauri/target/release/brone-gui'
+#         Defaults: GUI_HOST=brone@192.168.100.2 (Jetson), GUI_DIR=brone_face_ascar
+#         (relative to that user's home), GUI_DISPLAY=:0. GUI_HOST=local runs it on
+#         this machine instead. Ctrl+C in `gui` closes the GUI. Needs someone logged
+#         in on that screen, and an SSH key NUC -> GUI_HOST (ssh-copy-id) or it asks
+#         for the password in the window. Moves no servo.
+#         --gui implies --eyes (the pupils need robot/gaze); add --eyes-pan to
+#         take x from the servo angle instead.
 #
 # It only CREATES the windows and TYPES each command without pressing Enter,
 # so nothing starts (and no servo moves) until you press Enter in a window.
 # The `check` window runs the read-only audio pre-flight automatically.
 # Start order (wait for the signal in each window before the next one):
-#   op3 -> state -> cam -> [mic -> doa  (AV / AV-NS only)] -> [beam] -> [tb] -> gaze -> [eye]
-#       -> res -> rec -> trig -> [cli: talkgaze]
+#   op3 -> state -> [gui] -> cam -> [mic -> doa  (AV / AV-NS only)] -> [beam] -> [tb] -> gaze
+#       -> [eye] -> res -> rec -> trig -> [cli: talkgaze]
 # Everything for one run lands in ONE folder inside this repo:
 #   data/runs/<RUN>/info.txt                 condition, node args, repo commit, gaze-node md5
 #   data/runs/<RUN>/real_audio_params.yaml   snapshot of the audio params used
@@ -42,7 +58,7 @@
 #   tmux kill-session -t brone
 set -euo pipefail
 
-COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context]}"
+COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context] [--rekam-av] [--gui]}"
 SCEN="${2:?scenario, e.g. S2}"
 TRIAL="${3:?trial number}"
 shift 3
@@ -51,6 +67,11 @@ TALK=0
 BEAM=""
 EYES=0
 CONTEXT=0
+REKAM_AV=0
+GUI=0
+GUI_HOST="${GUI_HOST:-brone@192.168.100.2}"
+GUI_DIR="${GUI_DIR:-brone_face_ascar}"
+GUI_DISPLAY="${GUI_DISPLAY:-:0}"
 CONTEXT_FILE="${CONTEXT_FILE:-/run/user/$(id -u)/brone/gaze_context.json}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -59,11 +80,15 @@ while [[ $# -gt 0 ]]; do
     --eyes) EYES=1; shift ;;
     --eyes-pan) EYES=pan; shift ;;
     --context) CONTEXT=1; shift ;;
+    --rekam-av) REKAM_AV=1; shift ;;
+    --gui) GUI=1; shift ;;
     --beam) BEAM="${2:?--beam needs doa or target}"; shift 2
             [[ "$BEAM" == doa || "$BEAM" == target ]] || { echo "--beam must be doa or target" >&2; exit 2; } ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
 done
+# the GUI's pupils follow robot/gaze, so --gui brings the eye bridge along
+[[ "$GUI" == 1 && "$EYES" == 0 ]] && EYES=1
 
 SESSION="${SESSION:-brone}"
 HOME_DIR="${HOME_DIR:-$HOME}"
@@ -111,6 +136,7 @@ SRC="source /opt/ros/jazzy/setup.bash; source $HOME_DIR/robotis_ws/install/setup
 TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
 [[ "$TALK" == 1 ]] && TOPICS+=" /brone/talk/speaking /brone/talk/active /brone/talk/state /gaze/target_bearing"
 [[ -n "$BEAM" ]] && TOPICS+=" /audio/talk_input_source"
+if [[ "$REKAM_AV" == 1 && "$AUDIO" == 1 ]]; then TOPICS+=" /audio/mic_array_raw"; fi
 GAZE_ARGS="--ros-args -p \"audio_mode:='${MODE}'\""  # quoted: bare 'off' is parsed as bool False
 [[ "$AUDIO" == 1 ]] && GAZE_ARGS+=" -p mic_mount:=body"
 [[ "$TALK" == 1 ]] && GAZE_ARGS+=" -p talk_sync:=true"
@@ -129,7 +155,8 @@ mkdir -p "$RUN_DIR"
   echo "created: $(date -Iseconds)"
   echo "host: $(hostname)"
   echo "condition: $COND  audio_mode: $MODE  scenario: $SCEN  trial: $TRIAL"
-  echo "options: hyst='${HYST:-none}' talk=$TALK beam='${BEAM:-off}' eyes=$EYES context=$CONTEXT"
+  echo "options: hyst='${HYST:-none}' talk=$TALK beam='${BEAM:-off}' eyes=$EYES context=$CONTEXT rekam_av=$REKAM_AV gui=$GUI"
+  [[ "$GUI" == 1 ]] && echo "gui: $GUI_HOST:$GUI_DIR display=$GUI_DISPLAY"
   echo "gaze_args: $GAZE_ARGS"
   echo "doa_args: $DOA_ARGS"
   echo "topics: $TOPICS"
@@ -171,7 +198,17 @@ tmux new-window -t "$SESSION" -n op3
 tmux send-keys -t "$SESSION:op3" "sudo --preserve-env=$ROOT_ENV bash -c 'source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash; ros2 pkg prefix op3_manager; ros2 launch op3_manager op3_manager.launch.py'"
 
 mk state "ros2 run brone_core state_machine_node.py"
-mk cam   "ros2 run usb_cam usb_cam_node_exe"
+if [[ "$GUI" == 1 ]]; then
+  GUI_RUN="DISPLAY=$GUI_DISPLAY WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 ./src-tauri/target/release/brone-gui"
+  if [[ "$GUI_HOST" == local ]]; then
+    [[ "$GUI_DIR" == /* ]] || GUI_DIR="$HOME/$GUI_DIR"
+    mk gui "cd $GUI_DIR && $GUI_RUN"
+  else
+    # -t: Ctrl+C / closing the window hangs up the remote side, so the GUI closes too
+    mk gui "ssh -t $GUI_HOST 'cd $GUI_DIR && $GUI_RUN'"
+  fi
+fi
+mk cam  "ros2 run usb_cam usb_cam_node_exe"
 if [[ "$AUDIO" == 1 ]]; then
   mk mic "ros2 run audio_gaze real_mic_array_node --ros-args --params-file $PARAMS"
   mk doa "ros2 run audio_gaze gcc_phat_node $DOA_ARGS"
@@ -184,6 +221,10 @@ EYE_ARGS=""
 [[ "$CONTEXT" == 1 ]] && EYE_ARGS+=" -p publish_context:=true -p context_file:=$CONTEXT_FILE"
 if [[ "$EYES" != 0 || "$CONTEXT" == 1 ]]; then
   mk eye "python3 $BRIDGE_DIR/gaze_mqtt_bridge_node.py${EYE_ARGS:+ --ros-args$EYE_ARGS}"
+fi
+if [[ "$REKAM_AV" == 1 ]]; then
+  mk av  "python3 $TOOLS_DIR/av_recorder.py --out $RUN_DIR"
+  mk wav "echo \"\$(date +%s.%N),audio_wav_start\" >> $RUN_DIR/events.csv; parecord --device=brone-mic-xvf --channels=1 --rate=16000 --file-format=wav $RUN_DIR/audio_mic.wav"
 fi
 mk res  "python3 $TOOLS_DIR/resource_monitor.py record --out $RUN_DIR/resources.csv"
 mk rec  "ros2 bag record -o $RUN_DIR/bag $TOPICS"
