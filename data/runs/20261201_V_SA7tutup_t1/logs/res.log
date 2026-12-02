@@ -1,0 +1,32 @@
+recording to /home/brone-ub/brone-gaze-repo/data/runs/20261201_V_SA7tutup_t1/resources.csv every 1s; Ctrl+C to stop
+  t=    10s  brone  437.1%  1384.0MB | gaze=418% cam=2% state=1% op3=16%
+  t=    20s  brone  388.2%  1345.1MB | gaze=370% cam=1% state=0% op3=17%
+  t=    31s  brone  353.7%  1345.1MB | gaze=336% cam=1% state=0% op3=17%
+  t=    41s  brone  397.0%  1345.3MB | gaze=379% cam=2% state=0% op3=16%
+  t=    51s  brone  394.3%  1345.3MB | gaze=376% cam=2% state=0% op3=17%
+  t=    62s  brone  301.4%  1332.6MB | gaze=283% cam=2% state=0% op3=17%
+  t=    72s  brone  351.6%  1364.2MB | gaze=332% cam=2% state=0% op3=18%
+  t=    82s  brone  377.5%  1345.5MB | gaze=361% cam=1% state=0% op3=16%
+  t=    92s  brone  399.1%  1345.5MB | gaze=379% cam=2% state=0% op3=18%
+  t=   103s  brone  387.8%  1358.4MB | gaze=370% cam=1% state=0% op3=17%
+  t=   113s  brone  369.2%  1332.8MB | gaze=352% cam=1% state=0% op3=16%
+  t=   123s  brone  382.3%  1332.9MB | gaze=363% cam=2% state=0% op3=17%
+  t=   134s  brone  432.3%  1348.3MB | gaze=414% cam=1% state=0% op3=17%
+  t=   144s  brone  402.0%  1345.7MB | gaze=384% cam=1% state=0% op3=17%
+  t=   154s  brone  374.1%  1367.3MB | gaze=355% cam=2% state=0% op3=17%
+  t=   165s  brone  401.7%  1345.8MB | gaze=385% cam=1% state=0% op3=16%
+  t=   175s  brone  387.8%  1333.0MB | gaze=371% cam=1% state=0% op3=16%
+  t=   185s  brone  391.3%  1345.8MB | gaze=373% cam=2% state=0% op3=17%
+  t=   196s  brone  396.1%  1349.4MB | gaze=378% cam=1% state=1% op3=17%
+  t=   206s  brone  398.6%  1345.0MB | gaze=381% cam=2% state=0% op3=16%
+  t=   216s  brone  400.1%  1344.2MB | gaze=384% cam=1% state=0% op3=15%
+  t=   226s  brone  404.0%  1364.7MB | gaze=385% cam=2% state=0% op3=17%
+  t=   236s  brone  345.5%  1339.0MB | gaze=326% cam=2% state=0% op3=18%
+  t=   247s  brone  404.9%  1382.3MB | gaze=387% cam=1% state=0% op3=17%
+  t=   257s  brone  395.5%  1346.0MB | gaze=378% cam=1% state=0% op3=16%
+  t=   267s  brone  394.7%  1358.9MB | gaze=377% cam=1% state=0% op3=17%
+  t=   277s  brone  416.3%  1361.3MB | gaze=400% cam=1% state=0% op3=15%
+  t=   287s  brone  411.0%  1333.3MB | gaze=393% cam=1% state=0% op3=17%
+  t=   298s  brone  407.6%  1359.0MB | gaze=391% cam=1% state=0% op3=16%
+  t=   308s  brone  428.5%  1364.0MB | gaze=411% cam=2% state=0% op3=16%
+stopped: 306 samples in /home/brone-ub/brone-gaze-repo/data/runs/20261201_V_SA7tutup_t1/resources.csv

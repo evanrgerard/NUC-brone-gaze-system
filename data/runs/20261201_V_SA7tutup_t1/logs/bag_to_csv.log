@@ -1,0 +1,8 @@
+
+/home/brone-ub/brone-gaze-repo/data/runs/20261201_V_SA7tutup_t1/bag
+  gaze_metrics frames: 2234  joint_states: 38339  audio_cue: 0  rosout: 20
+  CSV in /home/brone-ub/brone-gaze-repo/data/runs/20261201_V_SA7tutup_t1/csv
+  condition(s): ['None']
+  ToT (frame fraction, rough): 0.00%
+  mean FPS: 8.56   mean latency: 117.8 ms
+  frames with a switch_event: 0

@@ -1,0 +1,5 @@
+run,cycles_per_s,fps_median,latency_ms_median,gaze_cpu_pct,brone_cpu_pct,gaze_rss_first_min_mb,gaze_rss_last_min_mb
+SA1-V,7.5,8.63,115.9,400.5,418.7,1079.0,1112.7
+SA1-AV,5.78,6.6,151.5,344.9,369.5,1076.4,1125.1
+SA7-V,7.53,8.58,116.5,400.4,418.3,1083.9,1085.5
+SA7-AV,7.39,8.45,118.4,392.0,415.1,1083.5,1087.8

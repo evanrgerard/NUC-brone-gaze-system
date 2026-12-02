@@ -1,0 +1,4 @@
+run: 20261130_AV_SA1manual_t1
+mode: LIVE, manual brone_session.sh (old ~/runs layout), recorded by user
+condition: AV  audio_mode: fusion_search
+note: started ~14:24, stopped 14:40 by run_partA_auto preparation

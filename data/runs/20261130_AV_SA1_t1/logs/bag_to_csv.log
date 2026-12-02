@@ -1,0 +1,9 @@
+
+/home/brone-ub/brone-gaze-repo/data/runs/20261130_AV_SA1_t1/bag
+  gaze_metrics frames: 3494  joint_states: 76039  audio_cue: 9533  rosout: 188
+  CSV in /home/brone-ub/brone-gaze-repo/data/runs/20261130_AV_SA1_t1/csv
+  condition(s): ['None']
+  ToT (frame fraction, rough): 7.61%
+  mean FPS: 6.86   mean latency: 152.5 ms
+  frames with a switch_event: 0
+  /audio/cue: 2481/9533 frames with is_speech

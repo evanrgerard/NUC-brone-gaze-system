@@ -1,0 +1,51 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1796095713.8889,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1796095713.8889,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1796095713.8889,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261201_AV_SA7tutup_t1/bag'
+0.0005,1796095713.8894,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0008,1796095713.8897,INFO,rosbag2_recorder,Listening for topics...
+0.0009,1796095713.8898,INFO,rosbag2_recorder,Recording...
+0.001,1796095713.8899,INFO,rosbag2_recorder,Topics discovery started.
+0.091,1796095713.9799,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+0.1031,1796095713.992,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+0.1139,1796095714.0028,INFO,rosbag2_recorder,Subscribed to topic '/robotis/present_joint_states'
+0.1139,1796095714.0028,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+0.1139,1796095714.0028,INFO,rosbag2_recorder,Topics discovery stopped.
+0.1611,1796095714.05,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+0.1611,1796095714.05,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+0.1611,1796095714.05,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+0.1611,1796095714.05,INFO,algo_gaze_node,"[AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=15.0 deg"
+0.1611,1796095714.05,INFO,algo_gaze_node,"[TALK] talk_sync=False, lock_target=True, publish_target_bearing=True"
+0.1611,1796095714.05,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=0.47, Tilt=0.13"
+0.1611,1796095714.05,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+0.168,1796095714.0569,INFO,real_mic_array_node,"Real mic array capture running on device pipewire (PIPEWIRE_NODE=brone-mic-raw4) @ 16000 Hz, 4-channel stream opened, publishing only raw channels [0, 1, 2, 3] -> /audio/mic_array_raw as 4 channel(s). Point gcc_phat_node at this (it already is, by default) -- but verify mic_array_radius_m/mic_start_angle_deg/mic_array_yaw_offset_deg on gcc_phat_node match your REAL measured geometry, not the simulation defaults."
+0.1723,1796095714.0612,INFO,gcc_phat_node,"GCC-PHAT/SRP-PHAT SSL node running, listening on /audio/mic_array_raw. Feed it real capture-driver frames or run sim_mic_array_node for a hardware-free test."
+0.1858,1796095714.0747,INFO,robotis_controller,Successfully set control module: none
+0.1858,1796095714.0747,INFO,robotis_controller,Successfully set control module: head_control_module
+5.8595,1796095719.7484,WARN,algo_gaze_node,>>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+14.574,1796095728.4629,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 87.7 deg.
+14.7292,1796095728.6181,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+105.0122,1796095818.9011,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+105.1438,1796095819.0327,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+110.0537,1796095823.9426,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 69.7 deg.
+110.1966,1796095824.0855,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+112.8655,1796095826.7544,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -132.3 deg.
+112.996,1796095826.8849,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+173.4978,1796095887.3867,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -118.3 deg.
+173.6459,1796095887.5348,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+176.4927,1796095890.3815,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -118.3 deg.
+177.0598,1796095890.9487,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+181.3774,1796095895.2663,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -82.3 deg.
+181.7768,1796095895.6657,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+195.2347,1796095909.1236,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -110.3 deg.
+195.3717,1796095909.2606,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+196.2923,1796095910.1812,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+196.4375,1796095910.3264,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+197.8981,1796095911.787,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -110.3 deg.
+198.0398,1796095911.9287,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+198.691,1796095912.5799,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -88.3 deg.
+198.8208,1796095912.7097,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+241.9534,1796095955.8423,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 61.7 deg.
+242.0881,1796095955.977,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+274.0869,1796095987.9758,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 61.7 deg.
+274.5393,1796095988.4282,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.

@@ -1,0 +1,6 @@
+
+Place the source at -90 deg (0=ahead, +right) and start sound; press Enter to record 12s ...   true   -90.0  measured  -165.5  std  42.1  conf 0.37  frames 13
+
+Place the source at -60 deg (0=ahead, +right) and start sound; press Enter to record 12s ...   only 3 usable frames -> skipped (louder source? closer? check is_speech/confidence)
+
+Place the source at -30 deg (0=ahead, +right) and start sound; press Enter to record 12s ... 

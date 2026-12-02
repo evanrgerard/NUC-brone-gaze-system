@@ -1,0 +1,45 @@
+[INFO] [1796095135.855213622] [algo_gaze_node]: Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+[INFO] [1796095135.855535342] [algo_gaze_node]: Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+[INFO] [1796095135.880510231] [algo_gaze_node]: Setup Kamera Brio Selesai.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[INFO] [1796095135.969233090] [algo_gaze_node]: [AUDIO] audio_mode=off, mic_mount=body, hfov=78.0 deg, tol=15.0 deg
+[INFO] [1796095135.970554766] [algo_gaze_node]: [TALK] talk_sync=False, lock_target=True, publish_target_bearing=True
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796095135.988161    7393 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796095136.010980    7393 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796095136.012768    7396 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796095136.013438    7393 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796095136.013522    7400 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796095136.025566    7396 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796095136.029354    7400 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796095136.029496    7393 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[INFO] [1796095136.174895114] [algo_gaze_node]: SYNC OK (C++ Module): Start from Pan=0.40, Tilt=-0.06
+[INFO] [1796095136.178232729] [algo_gaze_node]: SUKSES: Head Module C++ Aktif.
+W0000 00:00:1796095136.426157    7397 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+[WARN] [1796095143.483203463] [algo_gaze_node]: >>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+WARNING ⚠️ not enough matching points
+[INFO] [1796095158.738420432] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 5779.91 ms
+[INFO] [1796095159.561973697] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796095161.738120598] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 8779.72 ms
+[INFO] [1796095162.070055873] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796095163.291042626] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 10332.63 ms
+[WARN] [1796095165.303298294] [algo_gaze_node]: >>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<
+[INFO] [1796095166.323328989] [algo_gaze_node]: --- Selesai Mengangguk (Kuat & Smooth) ---
+[INFO] [1796095166.548174007] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796095168.378538698] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 15420.07 ms
+[INFO] [1796095169.939041637] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796095170.104718644] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 17148.94 ms
+[INFO] [1796095171.040097428] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796095180.757015140] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 27798.28 ms
+[INFO] [1796095182.281842009] [algo_gaze_node]: Target Bergerak. Timer Reset.

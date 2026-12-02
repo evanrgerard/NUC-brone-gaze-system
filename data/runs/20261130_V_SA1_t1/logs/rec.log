@@ -1,0 +1,15 @@
+[WARN] [ros2bag]: Positional "topics" argument deprecated. Please use optional "--topics" argument instead.
+stdin is not a terminal device. Keyboard handling disabled.[INFO] [1796024702.577694240] [rosbag2_recorder]: Press SPACE for pausing/resuming
+[INFO] [1796024702.577708950] [rosbag2_recorder]: Event publisher thread: Started
+[INFO] [1796024702.581358514] [rosbag2_recorder]: Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261130_V_SA1_t1/bag'
+[INFO] [1796024702.586612342] [rosbag2_recorder]: Subscribed to topic '/rosout'
+[INFO] [1796024702.586863679] [rosbag2_recorder]: Listening for topics...
+[INFO] [1796024702.586904398] [rosbag2_recorder]: Recording...
+[INFO] [1796024702.586899016] [rosbag2_recorder]: Topics discovery started.
+[INFO] [1796024702.681685597] [rosbag2_recorder]: Subscribed to topic '/experiment/gaze_metrics'
+[INFO] [1796024702.687741032] [rosbag2_recorder]: Subscribed to topic '/robotis/present_joint_states'
+[INFO] [1796025311.248203502] [rosbag2_recorder]: Topics discovery stopped.
+[INFO] [1796025311.248498505] [rosbag2_recorder]: Pausing recording.
+[INFO] [1796025311.248580578] [rosbag2_cpp]: Writing remaining messages from cache to the bag. It may take a while
+[INFO] [1796025311.251802084] [rosbag2_recorder]: Recording stopped
+[INFO] [1796025311.254027751] [rosbag2_recorder]: Event publisher thread: Exited

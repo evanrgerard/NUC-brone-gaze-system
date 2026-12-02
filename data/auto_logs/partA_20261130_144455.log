@@ -1,0 +1,21 @@
+[14:44:56] === 20261130_V_SA1_t1 (600 s)
+[14:44:59]   gaze ready
+[14:45:07]   recording 600 s ...
+  summary: {'test': 'SA1', 'cond': 'V', 'secs': '600', 'dead': 'none', 'errors': 0, 'brone_cpu_pct': 418.7, 'brone_rss_mb': 1369.2, 'sys_cpu_pct': 440.8, 'sys_mem_used_mb': 3823.7, 'rec_cpu_pct': 2.9, 'rec_rss_mb': 71.7, 'gaze_cpu_pct': 400.5, 'gaze_rss_mb': 1099.4, 'cam_cpu_pct': 2.1, 'cam_rss_mb': 91.2, 'state_cpu_pct': 0.0, 'state_rss_mb': 74.5, 'op3_cpu_pct': 16.1, 'op3_rss_mb': 104.1, 'pipewire_cpu_pct': 5.0, 'pipewire_rss_mb': 94.2, 'gaze_rss_delta_mb': 33.7, 'gaze_cycles_per_s': 7.5, 'fps_median': 8.63, 'latency_ms_median': 115.9}
+[14:55:14]   done: /home/brone-ub/brone-gaze-repo/data/runs/20261130_V_SA1_t1
+[14:55:14] === 20261130_AV_SA1_t1 (600 s)
+[14:55:18]   gaze ready
+[14:55:29]   recording 600 s ...
+  summary: {'test': 'SA1', 'cond': 'AV', 'secs': '600', 'dead': 'none', 'errors': 0, 'brone_cpu_pct': 369.5, 'brone_rss_mb': 1544.2, 'sys_cpu_pct': 389.1, 'sys_mem_used_mb': 4006.6, 'rec_cpu_pct': 3.3, 'rec_rss_mb': 72.2, 'gaze_cpu_pct': 344.9, 'gaze_rss_mb': 1115.3, 'mic_cpu_pct': 2.2, 'mic_rss_mb': 90.8, 'doa_cpu_pct': 4.9, 'doa_rss_mb': 67.9, 'cam_cpu_pct': 2.2, 'cam_rss_mb': 91.3, 'state_cpu_pct': 0.1, 'state_rss_mb': 74.6, 'op3_cpu_pct': 15.3, 'op3_rss_mb': 104.4, 'pipewire_cpu_pct': 5.0, 'pipewire_rss_mb': 95.4, 'gaze_rss_delta_mb': 48.6, 'gaze_cycles_per_s': 5.78, 'fps_median': 6.6, 'latency_ms_median': 151.5, 'cue_hz': 15.63}
+[15:05:37]   done: /home/brone-ub/brone-gaze-repo/data/runs/20261130_AV_SA1_t1
+[15:05:38] === 20261130_V_SA7_t1 (70 s)
+[15:05:40]   gaze ready
+[15:05:49]   recording 70 s ...
+  summary: {'test': 'SA7', 'cond': 'V', 'secs': '70', 'dead': 'none', 'errors': 0, 'brone_cpu_pct': 418.3, 'brone_rss_mb': 1355.0, 'sys_cpu_pct': 444.2, 'sys_mem_used_mb': 3943.8, 'rec_cpu_pct': 2.8, 'rec_rss_mb': 69.9, 'gaze_cpu_pct': 400.4, 'gaze_rss_mb': 1084.7, 'cam_cpu_pct': 2.2, 'cam_rss_mb': 91.3, 'state_cpu_pct': 0.1, 'state_rss_mb': 74.6, 'op3_cpu_pct': 15.6, 'op3_rss_mb': 104.4, 'pipewire_cpu_pct': 4.9, 'pipewire_rss_mb': 94.2, 'gaze_cycles_per_s': 7.53, 'fps_median': 8.58, 'latency_ms_median': 116.5}
+[15:07:01]   done: /home/brone-ub/brone-gaze-repo/data/runs/20261130_V_SA7_t1
+[15:07:02] === 20261130_AV_SA7_t1 (70 s)
+[15:07:07]   gaze ready
+[15:07:18]   recording 70 s ...
+  summary: {'test': 'SA7', 'cond': 'AV', 'secs': '70', 'dead': 'none', 'errors': 0, 'brone_cpu_pct': 415.1, 'brone_rss_mb': 1515.3, 'sys_cpu_pct': 442.2, 'sys_mem_used_mb': 4059.7, 'rec_cpu_pct': 5.1, 'rec_rss_mb': 69.8, 'gaze_cpu_pct': 392.0, 'gaze_rss_mb': 1086.6, 'mic_cpu_pct': 2.4, 'mic_rss_mb': 90.6, 'doa_cpu_pct': 3.0, 'doa_rss_mb': 67.7, 'cam_cpu_pct': 2.0, 'cam_rss_mb': 91.4, 'state_cpu_pct': 0.1, 'state_rss_mb': 74.6, 'op3_cpu_pct': 15.7, 'op3_rss_mb': 104.5, 'pipewire_cpu_pct': 5.1, 'pipewire_rss_mb': 95.4, 'gaze_cycles_per_s': 7.39, 'fps_median': 8.45, 'latency_ms_median': 118.4, 'cue_hz': 15.64}
+[15:08:31]   done: /home/brone-ub/brone-gaze-repo/data/runs/20261130_AV_SA7_t1
+ALL_DONE

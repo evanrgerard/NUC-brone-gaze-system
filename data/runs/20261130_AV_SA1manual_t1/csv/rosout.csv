@@ -1,0 +1,336 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1796023447.7759,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1796023447.7759,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1796023447.7759,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/runs/20261130_AV_SA1_t1'
+0.0001,1796023447.776,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0002,1796023447.7761,INFO,rosbag2_recorder,Listening for topics...
+0.0002,1796023447.7761,INFO,rosbag2_recorder,Recording...
+0.0003,1796023447.7762,INFO,rosbag2_recorder,Topics discovery started.
+0.0854,1796023447.8612,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+0.0918,1796023447.8677,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+0.0978,1796023447.8737,INFO,rosbag2_recorder,Subscribed to topic '/robotis/present_joint_states'
+0.0979,1796023447.8737,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+0.0979,1796023447.8737,INFO,rosbag2_recorder,Topics discovery stopped.
+3.8875,1796023451.6633,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -170.3 deg.
+4.0466,1796023451.8225,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+17.0958,1796023464.8717,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+17.2356,1796023465.0115,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+23.4321,1796023471.2079,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 53.7 deg.
+23.7045,1796023471.4803,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+31.5335,1796023479.3094,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+31.6553,1796023479.4311,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+38.768,1796023486.5439,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 49.7 deg.
+39.0255,1796023486.8013,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+56.0688,1796023503.8447,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -8.3 deg.
+56.3933,1796023504.1692,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+58.2467,1796023506.0226,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -140.3 deg.
+58.752,1796023506.5279,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+62.7007,1796023510.4765,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+62.8761,1796023510.6519,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+69.9303,1796023517.7062,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 51.7 deg.
+70.1055,1796023517.8814,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+70.4103,1796023518.1862,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 49.7 deg.
+70.7435,1796023518.5193,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+74.572,1796023522.3479,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 4641.81 ms
+85.5645,1796023533.3403,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -14.3 deg.
+85.713,1796023533.4889,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+89.3038,1796023537.0796,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -114.3 deg.
+89.707,1796023537.4829,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+92.2315,1796023540.0073,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 69.7 deg.
+92.6299,1796023540.4057,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+93.2933,1796023541.0692,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 93.7 deg.
+93.9735,1796023541.7494,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+94.1089,1796023541.8847,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 103.7 deg.
+94.3703,1796023542.1461,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+97.4338,1796023545.2097,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 137.7 deg.
+97.5643,1796023545.3402,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+98.6337,1796023546.4096,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.3 deg.
+98.7616,1796023546.5375,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+98.9097,1796023546.6855,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.3 deg.
+99.4334,1796023547.2092,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+99.8274,1796023547.6033,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+99.9698,1796023547.7457,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+100.765,1796023548.5408,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+100.9053,1796023548.6812,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+101.4369,1796023549.2128,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+101.8388,1796023549.6146,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+101.9731,1796023549.749,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+102.0975,1796023549.8733,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+102.3705,1796023550.1463,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 23.7 deg.
+102.5037,1796023550.2795,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+103.561,1796023551.3368,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -124.3 deg.
+103.6986,1796023551.4745,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+104.4993,1796023552.2751,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -124.3 deg.
+104.6337,1796023552.4095,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+104.7626,1796023552.5384,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -124.3 deg.
+104.9027,1796023552.6785,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+106.0938,1796023553.8696,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 117.7 deg.
+107.1766,1796023554.9524,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+109.7153,1796023557.4912,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -114.3 deg.
+110.2672,1796023558.0431,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+112.0095,1796023559.7854,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+112.2751,1796023560.051,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+112.5324,1796023560.3082,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 23.7 deg.
+113.2092,1796023560.9851,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+113.333,1796023561.1089,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 23.7 deg.
+113.4654,1796023561.2413,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+114.669,1796023562.4449,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 33.7 deg.
+115.3341,1796023563.11,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+120.0289,1796023567.8048,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+120.3061,1796023568.082,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+121.231,1796023569.0068,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+121.3722,1796023569.148,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+121.4985,1796023569.2743,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+121.6367,1796023569.4125,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+122.0394,1796023569.8153,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -152.3 deg.
+122.4344,1796023570.2102,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+122.7082,1796023570.484,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -156.3 deg.
+122.8323,1796023570.6082,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+124.3593,1796023572.1352,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -154.3 deg.
+124.6235,1796023572.3994,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+125.9654,1796023573.7413,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -152.3 deg.
+126.3629,1796023574.1388,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+131.8254,1796023579.6013,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+131.9691,1796023579.7449,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+146.3655,1796023594.1414,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+146.4995,1796023594.2754,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+147.2977,1796023595.0736,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -124.3 deg.
+147.4336,1796023595.2095,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+149.965,1796023597.7409,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+150.1105,1796023597.8863,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+150.3749,1796023598.1508,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -90.3 deg.
+150.6454,1796023598.4213,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+150.7595,1796023598.5354,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+150.9029,1796023598.6787,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+204.9009,1796023652.6768,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 141.7 deg.
+205.2877,1796023653.0635,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+208.7602,1796023656.536,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 151.7 deg.
+209.0303,1796023656.8062,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+209.5699,1796023657.3458,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 141.7 deg.
+210.0264,1796023657.8023,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+243.7031,1796023691.4789,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -122.3 deg.
+244.2388,1796023692.0147,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+244.3613,1796023692.1372,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+244.634,1796023692.4098,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+244.8944,1796023692.6703,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -120.3 deg.
+245.4256,1796023693.2015,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+246.0992,1796023693.875,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -120.3 deg.
+246.2361,1796023694.012,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+246.5011,1796023694.2769,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -122.3 deg.
+246.7693,1796023694.5452,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+246.8932,1796023694.6691,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -120.3 deg.
+247.2967,1796023695.0725,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+247.4266,1796023695.2024,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -118.3 deg.
+247.8396,1796023695.6154,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+247.9653,1796023695.7412,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -120.3 deg.
+248.1095,1796023695.8854,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+252.1729,1796023699.9488,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 37.7 deg.
+252.3005,1796023700.0764,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+266.911,1796023714.6868,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 23.7 deg.
+267.0503,1796023714.8262,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+267.7902,1796023715.5661,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 61.7 deg.
+267.9514,1796023715.7273,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+268.1195,1796023715.8954,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 33.7 deg.
+268.2842,1796023716.06,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+270.4936,1796023718.2695,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 41.7 deg.
+270.7817,1796023718.5575,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+271.7702,1796023719.5461,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 33.7 deg.
+271.904,1796023719.6798,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+273.3093,1796023721.0851,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 39.7 deg.
+273.5854,1796023721.3613,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+281.8866,1796023729.6625,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -94.3 deg.
+282.0687,1796023729.8446,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+284.1769,1796023731.9528,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -94.3 deg.
+284.351,1796023732.1268,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+288.465,1796023736.2409,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 6233.62 ms
+290.4988,1796023738.2746,WARN,algo_gaze_node,>>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<
+291.5131,1796023739.2889,INFO,algo_gaze_node,--- Selesai Mengangguk (Kuat & Smooth) ---
+294.5396,1796023742.3155,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+294.693,1796023742.4688,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+295.7047,1796023743.4805,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 3842.43 ms
+298.7931,1796023746.5689,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+299.3328,1796023747.1087,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+300.0101,1796023747.7859,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 69.7 deg.
+300.1322,1796023747.9081,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+300.6662,1796023748.442,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+300.7958,1796023748.5717,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+302.6139,1796023750.3897,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -100.3 deg.
+308.1397,1796023755.9155,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+308.3056,1796023756.0815,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -106.3 deg.
+308.6363,1796023756.4122,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+309.4603,1796023757.2362,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.3 deg.
+313.7803,1796023761.5561,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+313.8957,1796023761.6715,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+314.0454,1796023761.8213,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+314.1697,1796023761.9455,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -86.3 deg.
+314.3158,1796023762.0916,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+314.5833,1796023762.3591,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -114.3 deg.
+315.0991,1796023762.875,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+315.2461,1796023763.0219,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -110.3 deg.
+315.3741,1796023763.1499,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+315.498,1796023763.2738,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+315.8985,1796023763.6743,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+316.4217,1796023764.1975,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -118.3 deg.
+316.5723,1796023764.3481,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+316.6991,1796023764.475,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+317.2386,1796023765.0145,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+317.366,1796023765.1419,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+317.6358,1796023765.4116,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+318.3136,1796023766.0895,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+318.4411,1796023766.2169,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+318.568,1796023766.3439,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+318.7091,1796023766.485,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+318.8387,1796023766.6145,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 41.7 deg.
+318.9598,1796023766.7356,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+319.1091,1796023766.8849,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+319.2372,1796023767.0131,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+319.998,1796023767.7739,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+320.1353,1796023767.9112,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+320.2716,1796023768.0475,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 7.7 deg.
+320.9345,1796023768.7104,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+326.2479,1796023774.0238,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+326.5021,1796023774.2779,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+326.9165,1796023774.6924,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+327.0411,1796023774.8169,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+335.8984,1796023783.6742,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 5361.10 ms
+336.2403,1796023784.0161,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+341.5388,1796023789.3147,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+345.3896,1796023793.1654,ERROR,algo_gaze_node,[KAMERA GAGAL] /image_raw berhenti (4 s). Kamera dicabut / usb_cam mati? Robot berhenti bergerak.
+356.3895,1796023804.1654,ERROR,algo_gaze_node,[KAMERA GAGAL] /image_raw berhenti (15 s). Kamera dicabut / usb_cam mati? Robot berhenti bergerak.
+366.3896,1796023814.1654,ERROR,algo_gaze_node,[KAMERA GAGAL] /image_raw berhenti (25 s). Kamera dicabut / usb_cam mati? Robot berhenti bergerak.
+377.3896,1796023825.1655,ERROR,algo_gaze_node,[KAMERA GAGAL] /image_raw berhenti (36 s). Kamera dicabut / usb_cam mati? Robot berhenti bergerak.
+387.3896,1796023835.1654,ERROR,algo_gaze_node,[KAMERA GAGAL] /image_raw berhenti (46 s). Kamera dicabut / usb_cam mati? Robot berhenti bergerak.
+398.3897,1796023846.1655,ERROR,algo_gaze_node,[KAMERA GAGAL] /image_raw berhenti (57 s). Kamera dicabut / usb_cam mati? Robot berhenti bergerak.
+409.3899,1796023857.1658,ERROR,algo_gaze_node,[KAMERA GAGAL] /image_raw berhenti (68 s). Kamera dicabut / usb_cam mati? Robot berhenti bergerak.
+420.3896,1796023868.1654,ERROR,algo_gaze_node,[KAMERA GAGAL] /image_raw berhenti (79 s). Kamera dicabut / usb_cam mati? Robot berhenti bergerak.
+421.3881,1796023869.164,INFO,usb_cam,camera_name value: default_cam
+421.3881,1796023869.164,WARN,usb_cam,framerate: 30.000000
+421.3881,1796023869.164,INFO,usb_cam,using default calibration URL
+421.3881,1796023869.164,INFO,usb_cam,camera calibration URL: file:///home/brone-ub/.ros/camera_info/default_cam.yaml
+421.3881,1796023869.164,INFO,usb_cam,Starting 'default_cam' (/dev/video0) at 640x480 via mmap (yuyv) at 30 FPS
+422.1312,1796023869.9071,INFO,usb_cam,Setting 'brightness' to 50
+422.1451,1796023869.9209,INFO,usb_cam,Setting 'white_balance_automatic' to 1
+422.1451,1796023869.921,INFO,usb_cam,Setting 'auto_exposure' to 3
+422.1513,1796023869.9272,INFO,usb_cam,Setting 'focus_automatic_continuous' to 0
+422.1577,1796023869.9336,INFO,usb_cam,Timer triggering every 33 ms
+422.5018,1796023870.2777,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+422.5026,1796023870.2785,INFO,algo_gaze_node,[KAMERA OK] pulih: frame kamera masuk lagi
+452.932,1796023900.7079,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -124.3 deg.
+453.2001,1796023900.9759,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+453.4658,1796023901.2417,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+453.7374,1796023901.5132,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+505.6922,1796023953.468,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+505.8353,1796023953.6111,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+508.4913,1796023956.2672,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+509.1647,1796023956.9406,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+509.2944,1796023957.0703,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -122.3 deg.
+509.5669,1796023957.3428,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+510.6487,1796023958.4246,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 35.7 deg.
+510.8079,1796023958.5838,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+520.1857,1796023967.9615,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 41.7 deg.
+520.3509,1796023968.1267,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+520.704,1796023968.4799,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 39.7 deg.
+520.8601,1796023968.6359,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+521.9049,1796023969.6808,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 39.7 deg.
+522.0703,1796023969.8462,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+522.2337,1796023970.0096,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 8620.27 ms
+522.7109,1796023970.4868,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+537.3939,1796023985.1697,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 39.7 deg.
+537.5603,1796023985.3361,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+537.8887,1796023985.6646,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 39.7 deg.
+538.0552,1796023985.8311,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+544.8437,1796023992.6195,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 5.7 deg.
+545.122,1796023992.8978,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+554.4508,1796024002.2266,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.3 deg.
+554.7236,1796024002.4995,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+555.5337,1796024003.3096,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -66.3 deg.
+555.7888,1796024003.5647,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+555.9227,1796024003.6985,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -62.3 deg.
+556.3361,1796024004.1119,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+556.7251,1796024004.5009,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -76.3 deg.
+557.1206,1796024004.8964,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+557.7272,1796024005.503,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -66.3 deg.
+557.8823,1796024005.6582,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+565.2306,1796024013.0065,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 17.7 deg.
+565.3962,1796024013.1721,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+570.4534,1796024018.2293,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 12899.73 ms
+571.6195,1796024019.3954,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+572.7907,1796024020.5665,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+572.959,1796024020.7348,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+745.8578,1796024193.6337,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+745.9942,1796024193.7701,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+746.13,1796024193.9059,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+746.5329,1796024194.3088,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+746.6544,1796024194.4302,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+746.7886,1796024194.5645,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+747.063,1796024194.8389,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 171.7 deg.
+747.3219,1796024195.0977,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+747.454,1796024195.2299,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+747.5984,1796024195.3742,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+747.9864,1796024195.7623,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+748.1265,1796024195.9024,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+757.3279,1796024205.1037,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+757.4626,1796024205.2385,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+757.8615,1796024205.6373,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -98.3 deg.
+757.9905,1796024205.7664,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+772.4898,1796024220.2657,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+772.7488,1796024220.5246,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+779.288,1796024227.0639,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+779.4136,1796024227.1894,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+787.0248,1796024234.8007,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -110.3 deg.
+789.2904,1796024237.0663,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+789.4214,1796024237.1973,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+790.0843,1796024237.8601,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+791.962,1796024239.7379,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+792.2174,1796024239.9932,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+792.3849,1796024240.1607,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+792.5254,1796024240.3012,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+809.954,1796024257.7299,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 81.7 deg.
+810.0876,1796024257.8634,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+810.6111,1796024258.3869,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+810.7559,1796024258.5318,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+811.5614,1796024259.3372,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+811.6883,1796024259.4641,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+814.3254,1796024262.1013,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -110.3 deg.
+814.4598,1796024262.2357,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+850.4863,1796024298.2622,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -118.3 deg.
+850.6169,1796024298.3928,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+850.7466,1796024298.5224,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+850.8779,1796024298.6538,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+852.3612,1796024300.137,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+852.4883,1796024300.2642,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+878.6893,1796024326.4652,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -110.3 deg.
+884.1581,1796024331.934,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+888.1868,1796024335.9626,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -146.3 deg.
+888.4602,1796024336.2361,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+888.7309,1796024336.5068,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+888.8629,1796024336.6388,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+888.993,1796024336.7689,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+889.2627,1796024337.0385,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+899.4904,1796024347.2662,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -104.3 deg.
+900.4207,1796024348.1966,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+900.5575,1796024348.3333,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+900.6897,1796024348.4655,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+901.0921,1796024348.8679,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.3 deg.
+901.2207,1796024348.9965,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+941.465,1796024389.2409,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -142.3 deg.
+941.5795,1796024389.3554,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+957.7504,1796024405.5263,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -106.3 deg.
+958.1607,1796024405.9366,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+960.5307,1796024408.3065,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 83.7 deg.
+960.9316,1796024408.7074,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+966.6555,1796024414.4314,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 41.7 deg.
+966.779,1796024414.5549,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+991.9701,1796024439.7459,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+992.6014,1796024440.3773,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+993.0071,1796024440.783,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+993.4455,1796024441.2214,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+994.3998,1796024442.1756,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -140.3 deg.
+995.0313,1796024442.8072,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+996.6682,1796024444.444,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -134.3 deg.
+996.8637,1796024444.6395,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+997.4635,1796024445.2394,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 0.00 ms
+997.6309,1796024445.4067,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+997.7772,1796024445.553,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 313.66 ms
+1000.4118,1796024448.1876,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 165.7 deg.
+1000.6299,1796024448.4057,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.

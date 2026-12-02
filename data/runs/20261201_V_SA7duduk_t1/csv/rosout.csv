@@ -1,0 +1,21 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1796094840.8448,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1796094840.8448,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1796094840.8448,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261201_V_SA7duduk_t1/bag'
+0.0003,1796094840.8451,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0005,1796094840.8453,INFO,rosbag2_recorder,Listening for topics...
+0.0005,1796094840.8453,INFO,rosbag2_recorder,Recording...
+0.0006,1796094840.8454,INFO,rosbag2_recorder,Topics discovery started.
+0.0899,1796094840.9348,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+0.0959,1796094840.9407,INFO,rosbag2_recorder,Subscribed to topic '/robotis/present_joint_states'
+0.166,1796094841.0108,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+0.166,1796094841.0108,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+0.166,1796094841.0108,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+0.166,1796094841.0108,INFO,algo_gaze_node,"[AUDIO] audio_mode=off, mic_mount=body, hfov=78.0 deg, tol=15.0 deg"
+0.166,1796094841.0108,INFO,algo_gaze_node,"[TALK] talk_sync=False, lock_target=True, publish_target_bearing=True"
+0.166,1796094841.0108,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=0.45, Tilt=0.33"
+0.166,1796094841.0108,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+0.1693,1796094841.0141,INFO,robotis_controller,Successfully set control module: none
+0.1693,1796094841.0141,INFO,robotis_controller,Successfully set control module: head_control_module
+3.7228,1796094844.5676,WARN,algo_gaze_node,>>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+75.3752,1796094916.22,INFO,rosbag2_recorder,Topics discovery stopped.

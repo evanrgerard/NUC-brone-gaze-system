@@ -1,0 +1,20 @@
+
+Place the source at -90 deg (0=ahead, +right) and start sound; press Enter to record 15s ...   true   -90.0  measured  +173.5  std  65.4  conf 0.36  frames 54
+
+Place the source at -60 deg (0=ahead, +right) and start sound; press Enter to record 15s ...   only 3 usable frames -> skipped (louder source? closer? check is_speech/confidence)
+
+Place the source at -30 deg (0=ahead, +right) and start sound; press Enter to record 15s ...   true   -30.0  measured   +59.8  std  64.2  conf 0.32  frames 21
+
+Place the source at +0 deg (0=ahead, +right) and start sound; press Enter to record 15s ...   true    +0.0  measured   +64.0  std   0.0  conf 0.23  frames 7
+
+Place the source at +30 deg (0=ahead, +right) and start sound; press Enter to record 15s ...   true   +30.0  measured  -116.0  std   0.0  conf 0.25  frames 7
+
+Place the source at +60 deg (0=ahead, +right) and start sound; press Enter to record 15s ...   only 3 usable frames -> skipped (louder source? closer? check is_speech/confidence)
+
+Place the source at +90 deg (0=ahead, +right) and start sound; press Enter to record 15s ...   true   +90.0  measured  -102.8  std  51.5  conf 0.32  frames 38
+
+raw frames saved to /home/brone-ub/brone-gaze-repo/data/calibration/doa_calib_20261201_112315_A_seadanya.csv
+
+best fit: measured = -1 * true +25.4 deg (residual rms 61.3 deg)
+Mirrored: the mics are numbered clockwise. Set raw_channel_indices: [0, 3, 2, 1] in real_audio_params.yaml, restart both audio nodes and run this again.
+WARNING: residual spread is large; the mapping is not consistent (noise, reflections, or too few/poor angles).

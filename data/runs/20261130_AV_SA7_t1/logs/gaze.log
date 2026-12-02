@@ -1,0 +1,26 @@
+[INFO] [1796026027.077466569] [algo_gaze_node]: Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+[INFO] [1796026027.077848823] [algo_gaze_node]: Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+[INFO] [1796026027.103505177] [algo_gaze_node]: Setup Kamera Brio Selesai.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[INFO] [1796026027.195618963] [algo_gaze_node]: [AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=15.0 deg
+[INFO] [1796026027.197026216] [algo_gaze_node]: [TALK] talk_sync=False, lock_target=True, publish_target_bearing=True
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796026027.213410   17704 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796026027.238014   17704 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796026027.239411   17698 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796026027.240579   17702 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796026027.241630   17709 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796026027.255837   17698 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796026027.257104   17702 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796026027.258117   17709 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[INFO] [1796026027.399675715] [algo_gaze_node]: SYNC OK (C++ Module): Start from Pan=0.61, Tilt=-0.60
+[INFO] [1796026027.591197262] [algo_gaze_node]: SUKSES: Head Module C++ Aktif.
+[WARN] [1796026036.816623129] [algo_gaze_node]: >>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+[INFO] [1796026074.049105308] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 0.0 deg.
+[INFO] [1796026074.190190149] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796026075.381682208] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -124.3 deg.
+[INFO] [1796026077.920950488] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+W0000 00:00:1796026102.745607   17702 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+[INFO] [1796026105.128121112] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 2368.91 ms
+[WARN] [1796026107.326281119] [algo_gaze_node]: >>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<
+[INFO] [1796026108.336056967] [algo_gaze_node]: --- Selesai Mengangguk (Kuat & Smooth) ---

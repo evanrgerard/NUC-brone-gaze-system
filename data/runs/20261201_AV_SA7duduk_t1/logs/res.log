@@ -1,0 +1,10 @@
+recording to /home/brone-ub/brone-gaze-repo/data/runs/20261201_AV_SA7duduk_t1/resources.csv every 1s; Ctrl+C to stop
+  t=    10s  brone  371.2%  1555.8MB | gaze=345% mic=3% doa=3% cam=3% state=1% op3=17%
+  t=    20s  brone  373.7%  1557.5MB | gaze=346% mic=3% doa=5% cam=3% state=0% op3=17%
+  t=    30s  brone  381.2%  1558.5MB | gaze=355% mic=2% doa=7% cam=2% state=0% op3=16%
+  t=    41s  brone  372.4%  1547.3MB | gaze=349% mic=2% doa=4% cam=2% state=0% op3=16%
+  t=    51s  brone  380.0%  1560.1MB | gaze=356% mic=3% doa=1% cam=3% state=0% op3=17%
+  t=    61s  brone  375.2%  1560.6MB | gaze=349% mic=3% doa=4% cam=2% state=1% op3=17%
+  t=    71s  brone  358.3%  1561.5MB | gaze=335% mic=2% doa=3% cam=2% state=0% op3=17%
+  t=    81s  brone  427.4%  1562.1MB | gaze=400% mic=4% doa=3% cam=3% state=1% op3=17%
+stopped: 81 samples in /home/brone-ub/brone-gaze-repo/data/runs/20261201_AV_SA7duduk_t1/resources.csv

@@ -1,0 +1,32 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1796026031.3138,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1796026031.3138,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1796026031.3138,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261130_AV_SA7_t1/bag'
+0.0001,1796026031.3139,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0002,1796026031.314,INFO,rosbag2_recorder,Listening for topics...
+0.0002,1796026031.314,INFO,rosbag2_recorder,Recording...
+0.0003,1796026031.314,INFO,rosbag2_recorder,Topics discovery started.
+0.1068,1796026031.4206,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+0.1136,1796026031.4273,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+0.121,1796026031.4348,INFO,rosbag2_recorder,Subscribed to topic '/robotis/present_joint_states'
+0.121,1796026031.4348,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+0.121,1796026031.4348,INFO,rosbag2_recorder,Topics discovery stopped.
+0.1807,1796026031.4945,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+0.1807,1796026031.4945,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+0.1807,1796026031.4945,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+0.1807,1796026031.4945,INFO,algo_gaze_node,"[AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=15.0 deg"
+0.1807,1796026031.4945,INFO,algo_gaze_node,"[TALK] talk_sync=False, lock_target=True, publish_target_bearing=True"
+0.1807,1796026031.4945,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=0.61, Tilt=-0.60"
+0.1807,1796026031.4945,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+0.1841,1796026031.4979,INFO,gcc_phat_node,"GCC-PHAT/SRP-PHAT SSL node running, listening on /audio/mic_array_raw. Feed it real capture-driver frames or run sim_mic_array_node for a hardware-free test."
+0.1851,1796026031.4989,INFO,real_mic_array_node,"Real mic array capture running on device pipewire (PIPEWIRE_NODE=brone-mic-raw4) @ 16000 Hz, 4-channel stream opened, publishing only raw channels [0, 1, 2, 3] -> /audio/mic_array_raw as 4 channel(s). Point gcc_phat_node at this (it already is, by default) -- but verify mic_array_radius_m/mic_start_angle_deg/mic_array_yaw_offset_deg on gcc_phat_node match your REAL measured geometry, not the simulation defaults."
+0.1918,1796026031.5056,INFO,robotis_controller,Successfully set control module: none
+0.1918,1796026031.5056,INFO,robotis_controller,Successfully set control module: head_control_module
+5.503,1796026036.8167,WARN,algo_gaze_node,>>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+42.7355,1796026074.0492,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 0.0 deg.
+42.8766,1796026074.1903,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+44.0681,1796026075.3819,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -124.3 deg.
+46.6073,1796026077.9211,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+73.8145,1796026105.1282,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 2368.91 ms
+76.0127,1796026107.3265,WARN,algo_gaze_node,>>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<
+77.0225,1796026108.3363,INFO,algo_gaze_node,--- Selesai Mengangguk (Kuat & Smooth) ---

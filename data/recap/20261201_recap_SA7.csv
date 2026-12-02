@@ -1,0 +1,6 @@
+run,test,cond,secs,dead,errors,gaze_cycles_per_s,fps_median,latency_ms_median,gaze_cpu_pct,mic_cpu_pct,doa_cpu_pct,brone_cpu_pct,brone_rss_mb,gaze_rss_mb,sys_cpu_pct,sys_mem_used_mb,cue_hz
+20261201_V_SA7duduk_t1,SA7,V,70,none,0,7.51,8.54,117.1,400.5,,,418.3,1337.9,1070.4,448.7,3734.9,
+20261201_AV_SA7duduk_t1,SA7,AV,70,none,0,5.97,6.67,149.9,345.2,2.3,3.6,369.8,1557.7,1130.9,399.1,3700.0,15.64
+20261201_V_SA7orang_t1,SA7,V,35,none,0,6.08,6.76,147.9,350.2,,,368.6,1389.8,1121.2,396.7,3783.9,
+20261201_V_SA7tutup_t1,SA7,V,300,none,0,7.38,8.6,116.3,393.3,,,410.4,1352.7,1083.1,436.5,3818.9,
+20261201_AV_SA7tutup_t1,SA7,AV,300,none,0,7.35,8.47,118.0,397.5,2.3,3.0,420.2,1517.5,1088.7,447.2,3906.2,15.63

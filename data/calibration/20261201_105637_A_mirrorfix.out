@@ -1,0 +1,20 @@
+
+Place the source at -90 deg (0=ahead, +right) and start sound; press Enter to record 12s ...   true   -90.0  measured   +92.1  std 102.8  conf 0.58  frames 7
+
+Place the source at -60 deg (0=ahead, +right) and start sound; press Enter to record 12s ...   only 2 usable frames -> skipped (louder source? closer? check is_speech/confidence)
+
+Place the source at -30 deg (0=ahead, +right) and start sound; press Enter to record 12s ...   true   -30.0  measured  -102.3  std  74.3  conf 0.55  frames 6
+
+Place the source at +0 deg (0=ahead, +right) and start sound; press Enter to record 12s ...   only 1 usable frames -> skipped (louder source? closer? check is_speech/confidence)
+
+Place the source at +30 deg (0=ahead, +right) and start sound; press Enter to record 12s ...   only 0 usable frames -> skipped (louder source? closer? check is_speech/confidence)
+
+Place the source at +60 deg (0=ahead, +right) and start sound; press Enter to record 12s ...   only 2 usable frames -> skipped (louder source? closer? check is_speech/confidence)
+
+Place the source at +90 deg (0=ahead, +right) and start sound; press Enter to record 12s ...   true   +90.0  measured   -97.4  std  61.1  conf 0.55  frames 5
+
+raw frames saved to /home/brone-ub/brone-gaze-repo/data/calibration/doa_calib_20261201_110216_A_mirrorfix.csv
+
+best fit: measured = +1 * true -153.0 deg (residual rms 52.6 deg)
+Set mic_array_yaw_offset_deg: +153.0 (was +0.0), keep mic_start_angle_deg: 0.0, restart gcc_phat_node, then re-run to verify (|error| well under 8 deg).
+WARNING: residual spread is large; the mapping is not consistent (noise, reflections, or too few/poor angles).

@@ -1,0 +1,9 @@
+
+/home/brone-ub/brone-gaze-repo/data/runs/20261201_AV_SA7duduk_t1/bag
+  gaze_metrics frames: 427  joint_states: 9047  audio_cue: 1177  rosout: 108
+  CSV in /home/brone-ub/brone-gaze-repo/data/runs/20261201_AV_SA7duduk_t1/csv
+  condition(s): ['None']
+  ToT (frame fraction, rough): 22.48%
+  mean FPS: 6.83   mean latency: 148.4 ms
+  frames with a switch_event: 0
+  /audio/cue: 124/1177 frames with is_speech

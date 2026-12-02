@@ -1,0 +1,8 @@
+run: 20261130_V_SA1_t1
+created: 2026-11-30T14:44:56+07:00
+host: brone-ub-NUC12WSHi7
+mode: LIVE, run_partA_auto.sh (base nodes already running, no init)
+test: SA1  condition: V  audio_mode: off  duration_s: 600
+gaze_args: --ros-args -p audio_mode:='off'
+topics: /experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout
+repo_commit: 0665421

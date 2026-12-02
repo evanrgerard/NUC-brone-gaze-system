@@ -1,0 +1,8 @@
+run: 20261130_AV_SA7_t1
+created: 2026-11-30T15:07:02+07:00
+host: brone-ub-NUC12WSHi7
+mode: LIVE, run_partA_auto.sh (base nodes already running, no init)
+test: SA7  condition: AV  audio_mode: fusion_search  duration_s: 70
+gaze_args: --ros-args -p audio_mode:='fusion_search' -p mic_mount:=body
+topics: /experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout
+repo_commit: 0665421

@@ -1,0 +1,103 @@
+[INFO] [1796094925.531006190] [algo_gaze_node]: Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+[INFO] [1796094925.531389394] [algo_gaze_node]: Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+[INFO] [1796094925.556949088] [algo_gaze_node]: Setup Kamera Brio Selesai.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[INFO] [1796094925.647585177] [algo_gaze_node]: [AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=15.0 deg
+[INFO] [1796094925.648924257] [algo_gaze_node]: [TALK] talk_sync=False, lock_target=True, publish_target_bearing=True
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1796094925.671637    6200 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796094925.694971    6200 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796094925.696494    6205 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796094925.697732    6203 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796094925.697803    6207 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796094925.709532    6205 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796094925.713679    6207 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1796094925.713746    6203 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[INFO] [1796094925.852730423] [algo_gaze_node]: SYNC OK (C++ Module): Start from Pan=0.45, Tilt=0.33
+[INFO] [1796094925.856660558] [algo_gaze_node]: SUKSES: Head Module C++ Aktif.
+W0000 00:00:1796094926.107736    6214 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+[INFO] [1796094929.379505796] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 13.7 deg.
+[INFO] [1796094929.891945281] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094930.057834492] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 3926.87 ms
+[INFO] [1796094930.408810816] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[WARN] [1796094933.059358160] [algo_gaze_node]: >>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+[INFO] [1796094935.455826883] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 9324.75 ms
+[INFO] [1796094937.128231538] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796094941.160833367] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+[INFO] [1796094941.482909282] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094941.987763259] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -118.3 deg.
+[INFO] [1796094942.147698446] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094942.492727869] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+[INFO] [1796094942.998019557] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 16866.80 ms
+[INFO] [1796094942.998845341] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094943.321379484] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796094943.322313127] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -8.3 deg.
+[INFO] [1796094943.496412730] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094948.626881414] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 22495.89 ms
+[INFO] [1796094948.788980335] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796094948.952067977] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 22820.96 ms
+[INFO] [1796094949.117662678] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+[INFO] [1796094949.295149192] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094949.618025251] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -124.3 deg.
+[INFO] [1796094950.126720072] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[WARN] [1796094950.952728116] [algo_gaze_node]: >>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<
+[INFO] [1796094951.077661136] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -128.3 deg.
+[INFO] [1796094951.974391805] [algo_gaze_node]: --- Selesai Mengangguk (Kuat & Smooth) ---
+[INFO] [1796094952.187206410] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796094952.187930848] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094952.676409619] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 33.7 deg.
+[INFO] [1796094952.862462738] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094953.200408847] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+[INFO] [1796094953.677559589] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094954.014778149] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 27883.75 ms
+[INFO] [1796094954.529002275] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796094954.529741299] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -102.3 deg.
+[INFO] [1796094954.683948287] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094957.181369782] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 31050.39 ms
+[INFO] [1796094958.349678838] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796094959.175281770] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 33044.12 ms
+[INFO] [1796094959.522388164] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 37.7 deg.
+[INFO] [1796094959.682545454] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094960.359853849] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796094960.360575144] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 37.7 deg.
+[INFO] [1796094960.516998144] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094961.560737553] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 55.7 deg.
+[INFO] [1796094962.062943535] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094962.392905301] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 43.7 deg.
+[INFO] [1796094962.550520186] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094965.554780045] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 23.7 deg.
+[INFO] [1796094965.729814764] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094966.229817912] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 23.7 deg.
+[INFO] [1796094966.391629336] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094969.490090373] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+[INFO] [1796094969.833276249] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094969.982397354] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 17.7 deg.
+[INFO] [1796094970.309352270] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094970.498993216] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 33.7 deg.
+[INFO] [1796094970.995541272] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094971.333250249] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 9.7 deg.
+[INFO] [1796094971.492792243] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094974.831705008] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 27.7 deg.
+[INFO] [1796094974.989046298] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094977.858973593] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 51727.89 ms
+[INFO] [1796094983.693152467] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796094984.358959664] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 58227.66 ms
+[INFO] [1796094985.020113997] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -116.3 deg.
+[INFO] [1796094985.184103117] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094985.848826849] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796094989.518981600] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -118.3 deg.
+[INFO] [1796094989.682868219] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094991.223316131] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -116.3 deg.
+[INFO] [1796094991.385971241] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094991.889857194] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -122.3 deg.
+[INFO] [1796094992.053457080] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094992.889605117] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -116.3 deg.
+[INFO] [1796094993.058199024] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094994.891609300] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 33.7 deg.
+[INFO] [1796094995.258422641] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094996.181210842] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 70052.74 ms
+[INFO] [1796094996.363063885] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di -118.3 deg.
+[INFO] [1796094996.521027494] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+[INFO] [1796094997.861318452] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1796095000.449670228] [algo_gaze_node]: [AUDIO SEARCH] Menoleh ke suara di 45.7 deg.
+[INFO] [1796095000.718389620] [algo_gaze_node]: [AUDIO SEARCH] Selesai -> kembali ke tracking normal.

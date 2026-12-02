@@ -1,0 +1,32 @@
+recording to data/baseline/idle_resources.csv every 1s; Ctrl+C to stop
+  t=    10s  brone    0.0%     0.0MB | 
+  t=    20s  brone    0.0%     0.0MB | 
+  t=    30s  brone    0.0%     0.0MB | 
+  t=    41s  brone    0.0%     0.0MB | 
+  t=    51s  brone    0.0%     0.0MB | 
+  t=    61s  brone    0.0%     0.0MB | 
+  t=    71s  brone    0.0%     0.0MB | 
+  t=    81s  brone    0.0%     0.0MB | 
+  t=    91s  brone    0.0%     0.0MB | 
+  t=   102s  brone    0.0%     0.0MB | 
+  t=   112s  brone    0.0%     0.0MB | 
+  t=   122s  brone    0.0%     0.0MB | 
+  t=   132s  brone    0.0%     0.0MB | 
+  t=   142s  brone    0.0%     0.0MB | 
+  t=   152s  brone    0.0%     0.0MB | 
+  t=   162s  brone    0.0%     0.0MB | 
+  t=   173s  brone    0.0%     0.0MB | 
+  t=   183s  brone    0.0%     0.0MB | 
+  t=   193s  brone    0.0%     0.0MB | 
+  t=   203s  brone    0.0%     0.0MB | 
+  t=   213s  brone    0.0%     0.0MB | 
+  t=   223s  brone    0.0%     0.0MB | 
+  t=   233s  brone    0.0%     0.0MB | 
+  t=   244s  brone    0.0%     0.0MB | 
+  t=   254s  brone    0.0%     0.0MB | 
+  t=   264s  brone    0.0%     0.0MB | 
+  t=   274s  brone    0.0%     0.0MB | 
+  t=   284s  brone    0.0%     0.0MB | 
+  t=   294s  brone    0.0%     0.0MB | 
+stopped: 296 samples in data/baseline/idle_resources.csv
+IDLE_DONE
