@@ -1,0 +1,16 @@
+[17:47:51] Scenario S3, 3 trial(s) x [V AV], log: /home/brone-ub/brone-gaze-repo/data/auto_logs/20261203_174751_S3.log
+total 60.0 s, audio: no (people, prompted)
+     5.0  B mulai      prompt
+    11.0  B selesai    prompt
+    25.0  B mulai      prompt
+    31.0  B selesai    prompt
+    45.0  B mulai      prompt
+    51.0  B selesai    prompt
+[17:47:53] mic RMS: 0.003304655198007822
+[17:47:53] sudo password (asked once, needed for op3_manager):
+[17:48:41] Starting op3_manager ...
+[17:48:49]   op3_manager up
+[17:48:49] Starting state_machine_node ...
+[17:48:54]   state machine ready
+[17:48:54] Sending init: ROBOT BERDIRI SEKARANG (action page 5), jauhkan tangan ...
+[17:49:03]   robot standing
