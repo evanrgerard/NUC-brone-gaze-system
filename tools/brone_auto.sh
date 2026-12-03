@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# DEFAULT TANPA BERDIRI (3 Des 2026): "init" TIDAK dikirim kecuali --berdiri diberikan.
+#   Tanpa init op3_manager tidak menggerakkan servo: kepala diam, robot tetap duduk.
 # ONE command for a whole evaluation of one scenario, no operator needed.
 #
 #   brone_auto.sh <timeline.csv> [--trials N] [--conds "V AV-NS AV"] [--sink SINK]
@@ -58,7 +60,7 @@ SINK=""
 EYES=0
 TALK=0
 COOLDOWN=10
-DO_INIT=1
+DO_INIT=0   # default: robot TIDAK berdiri. Hanya --berdiri yang mengirim init.
 HYST_DELTA=""
 HYST_HOLD=""
 DWELL=""
@@ -74,6 +76,7 @@ while [[ $# -gt 0 ]]; do
     --talk)     TALK=1; shift ;;
     --cooldown) COOLDOWN="${2:?}"; shift 2 ;;
     --no-init)  DO_INIT=0; shift ;;
+    --berdiri)  DO_INIT=1; shift ;;   # opt-in eksplisit: robot BERDIRI (action page 5)
     --audio-conf) ACONF="${2:?--audio-conf needs C}"; shift 2 ;;
     --dwell)    DWELL="${2:?--dwell needs SEC}"; shift 2 ;;
     --sweep)    SWEEP="${2:?--sweep needs DEG}"; shift 2 ;;
@@ -172,6 +175,7 @@ fi
 avail_gb=$(df -BG --output=avail "$REPO_DIR" | tail -1 | tr -dc '0-9')
 if (( avail_gb < 3 )); then die "only ${avail_gb} GB free disk"; fi
 if [[ "$NEED_AUDIO" == 1 ]]; then
+  bash "$TOOLS_DIR/fix_audio_profile.sh" || die "fix_audio_profile gagal: profil XVF atau node brone-mic-raw4 tidak bisa dipulihkan"
   rms=$(PIPEWIRE_NODE=brone-mic-raw4 timeout 10 python3 -c "import sounddevice as sd, numpy as np; d=sd.rec(16000,16000,4,device='pipewire'); sd.wait(); print(float(np.sqrt((d**2).mean())))" 2>/dev/null || echo 0)
   say "mic RMS: $rms"
   python3 -c "import sys; sys.exit(0 if float('$rms') > 1e-5 else 1)" \
@@ -314,6 +318,8 @@ if [[ "$DO_INIT" == 1 ]]; then
     say "  (no movement_done within 30 s, continuing)"
   fi
   sleep 2
+else
+  say "init TIDAK dikirim: robot tetap duduk, servo tidak digerakkan (pakai --berdiri untuk berdiri)."
 fi
 
 say "Starting camera ..."

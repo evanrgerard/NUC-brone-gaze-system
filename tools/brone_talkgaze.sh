@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# DEFAULT TANPA BERDIRI (3 Des 2026): "init" TIDAK dikirim kecuali --berdiri diberikan.
+#   Tanpa init op3_manager tidak menggerakkan servo: kepala diam, robot tetap duduk.
 # ONE command to run BRONE as one system: talk (brone-talk.service) + gaze.
 # This is the USE mode (demo / daily run). For evaluation runs use
 # brone_session.sh or brone_auto.sh; they record rosbags, this does not.
@@ -42,7 +44,7 @@ BEAM=""
 EYES=0
 CONTEXT=0
 CONTEXT_FILE="${CONTEXT_FILE:-/run/user/$(id -u)/brone/gaze_context.json}"
-DO_INIT=1
+DO_INIT=0   # default: robot TIDAK berdiri. Hanya --berdiri yang mengirim init.
 CHECK_ONLY=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -54,6 +56,7 @@ while [[ $# -gt 0 ]]; do
     --eyes-pan) EYES=pan; shift ;;
     --context)  CONTEXT=1; shift ;;
     --no-init)  DO_INIT=0; shift ;;
+    --berdiri)  DO_INIT=1; shift ;;   # opt-in eksplisit: robot BERDIRI (action page 5)
     --check)    CHECK_ONLY=1; shift ;;
     -h|--help)  sed -n '2,40p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;

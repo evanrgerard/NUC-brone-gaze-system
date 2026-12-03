@@ -223,6 +223,7 @@ if [[ "$TALK" == 1 ]]; then
   tmux send-keys -t "$SESSION:check" "systemctl --user show $TALK_SERVICE -p Environment | tr ' ' '\\n' | grep -E 'BRONE_(AUDIO_INPUT|INPUT_)'; echo default-sink: \$(pactl get-default-sink)" C-m
 fi
 if [[ "$AUDIO" == 1 ]]; then
+  tmux send-keys -t "$SESSION:check" "bash $TOOLS_DIR/fix_audio_profile.sh" C-m
   tmux send-keys -t "$SESSION:check" "PIPEWIRE_NODE=brone-mic-raw4 timeout 10 python3 -c \"import sounddevice as sd, numpy as np; d=sd.rec(32000,16000,4,device='pipewire'); sd.wait(); print('rms per channel:', np.sqrt((d**2).mean(0)))\"" C-m
 fi
 

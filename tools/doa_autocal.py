@@ -196,6 +196,13 @@ def main():
                  'pkill -f gcc_phat_node), lalu jalankan lagi.')
 
     os.makedirs(CAL_DIR, exist_ok=True)
+    fix_script = os.path.join(HERE, 'fix_audio_profile.sh')
+    if os.path.isfile(fix_script):
+        say('Memastikan profil audio XVF dan node brone-mic-raw4 ...')
+        rc = subprocess.call(['bash', fix_script])
+        if rc != 0:
+            sys.exit('GAGAL: fix_audio_profile.sh tidak berhasil (profil XVF / node brone-mic-raw4). '
+                     'Perbaiki dulu sebelum kalibrasi.')
     ts = time.strftime('%Y%m%d_%H%M%S')
     sys.stdout = Tee(os.path.join(CAL_DIR, f'{ts}_autocal.txt'))
     backup = f'{YAML}.pre_autocal_{ts}'
