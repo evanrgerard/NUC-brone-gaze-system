@@ -1,0 +1,9 @@
+[17:15:00] Scenario S1, 1 trial(s) x [V], log: /home/brone-ub/brone-gaze-repo/data/auto_logs/20261125_171500_S1.log
+total 60.0 s, audio: no (people, prompted)
+     5.0  A mulai      prompt
+    15.0  A selesai    prompt
+    25.0  A mulai      prompt
+    35.0  A selesai    prompt
+    45.0  A mulai      prompt
+    55.0  A selesai    prompt
+[17:15:01] sudo password (asked once, needed for op3_manager):

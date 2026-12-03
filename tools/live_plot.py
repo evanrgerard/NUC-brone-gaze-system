@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Live 3-panel view of what the gaze node is doing (run it ON the NUC desktop).
+"""Live view (camera, top view, 3 time panels) of what the gaze node is doing (run it ON the NUC desktop).
 
     source /opt/ros/jazzy/setup.bash; source ~/robotis_ws/install/setup.bash
-    python3 tools/live_plot.py [--window 60] [--hz 10]
+    ~/ros_venv/bin/python3 tools/live_plot.py [--window 60] [--hz 10] [--camera TOPIC|none]
+
+    (system python3 on the NUC cannot import matplotlib: ~/.local numpy 2.x vs the
+    system matplotlib; the gaze node's ~/ros_venv has matching matplotlib/numpy.)
 
 Panels (rolling, last --window seconds):
   1. Head direction (deg)    /robotis/present_joint_states  (= -deg(head_pan):
@@ -11,6 +14,14 @@ Panels (rolling, last --window seconds):
   2. Face detected (ya/tidak) /experiment/gaze_metrics participants
   3. DoA (deg)               /audio/cue direction_deg while is_speech
 Blue bands = speech detected by the VAD (/audio/cue is_speech).
+Top view (bottom-left): the robot seen from above, facing UP. Orange arrow = where
+the head points, orange wedge = camera field of view (±39°), blue arrow = latest
+speech direction (DoA, shown for 1 s). Angles: 0° = front, − = robot's LEFT
+(your right when you face the robot), + = robot's RIGHT, ±180° = behind.
+Left: live camera, default /gaze_model/annotated_image (the gaze node's view with
+person boxes, TARGET label and FIS score); --camera /image_raw for the raw
+camera, --camera none to hide it. Images are subscribed BEST_EFFORT, depth 1:
+a RELIABLE image subscriber stalled the gaze node's publisher in testing.
 
 /experiment/gaze_metrics (faces, search) is only published after the trigger;
 head and DoA show immediately. Keys: space = pause/resume, s = save PNG to
@@ -30,7 +41,10 @@ from matplotlib.animation import FuncAnimation
 import rclpy
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
-from rclpy.qos import qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from sensor_msgs.msg import Image
+import numpy as np
+import matplotlib.gridspec as gridspec
 from sensor_msgs.msg import JointState
 from std_msgs.msg import String
 
@@ -43,8 +57,9 @@ HEAD, SPEECH, FACE, SEARCH, DOA = '#f47230', '#257de0', '#00b894', '#1f1f1f', '#
 
 
 class Collector(Node):
-    def __init__(self, keep):
+    def __init__(self, keep, camera):
         super().__init__('live_plot')
+        self.image = None
         self.t0 = time.time()
         self.lock = threading.Lock()
         n = int(keep * 150)
@@ -56,6 +71,10 @@ class Collector(Node):
         self._searching = False
         self.create_subscription(JointState, '/robotis/present_joint_states', self.on_joint, 10)
         self.create_subscription(String, '/experiment/gaze_metrics', self.on_metrics, 10)
+        if camera and camera != 'none':
+            qos = QoSProfile(depth=1, reliability=ReliabilityPolicy.BEST_EFFORT,
+                             durability=DurabilityPolicy.VOLATILE)
+            self.create_subscription(Image, camera, self.on_image, qos)
         if AudioCue is not None:
             self.create_subscription(AudioCue, '/audio/cue', self.on_cue, 10)
         else:
@@ -63,6 +82,25 @@ class Collector(Node):
 
     def now(self):
         return time.time() - self.t0
+
+    def on_image(self, m):
+        try:
+            buf = np.frombuffer(m.data, dtype=np.uint8).reshape(m.height, m.step)
+            if m.encoding in ('bgr8', 'rgb8'):
+                img = buf[:, :m.width * 3].reshape(m.height, m.width, 3)
+                img = img[:, :, ::-1] if m.encoding == 'bgr8' else img
+            elif m.encoding == 'mono8':
+                img = np.repeat(buf[:, :m.width, None], 3, axis=2)
+            elif m.encoding in ('yuv422_yuy2', 'yuyv'):  # usb_cam raw: show luma only
+                img = np.repeat(buf[:, :m.width * 2:2, None], 3, axis=2)
+            else:
+                return
+            if img.shape[1] > 640:  # keep drawing cheap
+                k = int(np.ceil(img.shape[1] / 640)); img = img[::k, ::k]
+            with self.lock:
+                self.image = np.ascontiguousarray(img)
+        except ValueError:
+            pass
 
     def on_joint(self, m):
         if 'head_pan' in m.name:
@@ -91,7 +129,8 @@ class Collector(Node):
 
     def snapshot(self):
         with self.lock:
-            return (list(self.head), list(self.face), list(self.search), list(self.doa), list(self.speech))
+            return (list(self.head), list(self.face), list(self.search), list(self.doa), list(self.speech),
+                    self.image)
 
 
 def bands(samples, t_lo):
@@ -111,18 +150,52 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--window', type=float, default=60.0)
     ap.add_argument('--hz', type=float, default=10.0)
+    ap.add_argument('--camera', default='/gaze_model/annotated_image',
+                    help="image topic for the left panel, or 'none'")
     a = ap.parse_args()
 
     rclpy.init()
-    node = Collector(a.window)
+    node = Collector(a.window, a.camera)
     ex = MultiThreadedExecutor(num_threads=2)
     ex.add_node(node)
     threading.Thread(target=ex.spin, daemon=True).start()
 
     plt.rcParams.update({'axes.grid': True, 'grid.color': '#e3e3e3', 'axes.spines.top': False,
                          'axes.spines.right': False, 'font.size': 10})
-    fig, (ax1, ax2, ax3) = plt.subplots(3, 1, figsize=(11, 6.5), sharex=True,
-                                        gridspec_kw={'height_ratios': [2.2, 1, 1.4]})
+    cam = a.camera and a.camera != 'none'
+    fig = plt.figure(figsize=(16, 8 if cam else 6.5))
+    outer = gridspec.GridSpec(1, 2, width_ratios=[1, 1.45] if cam else [0.6, 1.45], wspace=0.14, figure=fig)
+    right = gridspec.GridSpecFromSubplotSpec(3, 1, subplot_spec=outer[0, 1],
+                                             height_ratios=[2.2, 1, 1.4], hspace=0.12)
+    left = gridspec.GridSpecFromSubplotSpec(3 if cam else 2, 1, subplot_spec=outer[0, 0],
+                                            height_ratios=[1, 1.25, 0.32] if cam else [1, 0.32], hspace=0.42)
+    ax1 = fig.add_subplot(right[0]); ax2 = fig.add_subplot(right[1], sharex=ax1); ax3 = fig.add_subplot(right[2], sharex=ax1)
+    axc = None; im_art = None
+    # top view of the robot: 0 deg up, clockwise positive (= robot's right)
+    axp = fig.add_subplot(left[1 if cam else 0], projection='polar')
+    axp.set_theta_zero_location('N'); axp.set_theta_direction(-1)
+    axp.set_thetagrids([0, 45, 90, 135, 180, 225, 270, 315],
+                       ['0°\ndepan', '+45°', '+90°\nKANAN robot', '+135°', '±180°\nbelakang', '−135°',
+                        '−90°\nKIRI robot', '−45°'], fontsize=8)
+    axp.set_ylim(0, 1.25); axp.set_yticks([]); axp.grid(color='#e3e3e3')
+    axp.scatter([0], [0], s=900, color='#d9d9d9', edgecolor='#5c5c5c', zorder=3)
+    axp.text(0, 0, 'robot', ha='center', va='center', fontsize=8, zorder=4)
+    (l_dir,) = axp.plot([], [], color=HEAD, lw=3, solid_capstyle='round', label='arah kepala', zorder=5)
+    (l_doa,) = axp.plot([], [], color=DOA, lw=2.5, ls='--', label='arah suara (DoA)', zorder=5)
+    (p_doa2,) = axp.plot([], [], 'o', color=DOA, ms=8, zorder=6)
+    axp.fill_between([], [], color=HEAD, alpha=0.15, label='pandangan kamera ±39°')
+    axp.set_title('Dilihat dari atas · robot menghadap ke atas', fontsize=9, color='#1f1f1f', pad=12)
+    # text strip under the top view: current direction, legend, meaning of +/-
+    axt = fig.add_subplot(left[2 if cam else 1]); axt.set_axis_off()
+    t_dir = axt.text(0.5, 0.95, '', transform=axt.transAxes, ha='center', va='top', fontsize=9.5, fontweight='bold')
+    axt.legend(*axp.get_legend_handles_labels(), loc='center', bbox_to_anchor=(0.5, 0.45), ncol=3, fontsize=8,
+               frameon=False, handlelength=1.6, columnspacing=1.0)
+    axt.text(0.5, 0.0, '− = kiri robot (kananmu bila berhadapan dengan robot)   ·   + = kanan robot',
+             transform=axt.transAxes, ha='center', va='bottom', fontsize=8, color='#5c5c5c')
+    if cam:
+        axc = fig.add_subplot(left[0]); axc.set_axis_off(); axc.set_title(a.camera, fontsize=9, color='#5c5c5c')
+        im_art = axc.imshow(np.zeros((240, 320, 3), dtype=np.uint8))
+        axc.text(0.5, 0.5, 'menunggu gambar ...', transform=axc.transAxes, ha='center', color='#9c9c9c')
     fig.canvas.manager.set_window_title('BRONE live gaze')
     (l_head,) = ax1.plot([], [], color=HEAD, lw=2)
     (p_search,) = ax1.plot([], [], ls='none', marker='o', ms=7, color=SEARCH, label='menoleh ke suara (audio search)')
@@ -136,13 +209,38 @@ def main():
     ax3.set_ylim(-180, 180); ax3.set_yticks([-180, -90, 0, 90, 180]); ax3.set_ylabel('DoA (deg)')
     ax3.set_xlabel('waktu (s)')
     status = fig.text(0.01, 0.005, '', fontsize=9, color='#5c5c5c')
-    state = {'paused': False, 'patches': []}
+    state = {'paused': False, 'patches': [], 'wedge': None}
 
     def update(_):
         if state['paused']:
             return
-        head, face, search, doa, speech = node.snapshot()
+        head, face, search, doa, speech, image = node.snapshot()
+        if im_art is not None and image is not None:
+            if im_art.get_array().shape != image.shape:
+                im_art.set_extent((0, image.shape[1], image.shape[0], 0)); axc.set_xlim(0, image.shape[1]); axc.set_ylim(image.shape[0], 0)
+            for t in list(axc.texts):  # drop the 'waiting' note once a frame arrived
+                t.remove()
+            im_art.set_data(image)
         t1 = node.now(); t0 = max(0.0, t1 - a.window)
+        # top view: head arrow, camera wedge, latest DoA (only if speech in the last 1 s)
+        if state['wedge'] is not None:
+            state['wedge'].remove(); state['wedge'] = None
+        txt = []
+        if head:
+            hd = head[-1][1]; th = math.radians(hd)
+            l_dir.set_data([th, th], [0, 1.0])
+            ws = np.radians(np.linspace(hd - 39, hd + 39, 40))
+            state['wedge'] = axp.fill_between(ws, 0, 1.0, color=HEAD, alpha=0.15, lw=0)
+            side = 'depan' if abs(hd) < 3 else ('KIRI robot' if hd < 0 else 'KANAN robot')
+            txt.append(f'kepala {hd:+.1f}° ({side})')
+        if doa and t1 - doa[-1][0] <= 1.0:
+            dd = doa[-1][1]; td = math.radians(dd)
+            l_doa.set_data([td, td], [0, 1.15]); p_doa2.set_data([td], [1.15])
+            txt.append(f'suara {dd:+.0f}°')
+        else:
+            l_doa.set_data([], []); p_doa2.set_data([], [])
+            txt.append('suara: –')
+        t_dir.set_text('   ·   '.join(txt))
         for p in state['patches']:
             p.remove()
         state['patches'] = [ax.axvspan(s, e, color=SPEECH, alpha=0.12, lw=0)
@@ -179,7 +277,7 @@ def main():
     fig.canvas.mpl_connect('key_press_event', on_key)
 
     anim = FuncAnimation(fig, update, interval=int(1000 / a.hz), cache_frame_data=False)  # noqa: F841
-    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.95, bottom=0.08)
     try:
         plt.show()
     finally:

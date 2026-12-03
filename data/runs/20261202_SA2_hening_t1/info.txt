@@ -1,0 +1,4 @@
+run: 20261202_SA2_hening_t1
+created: 2026-12-02T13:42:00+07:00
+test: SA2 N0 hening (ruangan kosong), 300 s, robot duduk tanpa init
+repo_commit: 6014372

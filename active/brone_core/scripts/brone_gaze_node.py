@@ -36,6 +36,9 @@ from head_motion import HeadMotion, PoseHistory, offset_angle, vfov_from_hfov
 # Modul pure-Python di folder yang sama; diinstall lewat CMakeLists.
 from target_selector import TargetSelector
 
+# [SEARCH] Pencarian suara dengan arah terkunci + dwell (opsional, default mati).
+from audio_search import AudioSearch
+
 # --- [AUDIO] Optional audio cue message (package: audio_gaze_msgs) ---
 # If audio_gaze_msgs is not built on this machine, the node still starts and
 # runs exactly as the visual-only Baseline.
@@ -164,6 +167,12 @@ class FuzzyGazeNode(Node):
         self.tilt_center = 0.0  # Akan diisi saat sinkronisasi dari motor
         self.tilt_range_up = 0.35   # Dilonggarkan agar robot BISA melihat wajah pengguna (sekitar 20 derajat)
         self.tilt_range_down = 0.8  # Sangat longgar: Robot bebas menunduk ke bawah
+        # Batas menoleh (pan) absolut, kiri = kanan. Dulu tetap 1.4 rad (80.2 deg).
+        # Modul C++ op3_head_control_module memotong lagi di max_angle_ head_pan
+        # (diubah 85 -> 90 deg di robotis_ws supaya 90 benar-benar tercapai).
+        from rcl_interfaces.msg import ParameterDescriptor as _PD
+        self.declare_parameter('pan_limit_deg', 90.0, _PD(dynamic_typing=True))
+        self.pan_limit = math.radians(float(self.get_parameter('pan_limit_deg').value))
 
         # Input Smoothing
         self.prev_norm_x = 0.0
@@ -250,13 +259,45 @@ class FuzzyGazeNode(Node):
         self.declare_parameter('mic_mount', 'body')
         self.declare_parameter('camera_hfov_deg', 78.0)  # MEASURE the real horizontal FOV
         self.declare_parameter('audio_match_tolerance_deg', 15.0)
+        # [CONF] gcc_phat_node tetap mengirim is_speech=true saat keyakinan arah
+        #   < min_doa_confidence, tetapi dengan ARAH TERAKHIR yang baik (bukan arah
+        #   frame ini). 0.0 (default) = perilaku lama: cue itu tetap dipakai.
+        #   > 0 -> cue dengan confidence di bawah nilai ini diabaikan (tidak
+        #   dicocokkan, tidak memicu pencarian). Samakan dengan min_doa_confidence
+        #   di real_audio_params.yaml (0.3) supaya arah "warisan" tidak dipakai.
+        self.declare_parameter('audio_min_confidence', 0.0, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter('audio_cue_timeout_sec', 0.5)
         self.declare_parameter('audio_search_gain', 0.08)
+        # [SEARCH] audio_search_dwell_sec = 0 (default) -> perilaku lama: kepala
+        #   mengikuti cue tiap frame dan berhenti saat cue basi. > 0 -> arah suara
+        #   DIKUNCI; kepala menuju ke sana (cue baru/jeda bicara diabaikan), lalu
+        #   diam dwell_sec detik menunggu orang dalam audio_match_tolerance_deg.
+        #   Orang ketemu -> tracking biasa. Waktu habis -> mendengarkan lagi.
+        #   Sampai = |kepala - arah| <= arrive_tol_deg, atau turn_timeout_sec habis.
+        self.declare_parameter('audio_search_dwell_sec', 0.0, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter('audio_search_turn_timeout_sec', 10.0, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter('audio_search_arrive_tol_deg', 5.0, ParameterDescriptor(dynamic_typing=True))
+        # [SEARCH] Menunggu berbasis SUDUT: > 0 -> setelah sampai, kepala menyapu
+        #   lock-S -> lock+S -> lock lalu selesai (dwell_sec tidak dipakai).
+        self.declare_parameter('audio_search_sweep_deg', 0.0, ParameterDescriptor(dynamic_typing=True))
+        # [SEARCH] Interupsi (hanya berlaku bila pencarian terkunci aktif):
+        #   interrupt_speaker: orang terlihat yang suaranya cocok, jauh dari arah
+        #     kunci -> pencarian dilepas, FIS/tracking biasa yang memilih.
+        #   relock_deg/sec: suara tak-cocok dari arah lain (> relock_deg dari
+        #     arah kunci) selama relock_sec -> kunci arah baru. relock_deg=0 -> mati.
+        self.declare_parameter('audio_search_interrupt_speaker', True)
+        self.declare_parameter('audio_search_relock_deg', 30.0, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter('audio_search_relock_sec', 0.5, ParameterDescriptor(dynamic_typing=True))
 
         self.audio_mode = self.get_parameter('audio_mode').value
         self.mic_mount = self.get_parameter('mic_mount').value
         self.camera_hfov_deg = self.get_parameter('camera_hfov_deg').value
         self.audio_match_tolerance_deg = self.get_parameter('audio_match_tolerance_deg').value
+        self.audio_min_confidence = float(self.get_parameter('audio_min_confidence').value)
+        self.audio_low_conf_dropped = 0   # [CONF] jumlah cue bicara yang diabaikan
+        if self.audio_min_confidence > 0 and self.audio_mode != 'off':
+            self.get_logger().info(
+                f'[CONF] Cue suara dengan confidence < {self.audio_min_confidence:.2f} diabaikan.')
         self.audio_cue_timeout_sec = self.get_parameter('audio_cue_timeout_sec').value
         self.audio_search_gain = self.get_parameter('audio_search_gain').value
 
@@ -273,6 +314,25 @@ class FuzzyGazeNode(Node):
         self.latest_audio_cue = None
         self.latest_audio_cue_time = 0.0
         self.audio_search_active = False
+        self.audio_search = AudioSearch(
+            dwell_sec=self.get_parameter('audio_search_dwell_sec').value,
+            turn_timeout_sec=self.get_parameter('audio_search_turn_timeout_sec').value,
+            arrive_tol_deg=self.get_parameter('audio_search_arrive_tol_deg').value,
+            match_tol_deg=self.audio_match_tolerance_deg,
+            max_az_deg=math.degrees(self.pan_limit),
+            sweep_deg=self.get_parameter('audio_search_sweep_deg').value,
+            interrupt_speaker=self.get_parameter('audio_search_interrupt_speaker').value,
+            relock_deg=self.get_parameter('audio_search_relock_deg').value,
+            relock_sec=self.get_parameter('audio_search_relock_sec').value)
+        if self.audio_search.enabled and self.audio_mode == 'fusion_search':
+            a = self.audio_search
+            wait = (f'sapuan +-{a.sweep_deg:.0f} deg' if a.sweep_deg > 0
+                    else f'dwell {a.dwell_sec:.2f} s')
+            self.get_logger().info(
+                f'[SEARCH] Arah terkunci: {wait}, turn timeout {a.turn_timeout_sec:.1f} s, '
+                f'toleransi sampai {a.arrive_tol_deg:.1f} deg; interupsi: pembicara terlihat '
+                f'{"ON" if a.interrupt_speaker else "OFF"}, kunci ulang '
+                + (f'> {a.relock_deg:.0f} deg selama {a.relock_sec:.1f} s.' if a.relock_deg > 0 else 'OFF.'))
 
         if self.audio_mode != 'off':
             self.audio_sub = self.create_subscription(
@@ -451,6 +511,10 @@ class FuzzyGazeNode(Node):
         if not self.latest_audio_cue.is_speech:
             return None
         if time.time() - self.latest_audio_cue_time > self.audio_cue_timeout_sec:
+            return None
+        if self.latest_audio_cue.confidence < self.audio_min_confidence:
+            # [CONF] arah frame ini tidak dipercaya (arahnya hanya warisan)
+            self.audio_low_conf_dropped += 1
             return None
         if self.talk_speaking_now():
             # [TALK] Robot sedang bicara: suara ini hampir pasti speaker sendiri.
@@ -858,7 +922,9 @@ class FuzzyGazeNode(Node):
                     self.prev_norm_x, self.prev_norm_y = smooth_x, smooth_y
 
                     self.publish_coordinates(smooth_x, smooth_y, 0.0, msg.header)
-                    if self.motion is None:
+                    if self.audio_search.locked:
+                        pass  # [SEARCH] kepala sedang dikunci ke arah suara
+                    elif self.motion is None:
                         self.track_face_smooth(smooth_x, smooth_y)
                     else:
                         self.set_goal_from_face(smooth_x, smooth_y, msg.header.stamp)
@@ -875,7 +941,38 @@ class FuzzyGazeNode(Node):
             and active_audio_cue is not None
             and not audio_matched_any_person
         )
-        if should_search:
+        if self.audio_search.enabled and self.audio_mode == 'fusion_search':
+            # [SEARCH] versi arah terkunci + dwell. Semua sudut ke kerangka badan.
+            head_az = self.head_azimuth_deg()
+            to_body = 0.0 if self.mic_mount == 'body' else head_az
+            cue_deg = active_audio_cue.direction_deg + to_body if should_search else None
+            prev_lock = self.audio_search.lock_deg
+            lock = self.audio_search.update(
+                time.time(), cue_deg,
+                [p['azimuth_deg'] + to_body for p in detected_people], head_az,
+                [p['azimuth_deg'] + to_body for p in detected_people
+                 if p['cues'].get('audio_speech')])
+            for ev in self.audio_search.events:
+                ref = self.audio_search.last_lock_deg
+                wait = (f'menyapu +-{self.audio_search.sweep_deg:.0f} deg'
+                        if self.audio_search.sweep_deg > 0
+                        else f'menunggu orang {self.audio_search.dwell_sec:.2f} s')
+                self.get_logger().info({
+                    'lock': f'[SEARCH] Suara di {ref:.1f} deg -> arah dikunci, menoleh.',
+                    'relock': f'[SEARCH] Suara lain di {ref:.1f} deg (kunci lama '
+                              f'{prev_lock if prev_lock is not None else float("nan"):.1f}) -> kunci ulang.',
+                    'speaker': f'[SEARCH] Pembicara sudah terlihat di kamera -> pencarian ke '
+                               f'{ref:.1f} deg dilepas, tracking biasa.',
+                    'arrive': f'[SEARCH] Sampai di {ref:.1f} deg -> {wait}.',
+                    'turn_timeout': f'[SEARCH] Belum sampai di {ref:.1f} deg setelah '
+                                    f'{self.audio_search.turn_timeout_sec:.1f} s -> mulai menunggu.',
+                    'found': f'[SEARCH] Orang ditemukan di dekat {ref:.1f} deg -> tracking biasa.',
+                    'timeout': f'[SEARCH] Tidak ada orang di {ref:.1f} deg -> mendengarkan lagi.',
+                }[ev])
+            self.audio_search_active = lock is not None
+            if lock is not None:
+                self.pan_search_toward_audio(lock, body_frame=True)
+        elif should_search:
             if not self.audio_search_active:
                 self.get_logger().info(
                     f'[AUDIO SEARCH] Menoleh ke suara di {active_audio_cue.direction_deg:.1f} deg.')
@@ -911,10 +1008,19 @@ class FuzzyGazeNode(Node):
                 "mic_mount": self.mic_mount,
                 "audio_active": active_audio_cue is not None,
                 "audio_direction_deg": round(active_audio_cue.direction_deg, 1) if active_audio_cue is not None else None,
+                "audio_min_confidence": self.audio_min_confidence,
+                "audio_low_conf_dropped": self.audio_low_conf_dropped,
                 "audio_matched_any": audio_matched_any_person,
                 "audio_n_matched": audio_n_matched,
                 "audio_search_active": self.audio_search_active,
+                # [SEARCH] 'idle' juga saat dwell=0 (perilaku lama)
+                "audio_search_state": self.audio_search.state,
+                "audio_search_lock_deg": round(self.audio_search.lock_deg, 1) if self.audio_search.lock_deg is not None else None,
+                "audio_search_dwell_sec": self.audio_search.dwell_sec,
+                "audio_search_sweep_deg": self.audio_search.sweep_deg,
+                "audio_search_events": list(self.audio_search.events),
                 "head_azimuth_deg": round(self.head_azimuth_deg(), 1),
+                "pan_limit_deg": round(math.degrees(self.pan_limit), 1),
                 # --- [SMOOTH] selalu ada ('legacy' = perilaku lama) ---
                 "motion_profile": self.motion_profile,
                 "goal_pan": round(self.motion.pan.goal, 4) if self.motion is not None else None,
@@ -1020,7 +1126,7 @@ class FuzzyGazeNode(Node):
         self.current_tilt = (self.servo_alpha * self.target_tilt) + ((1 - self.servo_alpha) * self.current_tilt)
 
         # Clamp batas aman
-        self.current_pan = max(-1.4, min(1.4, self.current_pan))
+        self.current_pan = max(-self.pan_limit, min(self.pan_limit, self.current_pan))
         self.current_tilt = max(self.tilt_center - self.tilt_range_down, min(self.tilt_center + self.tilt_range_up, self.current_tilt))
 
         self.target_pan = self.current_pan
@@ -1037,16 +1143,17 @@ class FuzzyGazeNode(Node):
         self.publish_sim_head(self.current_pan, self.current_tilt)  # [SIM]
 
     # --- [AUDIO] Pan toward unmatched speech ---
-    def pan_search_toward_audio(self, direction_deg):
+    def pan_search_toward_audio(self, direction_deg, body_frame=False):
         """Move the pan joint toward a speech direction nobody visible matches.
-        Tilt is untouched: a horizontal mic array gives no elevation."""
-        if self.mic_mount == 'body':
+        Tilt is untouched: a horizontal mic array gives no elevation.
+        body_frame=True: direction_deg is already in the body frame ([SEARCH])."""
+        if self.mic_mount == 'body' or body_frame:
             # DoA is already in the body frame -> absolute pan target.
             target_pan = -math.radians(direction_deg)
         else:
             # DoA is relative to where the head points -> offset from the current pose.
             target_pan = self.actual_pan - math.radians(direction_deg)
-        target_pan = max(-1.4, min(1.4, target_pan))
+        target_pan = max(-self.pan_limit, min(self.pan_limit, target_pan))
 
         if self.motion is not None:
             # [SMOOTH] Langsung jadikan goal; profil yang mengatur kecepatan.
@@ -1059,7 +1166,7 @@ class FuzzyGazeNode(Node):
             return
 
         self.current_pan += error * self.audio_search_gain
-        self.current_pan = max(-1.4, min(1.4, self.current_pan))
+        self.current_pan = max(-self.pan_limit, min(self.pan_limit, self.current_pan))
         self.target_pan = self.current_pan
 
         joint_msg = JointState()
@@ -1075,7 +1182,7 @@ class FuzzyGazeNode(Node):
     NOD_DEPTH = 0.6            # rad, sama dengan legacy
 
     def clamp_pan(self, pan):
-        return max(-1.4, min(1.4, pan))
+        return max(-self.pan_limit, min(self.pan_limit, pan))
 
     def clamp_tilt(self, tilt):
         return max(self.tilt_center - self.tilt_range_down,

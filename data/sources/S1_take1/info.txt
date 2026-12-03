@@ -1,0 +1,6 @@
+source: S1_take1
+created: 2026-11-24T15:57:26+07:00
+host: brone-ub-NUC12WSHi7
+topics: /image_raw /camera_info /audio/mic_array_raw /robotis/present_joint_states
+repo_commit: d27cabd
+note: head held still, gaze node not running

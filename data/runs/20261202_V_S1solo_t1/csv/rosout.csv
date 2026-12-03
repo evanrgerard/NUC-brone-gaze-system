@@ -1,0 +1,102 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1796192253.7907,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1796192253.7908,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1796192253.7908,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261202_V_S1solo_t1/bag'
+0.0003,1796192253.791,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0005,1796192253.7912,INFO,rosbag2_recorder,Listening for topics...
+0.0005,1796192253.7912,INFO,rosbag2_recorder,Recording...
+0.0006,1796192253.7913,INFO,rosbag2_recorder,Topics discovery started.
+0.0817,1796192253.8725,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+0.157,1796192253.9478,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+0.157,1796192253.9478,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+0.157,1796192253.9478,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+0.1571,1796192253.9478,INFO,algo_gaze_node,"[HYST] hysteresis_enabled=False, delta=0.0, hold_sec=0.0"
+0.1571,1796192253.9478,INFO,algo_gaze_node,"[AUDIO] audio_mode=off, mic_mount=body, hfov=78.0 deg, tol=15.0 deg"
+0.1571,1796192253.9478,INFO,algo_gaze_node,"[TALK] talk_sync=False, lock_target=True, publish_target_bearing=True"
+0.1571,1796192253.9478,INFO,algo_gaze_node,[SMOOTH] motion_profile=legacy
+0.1571,1796192253.9478,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=0.41, Tilt=0.13"
+0.1571,1796192253.9478,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+0.6945,1796192254.4852,INFO,rosbag2_recorder,Subscribed to topic '/robotis/present_joint_states'
+0.7639,1796192254.5547,INFO,robotis_controller,Successfully set control module: none
+0.7639,1796192254.5547,INFO,robotis_controller,Successfully set control module: head_control_module
+3.6376,1796192257.4284,WARN,algo_gaze_node,>>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+11.5591,1796192265.3498,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 3232.00 ms
+11.78,1796192265.5708,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+18.3137,1796192272.1045,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 9989.75 ms
+18.7288,1796192272.5195,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+19.5645,1796192273.3552,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 11237.62 ms
+20.0094,1796192273.8001,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+20.3956,1796192274.1863,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 12068.86 ms
+21.8412,1796192275.6319,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+22.0474,1796192275.8382,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 13720.50 ms
+22.247,1796192276.0378,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+22.8801,1796192276.6708,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 14556.15 ms
+23.9401,1796192277.7308,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+24.1447,1796192277.9355,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 15817.89 ms
+24.3489,1796192278.1397,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+24.9706,1796192278.7613,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 16643.98 ms
+25.4053,1796192279.1961,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+25.7845,1796192279.5753,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 17458.01 ms
+26.2418,1796192280.0325,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+26.6303,1796192280.4211,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 18300.87 ms
+27.0384,1796192280.8291,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+27.4577,1796192281.2485,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 19130.76 ms
+27.9178,1796192281.7085,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+28.3254,1796192282.1161,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 19998.27 ms
+28.5525,1796192282.3432,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+29.1837,1796192282.9744,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 20856.53 ms
+29.5734,1796192283.3641,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+30.3884,1796192284.1791,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 22061.84 ms
+31.8618,1796192285.6525,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+32.4771,1796192286.2679,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 24150.48 ms
+32.6736,1796192286.4644,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+33.8811,1796192287.6718,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 25554.11 ms
+34.4648,1796192288.2555,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+34.8632,1796192288.654,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 26536.32 ms
+35.3071,1796192289.0978,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+35.6953,1796192289.486,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 27366.12 ms
+36.347,1796192290.1377,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+36.5752,1796192290.3659,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 28244.10 ms
+36.9787,1796192290.7694,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+38.63,1796192292.4207,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 30306.14 ms
+39.7772,1796192293.5679,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+41.6252,1796192295.4159,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 33297.97 ms
+43.8372,1796192297.628,WARN,algo_gaze_node,>>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<
+44.8498,1796192298.6405,INFO,algo_gaze_node,--- Selesai Mengangguk (Kuat & Smooth) ---
+45.0901,1796192298.8808,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+45.8622,1796192299.6529,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 37535.23 ms
+47.8785,1796192301.6692,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+48.0513,1796192301.842,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 39727.31 ms
+50.7818,1796192304.5725,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+50.9877,1796192304.7784,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 42660.54 ms
+51.2029,1796192304.9936,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+51.7758,1796192305.5665,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 43449.13 ms
+52.6777,1796192306.4684,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+52.8529,1796192306.6436,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 44528.98 ms
+53.0484,1796192306.8392,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+53.2042,1796192306.9949,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 44880.16 ms
+53.3931,1796192307.1839,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+54.3163,1796192308.107,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 45992.26 ms
+54.4814,1796192308.2722,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+54.6444,1796192308.4351,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 46320.28 ms
+55.9481,1796192309.7388,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+56.1191,1796192309.9099,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 47795.20 ms
+58.2136,1796192312.0043,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+58.3839,1796192312.1746,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 50059.94 ms
+58.7064,1796192312.4972,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+59.6173,1796192313.408,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 51292.91 ms
+61.9093,1796192315.7,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+62.0796,1796192315.8704,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 53755.18 ms
+63.3132,1796192317.104,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+63.5062,1796192317.2969,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 55181.75 ms
+64.3222,1796192318.1129,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+64.8219,1796192318.6127,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 56494.97 ms
+69.4887,1796192323.2794,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+70.8218,1796192324.6126,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 62497.76 ms
+71.38,1796192325.1707,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+71.7592,1796192325.5499,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 63431.46 ms
+83.4543,1796192337.2451,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+84.0192,1796192337.8099,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 75692.28 ms
+84.7488,1796192338.5395,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+85.2728,1796192339.0636,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 76946.03 ms
+85.3383,1796192339.129,INFO,rosbag2_recorder,Topics discovery stopped.

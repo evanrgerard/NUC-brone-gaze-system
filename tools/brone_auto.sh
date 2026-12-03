@@ -2,7 +2,7 @@
 # ONE command for a whole evaluation of one scenario, no operator needed.
 #
 #   brone_auto.sh <timeline.csv> [--trials N] [--conds "V AV-NS AV"] [--sink SINK]
-#                 [--hyst DELTA HOLD_SEC] [--eyes | --eyes-pan] [--talk]
+#                 [--hyst DELTA HOLD_SEC] [--dwell SEC] [--sweep DEG] [--audio-conf C] [--eyes | --eyes-pan] [--talk]
 #                 [--cooldown SEC] [--no-init]
 #   e.g. brone_auto.sh data/scenarios/S2.csv --trials 3
 #        brone_auto.sh data/scenarios/S2.csv --trials 3 --conds "V V+H AV AV+H" --hyst 0.02 1.0
@@ -13,6 +13,13 @@
 # "+H" runs the gaze node with hysteresis_enabled:=true and the delta / hold
 # given by --hyst (required as soon as one +H condition is listed). Without
 # +H the gaze node keeps its default (hysteresis off = original behaviour).
+#
+# --dwell SEC  AV / AV+H only: locked audio search with SEC s waiting for a
+#         person (audio_search_dwell_sec). Runs are tagged +D. V and AV-NS
+#         do not search, so the option does not change them.
+# --sweep DEG  AV / AV+H only: like --dwell but angle-based: the head sweeps
+#         ±DEG around the locked direction (audio_search_sweep_deg). Can be
+#         combined with --dwell (sweep takes priority). Runs are tagged +D.
 #
 # --talk  evaluate talk + gaze together (docs/TALK_GAZE_INTEGRATION.md):
 #         starts brone-talk.service (its code is NOT touched) and
@@ -54,6 +61,9 @@ COOLDOWN=10
 DO_INIT=1
 HYST_DELTA=""
 HYST_HOLD=""
+DWELL=""
+SWEEP=""
+ACONF=""
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --trials)   TRIALS="${2:?}"; shift 2 ;;
@@ -64,6 +74,9 @@ while [[ $# -gt 0 ]]; do
     --talk)     TALK=1; shift ;;
     --cooldown) COOLDOWN="${2:?}"; shift 2 ;;
     --no-init)  DO_INIT=0; shift ;;
+    --audio-conf) ACONF="${2:?--audio-conf needs C}"; shift 2 ;;
+    --dwell)    DWELL="${2:?--dwell needs SEC}"; shift 2 ;;
+    --sweep)    SWEEP="${2:?--sweep needs DEG}"; shift 2 ;;
     --hyst)     HYST_DELTA="${2:?--hyst needs DELTA HOLD_SEC}"; HYST_HOLD="${3:?--hyst needs DELTA HOLD_SEC}"; shift 3 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
@@ -115,6 +128,21 @@ if [[ "$NEED_HYST" == 1 ]]; then
   fi
 elif [[ -n "$HYST_DELTA" ]]; then
   say "note: --hyst given but no +H condition in --conds; it is ignored"
+fi
+if [[ -n "$ACONF" ]]; then
+  if ! [[ "$ACONF" =~ ^[0-9]+([.][0-9]+)?$ ]]; then die "--audio-conf must be a number >= 0, got '$ACONF'"; fi
+  grep -q "audio_min_confidence" "$GAZE_PY" 2>/dev/null || die "$GAZE_PY has no audio_min_confidence: --audio-conf is not deployed"
+fi
+if [[ -n "$DWELL" ]]; then
+  if ! [[ "$DWELL" =~ ^[0-9]+([.][0-9]+)?$ ]]; then die "--dwell must be a number >= 0, got '$DWELL'"; fi
+fi
+if [[ -n "$SWEEP" ]]; then
+  if ! [[ "$SWEEP" =~ ^[0-9]+([.][0-9]+)?$ ]]; then die "--sweep must be a number >= 0, got '$SWEEP'"; fi
+fi
+if [[ -n "$DWELL" || -n "$SWEEP" ]]; then
+  if ! grep -q "AudioSearch" "$GAZE_PY" 2>/dev/null; then
+    die "$GAZE_PY has no AudioSearch: --dwell/--sweep is not deployed on this machine"
+  fi
 fi
 say "Scenario $SCEN, $TRIALS trial(s) x [$CONDS], log: $LOG"
 PLAN=$(python3 "$TOOLS_DIR/scenario_player.py" "$TIMELINE" --events /dev/null --check) \
@@ -330,6 +358,7 @@ run_one() {  # cond trial
   case "${cond%+H}" in V) mode=off ;; AV) mode=fusion_search; audio=1 ;; AV-NS) mode=fusion; audio=1 ;; esac
   if [[ "$cond" == *+H ]]; then hyst=1; fi
   local tag=""; [[ "$EYES" != 0 ]] && tag="+E"
+  [[ ( -n "$DWELL" || -n "$SWEEP" ) && "$mode" == fusion_search ]] && tag+="+D"
   [[ "$TALK" == 1 ]] && tag+="+T"
   local run="$(date +%Y%m%d)_${cond}${tag}_${SCEN}_t${trial}"
   local dir="$RUNS_DIR/$run"
@@ -338,6 +367,9 @@ run_one() {  # cond trial
   local gaze_args=(--ros-args -p "audio_mode:='$mode'")  # quoted: bare 'off' is parsed as bool False
   if [[ "$audio" == 1 ]]; then gaze_args+=(-p mic_mount:=body); fi
   if [[ "$TALK" == 1 ]]; then gaze_args+=(-p talk_sync:=true); fi
+  if [[ -n "$ACONF" && "$audio" == 1 ]]; then gaze_args+=(-p "audio_min_confidence:=$ACONF"); fi
+  if [[ -n "$DWELL" && "$mode" == fusion_search ]]; then gaze_args+=(-p "audio_search_dwell_sec:=$DWELL"); fi
+  if [[ -n "$SWEEP" && "$mode" == fusion_search ]]; then gaze_args+=(-p "audio_search_sweep_deg:=$SWEEP"); fi
   if [[ "$hyst" == 1 ]]; then
     gaze_args+=(-p hysteresis_enabled:=true -p "hysteresis_delta:=$HYST_DELTA" -p "hysteresis_hold_sec:=$HYST_HOLD")
   fi
@@ -347,7 +379,7 @@ run_one() {  # cond trial
     echo "host: $(hostname)"
     echo "mode: LIVE, automatic (brone_auto.sh), scenario timeline $(basename "$TIMELINE")"
     echo "condition: $cond  audio_mode: $mode  scenario: $SCEN  trial: $trial"
-    echo "options: eyes=$EYES talk=$TALK sink='${SINK:-none}' hysteresis=$hyst delta=${HYST_DELTA:-none} hold_sec=${HYST_HOLD:-none}"
+    echo "options: eyes=$EYES talk=$TALK sink='${SINK:-none}' hysteresis=$hyst delta=${HYST_DELTA:-none} hold_sec=${HYST_HOLD:-none} dwell=${DWELL:-off} sweep=${SWEEP:-off} audio_conf=${ACONF:-0}"
     echo "gaze_args: ${gaze_args[*]}"
     echo "topics: $TOPICS"
     echo "repo_commit: $(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo '?')"

@@ -1,0 +1,12 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1796193731.2698,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1796193731.2698,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1796193731.2698,INFO,rosbag2_recorder,Starting recording to 'data/runs/20261202_SA2_hening_t1/bag'
+0.0,1796193731.2698,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0001,1796193731.2699,INFO,rosbag2_recorder,Listening for topics...
+0.0002,1796193731.2699,INFO,rosbag2_recorder,Recording...
+0.0003,1796193731.27,INFO,rosbag2_recorder,Topics discovery started.
+1.6595,1796193732.9293,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+1.6595,1796193732.9293,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+1.6595,1796193732.9293,INFO,rosbag2_recorder,Topics discovery stopped.
+1.737,1796193733.0068,INFO,gcc_phat_node,"GCC-PHAT/SRP-PHAT SSL node running, listening on /audio/mic_array_raw. Feed it real capture-driver frames or run sim_mic_array_node for a hardware-free test."

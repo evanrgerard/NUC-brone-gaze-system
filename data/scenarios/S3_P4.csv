@@ -1,0 +1,13 @@
+# S3: pembicara di LUAR FOV kamera (FOV +-39 deg).
+# A berdiri diam di 0 deg (~1,5 m, terlihat kamera, tidak bicara).
+# B berdiri di +70 deg (kanan robot, ~1,5 m, TIDAK terlihat kamera) dan memanggil.
+# Hanya kondisi AV (fusion_search) yang seharusnya menoleh ke B; V dan AV-NS tidak.
+# Kolom: t_sec,dur_sec,speaker,file  (file kosong = orang sungguhan, ikuti aba-aba)
+# pos,<orang>,<derajat>,<meter>,<catatan>: 0 = depan robot, negatif = KIRI robot, positif = KANAN robot
+pos,A,0,1.5,terlihat kamera; DIAM
+pos,B,-70,1.5,di luar kamera; memanggil robot
+t_sec,dur_sec,speaker,file
+5,6,B,
+25,6,B,
+45,6,B,
+end,60

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/brone-ub/brone_main_ws/install/brone_core/lib/brone_core/state_machine_node.py", line 48, in <module>
+    import paho.mqtt.client as mqtt
+ModuleNotFoundError: No module named 'paho'
+[ros2run]: Process exited with failure 1

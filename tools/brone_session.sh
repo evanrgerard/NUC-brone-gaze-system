@@ -1,12 +1,23 @@
 #!/usr/bin/env bash
 # Prepare a tmux session for one evaluation run on the NUC.
 #
-#   brone_session.sh <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC]
-#                    [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context] [--rekam-av] [--gui]
+#   brone_session.sh <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--dwell SEC] [--sweep DEG]
+#                    [--audio-conf C] [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context] [--rekam-av] [--gui]
 #   e.g. brone_session.sh AV S2 1
 #        brone_session.sh AV-NS S1 1 --talk                (talkgaze, talk pakai ch0)
 #        brone_session.sh AV-NS S1 1 --talk --beam target  (talk dengar beam ke target)
 #
+# --dwell SEC  AV only: audio search locks the sound direction, turns there,
+#         then waits SEC s for a person (audio_search_dwell_sec). Found ->
+#         normal tracking; time up -> listens again. Run name gets +D.
+# --sweep DEG  AV only: like --dwell but angle-based: after arriving the head
+#         sweeps ±DEG degrees around the locked direction looking for a person.
+#         Found -> normal tracking; sweep done -> listens again. Uses
+#         audio_search_sweep_deg. Can be combined with --dwell (sweep takes
+#         priority). Run name gets +D.
+# --audio-conf C  AV/AV-NS: the gaze node ignores /audio/cue frames whose
+#         confidence < C (audio_min_confidence; gcc_phat_node re-sends the last
+#         good direction for those). Use 0.3 = min_doa_confidence.
 # --talk  mode talkgaze (docs/TALK_GAZE_INTEGRATION.md): adds `tb`
 #         (talk_bridge_node) and `cli` windows, runs the gaze node with
 #         talk_sync:=true, records /brone/talk/*. In `cli`, type `talkgaze`.
@@ -58,11 +69,14 @@
 #   tmux kill-session -t brone
 set -euo pipefail
 
-COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context] [--rekam-av] [--gui]}"
+COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--dwell SEC] [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context] [--rekam-av] [--gui]}"
 SCEN="${2:?scenario, e.g. S2}"
 TRIAL="${3:?trial number}"
 shift 3
 HYST=""
+DWELL=""
+SWEEP=""
+ACONF=""
 TALK=0
 BEAM=""
 EYES=0
@@ -76,6 +90,12 @@ CONTEXT_FILE="${CONTEXT_FILE:-/run/user/$(id -u)/brone/gaze_context.json}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --hyst) HYST=" -p hysteresis_enabled:=true -p hysteresis_delta:=${2:?delta} -p hysteresis_hold_sec:=${3:?hold_sec}"; shift 3 ;;
+    --dwell) DWELL="${2:?--dwell needs SEC}"; shift 2
+             [[ "$DWELL" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "--dwell must be a number >= 0" >&2; exit 2; } ;;
+    --sweep) SWEEP="${2:?--sweep needs DEG}"; shift 2
+             [[ "$SWEEP" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "--sweep must be a number >= 0" >&2; exit 2; } ;;
+    --audio-conf) ACONF="${2:?--audio-conf needs C}"; shift 2
+             [[ "$ACONF" =~ ^[0-9]+([.][0-9]+)?$ ]] || { echo "--audio-conf must be a number >= 0" >&2; exit 2; } ;;
     --talk) TALK=1; shift ;;
     --eyes) EYES=1; shift ;;
     --eyes-pan) EYES=pan; shift ;;
@@ -108,6 +128,7 @@ case "$COND" in
   *) echo "condition must be V, AV or AV-NS" >&2; exit 2 ;;
 esac
 HYTAG=""; [[ -n "$HYST" ]] && HYTAG="+H"
+[[ -n "$DWELL" || -n "$SWEEP" ]] && HYTAG+="+D"
 [[ "$TALK" == 1 ]] && HYTAG+="+T"
 [[ -n "$BEAM" ]] && HYTAG+="+B${BEAM:0:1}"
 RUN="$(date +%Y%m%d)_${COND}${HYTAG}_${SCEN}_t${TRIAL}"
@@ -127,6 +148,21 @@ if [[ -n "$HYST" ]] && ! grep -q "TargetSelector" "$GAZE_PY" 2>/dev/null; then
   exit 3
 fi
 
+if [[ -n "$DWELL" && "$MODE" != fusion_search ]]; then
+  echo "--dwell only acts on audio search: use condition AV" >&2; exit 2
+fi
+if [[ -n "$SWEEP" && "$MODE" != fusion_search ]]; then
+  echo "--sweep only acts on audio search: use condition AV" >&2; exit 2
+fi
+if [[ -n "$ACONF" ]] && ! grep -q "audio_min_confidence" "$GAZE_PY" 2>/dev/null; then
+  echo "WARNING: $GAZE_PY has no audio_min_confidence -> --audio-conf is NOT deployed. Aborting." >&2
+  exit 3
+fi
+if [[ ( -n "$DWELL" || -n "$SWEEP" ) ]] && ! grep -q "AudioSearch" "$GAZE_PY" 2>/dev/null; then
+  echo "WARNING: $GAZE_PY has no AudioSearch -> --dwell/--sweep is NOT deployed on this machine. Aborting." >&2
+  exit 3
+fi
+
 if tmux has-session -t "$SESSION" 2>/dev/null; then
   echo "tmux session '$SESSION' already exists: tmux attach -t $SESSION (or kill it first)" >&2
   exit 4
@@ -141,6 +177,9 @@ GAZE_ARGS="--ros-args -p \"audio_mode:='${MODE}'\""  # quoted: bare 'off' is par
 [[ "$AUDIO" == 1 ]] && GAZE_ARGS+=" -p mic_mount:=body"
 [[ "$TALK" == 1 ]] && GAZE_ARGS+=" -p talk_sync:=true"
 GAZE_ARGS+="$HYST"
+[[ -n "$DWELL" ]] && GAZE_ARGS+=" -p audio_search_dwell_sec:=$DWELL"
+[[ -n "$SWEEP" ]] && GAZE_ARGS+=" -p audio_search_sweep_deg:=$SWEEP"
+[[ -n "$ACONF" ]] && GAZE_ARGS+=" -p audio_min_confidence:=$ACONF"
 DOA_ARGS="--ros-args --params-file $PARAMS"
 [[ -n "$BEAM" ]] && DOA_ARGS+=" -p publish_beamformed_audio:=true -p steer_source:=$BEAM"
 
@@ -155,7 +194,7 @@ mkdir -p "$RUN_DIR"
   echo "created: $(date -Iseconds)"
   echo "host: $(hostname)"
   echo "condition: $COND  audio_mode: $MODE  scenario: $SCEN  trial: $TRIAL"
-  echo "options: hyst='${HYST:-none}' talk=$TALK beam='${BEAM:-off}' eyes=$EYES context=$CONTEXT rekam_av=$REKAM_AV gui=$GUI"
+  echo "options: hyst='${HYST:-none}' dwell='${DWELL:-off}' sweep='${SWEEP:-off}' audio_conf='${ACONF:-0}' talk=$TALK beam='${BEAM:-off}' eyes=$EYES context=$CONTEXT rekam_av=$REKAM_AV gui=$GUI"
   [[ "$GUI" == 1 ]] && echo "gui: $GUI_HOST:$GUI_DIR display=$GUI_DISPLAY"
   echo "gaze_args: $GAZE_ARGS"
   echo "doa_args: $DOA_ARGS"

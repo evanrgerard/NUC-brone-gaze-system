@@ -1,0 +1,6 @@
+pos,A,-20,1.5,LS kiri
+pos,B,20,1.5,LS kanan
+t_sec,dur_sec,speaker,file
+2,20,A,voices/speech.wav
+2,20,B,voices/speech2.wav
+end,24

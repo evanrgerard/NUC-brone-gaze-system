@@ -1,0 +1,7 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python3 -m pytest active/brone_core/test/test_audio_search.py -q -p no:anyio)"
+    ]
+  }
+}

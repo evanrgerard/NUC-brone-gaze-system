@@ -43,6 +43,7 @@ install(FILES
   scripts/head_motion.py
   # Pemilihan target + hysteresis (hysteresis_enabled, default mati)
   scripts/target_selector.py
+  scripts/audio_search.py
   DESTINATION lib/${PROJECT_NAME}
 )
 ament_package()

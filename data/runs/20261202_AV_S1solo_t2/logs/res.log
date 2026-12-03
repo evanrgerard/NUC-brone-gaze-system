@@ -1,0 +1,11 @@
+recording to /home/brone-ub/brone-gaze-repo/data/runs/20261202_AV_S1solo_t2/resources.csv every 1s; Ctrl+C to stop
+  t=    10s  brone  316.4%  1551.0MB | gaze=290% mic=3% doa=3% cam=3% state=1% op3=17%
+  t=    20s  brone  359.2%  1561.8MB | gaze=336% mic=2% doa=5% cam=2% state=0% op3=15%
+  t=    31s  brone  339.0%  1531.2MB | gaze=313% mic=2% doa=8% cam=2% state=0% op3=15%
+  t=    41s  brone  340.6%  1563.9MB | gaze=319% mic=2% doa=3% cam=3% state=0% op3=14%
+  t=    51s  brone  351.4%  1545.7MB | gaze=328% mic=2% doa=4% cam=2% state=0% op3=16%
+  t=    61s  brone  353.2%  1546.1MB | gaze=333% mic=2% doa=3% cam=1% state=0% op3=15%
+  t=    71s  brone  361.2%  1565.9MB | gaze=340% mic=2% doa=3% cam=2% state=0% op3=15%
+  t=    82s  brone  378.3%  1566.6MB | gaze=356% mic=3% doa=2% cam=2% state=0% op3=15%
+  t=    92s  brone  361.0%  1535.2MB | gaze=340% mic=2% doa=2% cam=2% state=1% op3=14%
+stopped: 91 samples in /home/brone-ub/brone-gaze-repo/data/runs/20261202_AV_S1solo_t2/resources.csv
