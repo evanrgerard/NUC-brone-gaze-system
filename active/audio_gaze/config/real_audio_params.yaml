@@ -23,7 +23,7 @@ real_mic_array_node:
     # Opening "default"/an index instead gets the mono default source upmixed
     # to identical channels, or the wrong device (indices shift on hotplug).
     num_channels: 4
-    raw_channel_indices: [0, 1, 2, 3]
+    raw_channel_indices: [0, 3, 2, 1]
     input_device: 0             # ignored when input_device_name is set
     input_device_name: pipewire
     pipewire_node: brone-mic-raw4
@@ -31,10 +31,8 @@ real_mic_array_node:
 gcc_phat_node:
   ros__parameters:
     mic_array_radius_m: 0.0455      # measured: 91mm opposite-mic diagonal / 2
-    mic_start_angle_deg: 0.0        # PLACEHOLDER -- which physical mic is "channel 0", and its
-                                     # angle in the array's own frame
-    mic_array_yaw_offset_deg: 0.0   # PLACEHOLDER -- how the array is mounted relative to the
-                                     # robot's forward axis; calibrate once mounted
+    mic_start_angle_deg: 0.0        # ch0 (belakang) di 0° math, CCW: belakang→kanan→depan→kiri
+    mic_array_yaw_offset_deg: 180.0 # depan robot = 180° dalam koordinat math
     speed_of_sound_mps: 343.0
     doa_grid_step_deg: 2.0
     vad_snr_threshold_db: 4.0       # real rooms are noisier than the simulation -- may need raising
