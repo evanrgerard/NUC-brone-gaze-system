@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python3 -m pytest active/brone_core/test/test_audio_search.py -q -p no:anyio)"
+      "Bash(python3 -m pytest active/brone_core/test/test_audio_search.py -q -p no:anyio)",
+      "Bash(grep -n -A30 '```mermaid' docs/TEST_SCENARIOS.md)",
+      "Bash(python3 -)"
     ]
   }
 }

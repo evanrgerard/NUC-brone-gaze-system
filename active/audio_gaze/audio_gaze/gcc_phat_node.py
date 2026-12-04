@@ -51,6 +51,9 @@ Parameters:
         mounted relative to the robot's forward axis; tune this to calibrate.
     speed_of_sound_mps (float, default 343.0)
     doa_grid_step_deg (float, default 2.0)
+    doa_fov_deg (float, default 110.0) -- abaikan DoA di luar ±fov ini
+        (derajat dari depan robot). 110 memotong noise dari belakang.
+        180 = semua arah diterima.
     vad_snr_threshold_db (float, default 9.0) -- dB above the tracked noise
         floor before a frame is flagged as speech.
     noise_floor_alpha (float, default 0.95) -- smoothing factor for the
@@ -110,6 +113,7 @@ class GccPhatNode(Node):
         self.declare_parameter('mic_array_yaw_offset_deg', 0.0)
         self.declare_parameter('speed_of_sound_mps', 343.0)
         self.declare_parameter('doa_grid_step_deg', 2.0)
+        self.declare_parameter('doa_fov_deg', 110.0)
         self.declare_parameter('vad_snr_threshold_db', 9.0)
         self.declare_parameter('noise_floor_alpha', 0.95)
         self.declare_parameter('min_doa_confidence', 0.3)
@@ -128,6 +132,7 @@ class GccPhatNode(Node):
         self.mic_array_yaw_offset_deg = self.get_parameter('mic_array_yaw_offset_deg').value
         self.speed_of_sound_mps = self.get_parameter('speed_of_sound_mps').value
         self.doa_grid_step_deg = self.get_parameter('doa_grid_step_deg').value
+        self.doa_fov_deg = float(self.get_parameter('doa_fov_deg').value)
         self.vad_snr_threshold_db = self.get_parameter('vad_snr_threshold_db').value
         self.noise_floor_alpha = self.get_parameter('noise_floor_alpha').value
         self.min_doa_confidence = self.get_parameter('min_doa_confidence').value
@@ -220,9 +225,10 @@ class GccPhatNode(Node):
             if confidence >= self.min_doa_confidence:
                 self._last_direction_deg = direction_deg
             else:
-                # Keep VAD's "someone is speaking" but don't trust this
-                # frame's noisy DOA estimate over the last good one.
                 direction_deg = self._last_direction_deg
+
+            if abs(direction_deg) > self.doa_fov_deg:
+                is_speech = False
         else:
             # Only track the noise floor during silence, so a sustained loud
             # voice doesn't get slowly absorbed into the "floor" and stop

@@ -1,0 +1,80 @@
+% Diagram alir tools/live_plot.py (sumber: docs/LIVE_PLOT_FLOW.md).
+% Butuh: \usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\begin{center}
+\begin{tikzpicture}[
+    pr/.style={draw, rounded corners=2pt, minimum width=4.6cm, minimum height=0.75cm, font=\footnotesize, align=center},
+    io/.style={draw, rounded corners=9pt, minimum width=2.4cm, minimum height=0.7cm, font=\footnotesize\bfseries, align=center},
+    dc/.style={draw, diamond, aspect=2.6, inner sep=1pt, font=\footnotesize, align=center},
+    db/.style={draw, cylinder, shape border rotate=90, aspect=0.15, minimum width=3.6cm, minimum height=1.3cm, font=\footnotesize, align=center},
+    cb/.style={draw, dashed, rounded corners=2pt, minimum width=4.6cm, minimum height=0.75cm, font=\scriptsize, align=center},
+    ed/.style={-{Stealth[length=2mm]}, thick},
+    dt/.style={-{Stealth[length=2mm]}, dashed},
+    lb/.style={font=\scriptsize, fill=white, inner sep=1pt},
+    node distance=0.45cm and 1.2cm]
+
+  % --- setup (kolom kiri, atas) ---
+  \node[io] (start) {Mulai};
+  \node[pr, below=of start] (args) {Baca argumen: \texttt{-{}-window} 60 s,\\\texttt{-{}-hz} 10, \texttt{-{}-camera}};
+  \node[pr, below=of args] (sub) {Node \texttt{live\_plot}: subscribe joint\_states,\\gaze\_metrics, audio/cue$^{1}$, kamera$^{2}$};
+  \node[pr, below=of sub] (spin) {Executor ROS (2 thread) di latar};
+  \node[pr, below=of spin] (fig) {Susun jendela: kamera, tampak atas,\\teks arah, 3 panel waktu};
+  \node[pr, below=of fig, fill=gray!10] (anim) {\textbf{FuncAnimation}: \texttt{update()} tiap $1/hz$ s};
+
+  % --- update loop (kolom kiri, bawah) ---
+  \node[dc, below=of anim] (pause) {Dijeda?};
+  \node[pr, below=of pause] (snap) {\texttt{snapshot()}: salin buffer};
+  \node[pr, below=of snap] (img) {Tampilkan gambar terbaru;\\jendela waktu $t_0 = t - \mathit{window}$};
+  \node[pr, below=of img] (top) {Tampak atas: panah kepala\\+ baji kamera $\pm 39^\circ$};
+  \node[dc, below=of top] (doa) {DoA $\le$ 1 s\\terakhir?};
+  \node[pr, below=0.85cm of doa] (series) {Pita biru bicara (VAD); garis kepala,\\tangga wajah, titik DoA, titik search};
+  \node[pr, below=of series] (axes) {Atur sumbu + baris status};
+
+  % --- ROS thread (kolom kanan, atas) ---
+  \node[cb, right=of args, yshift=1.2cm] (c1) {joint\_states: \textit{head} $= -\deg(\mathrm{pan})$};
+  \node[cb, below=0.25cm of c1] (c2) {gaze\_metrics: \textit{face} (ada orang?),\\\textit{search} (saat mulai)};
+  \node[cb, below=0.25cm of c2] (c3) {audio/cue: \textit{speech} = is\_speech,\\\textit{doa} saat bicara};
+  \node[cb, below=0.25cm of c3] (c4) {gambar $\to$ RGB, lebar $\le$ 640 px};
+  \node[font=\scriptsize\bfseries, above=0.1cm of c1] {Thread ROS (callback, dengan lock)};
+  \node[db, below=0.6cm of c4] (buf) {Buffer bergulir\\head, face, search,\\doa, speech, image};
+
+  % --- event tombol (kolom kanan, bawah; mpl_connect) ---
+  \node[io, below=0.9cm of buf, minimum width=3.6cm] (ev) {Event tombol};
+  \node[dc, below=of ev] (key) {Tombol?};
+  \node[pr, below=0.6cm of key, minimum width=3.6cm] (pz) {Balik status jeda\\(dibaca di ``Dijeda?'')};
+  \node[pr, below=of pz, minimum width=3.6cm] (save) {Simpan PNG 300 dpi\\ke \texttt{data/reports/}};
+  \node[pr, below=of save, minimum width=3.6cm] (stop) {Hentikan executor,\\hapus node, shutdown};
+  \node[io, below=of stop] (end) {Selesai};
+
+  % --- edges ---
+  \draw[ed] (start) -- (args);
+  \draw[ed] (args) -- (sub);
+  \draw[ed] (sub) -- (spin);
+  \draw[ed] (spin) -- (fig);
+  \draw[ed] (fig) -- (anim);
+  \draw[ed] (anim) -- (pause);
+  \draw[ed] (pause) -- node[lb, right] {tidak} (snap);
+  \draw[ed] (pause.west) -| node[lb, above, pos=0.3] {ya} ([xshift=-1.6cm]anim.south);
+  \draw[ed] (snap) -- (img);
+  \draw[ed] (img) -- (top);
+  \draw[ed] (top) -- (doa);
+  \draw[ed] (doa) -- node[lb, right, align=left] {ya: gambar panah suara\\tidak: sembunyikan} (series);
+  \draw[ed] (series) -- (axes);
+  \draw[ed] (axes.west) -- ++(-0.9,0) |- (anim.west);
+
+  \draw[dt] (spin.east) -- (c3.west);
+  \draw[dt] (c4) -- (buf);
+  \draw[dt] (buf.west) -| node[lb, pos=0.75, right] {dibaca} ([xshift=0.7cm]snap.east) -- (snap.east);
+
+  \draw[ed] (ev) -- (key);
+  \coordinate (bus) at ([xshift=1.3cm]pz.east |- key.east);
+  \draw[thick] (key.east) -- (bus);
+  \draw[ed] (bus) |- node[lb, pos=0.75, above] {spasi} (pz.east);
+  \draw[ed] (bus) |- node[lb, pos=0.75, above] {\texttt{s}} (save.east);
+  \draw[ed] (bus) |- node[lb, pos=0.75, above] {\texttt{q}/tutup} (stop.east);
+  \draw[ed] (stop) -- (end);
+\end{tikzpicture}
+
+\vspace{2pt}
+{\scriptsize $^{1}$ hanya jika \texttt{audio\_gaze\_msgs} bisa di-import.\quad
+ $^{2}$ jika \texttt{-{}-camera} $\ne$ \texttt{none}; BEST\_EFFORT, depth 1.}
+\end{center}
