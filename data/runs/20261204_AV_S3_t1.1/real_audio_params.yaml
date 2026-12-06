@@ -1,0 +1,72 @@
+# Tunable values for the REAL microphone-array pipeline
+# (real_mic_array_node -> gcc_phat_node). Edit directly, no code changes, no
+# --ros-args -p flags. Loaded by audio_gcc_phat_real.launch.py.
+#
+# *** mic_array_radius_m measured 2026-10-11 (caliper: 91mm opposite-mic
+# diagonal / 2 -- cross-checked against 63mm adjacent spacing, consistent
+# with a square layout: 91/sqrt(2) = 64.3mm, close to the measured 63mm). ***
+# mic_start_angle_deg / mic_array_yaw_offset_deg are STILL PLACEHOLDERS --
+# calibrate via the empirical known-angle test (README.md 4f/5) before
+# trusting direction_deg.
+
+real_mic_array_node:
+  ros__parameters:
+    sample_rate: 16000    # must be a rate your device actually supports --
+                           # check: python3 -c "import sounddevice as sd; print(sd.query_devices())"
+    frame_size: 1024
+    # ReSpeaker XVF3800 (6-channel firmware): ch0-1 are the chip's own
+    # AEC/beamformed output, ch2-5 are the 4 raw mic capsules. PipeWire holds
+    # the device, so it's read through the PipeWire node "brone-mic-raw4"
+    # (~/.config/pipewire/pipewire.conf.d/10-brone-xvf3800.conf), which
+    # already carries ONLY ch2-5, in order (verified 2026-10-12 against a
+    # direct 6-channel capture: raw4 ch0..3 == XVF ch2..5, correlation 1.000).
+    # Opening "default"/an index instead gets the mono default source upmixed
+    # to identical channels, or the wrong device (indices shift on hotplug).
+    num_channels: 4
+    raw_channel_indices: [0, 3, 2, 1]
+    input_device: 0             # ignored when input_device_name is set
+    input_device_name: pipewire
+    pipewire_node: brone-mic-raw4
+
+gcc_phat_node:
+  ros__parameters:
+    mic_array_radius_m: 0.0455      # measured: 91mm opposite-mic diagonal / 2
+    mic_start_angle_deg: 0.0        # ch0 (belakang) di 0° math, CCW: belakang→kanan→depan→kiri
+    mic_array_yaw_offset_deg: 180.0 # depan robot = 180° dalam koordinat math
+    speed_of_sound_mps: 343.0
+    doa_grid_step_deg: 2.0
+    vad_snr_threshold_db: 4.0       # real rooms are noisier than the simulation -- may need raising
+    noise_floor_alpha: 0.95
+    # DoA-safe noise filtering (audio_gaze/dsp/noise.py): speech-band VAD +
+    # band weight, and per-bin SNR weight vs. the noise learned in silence.
+    band_low_hz: 300.0
+    band_high_hz: 4000.0
+    snr_weighting: true
+    min_doa_confidence: 0.5         # coherence (0..1); dinaikkan untuk filter spatial aliasing
+    noise_floor_warmup_sec: 1.5
+    publish_beamformed_audio: true
+    # Beam steering for the talk input (docs/TALK_GAZE_INTEGRATION.md):
+    # 'doa' = old behaviour; 'target' = steer at /gaze/target_bearing (the
+    # person brone_gaze_node is looking at), falling back to the DoA when
+    # the bearing is older than target_bearing_timeout_sec.
+    steer_source: doa
+    target_bearing_timeout_sec: 0.5
+
+# Only used by audio_talk_beam.launch.py / `ros2 run ... beam_to_pipewire_node`.
+# Needs ~/.config/pipewire/pipewire.conf.d/20-brone-mic-beam.conf on the NUC
+# (snapshot in docs/nuc_config/) and pacat/parec (pulseaudio-utils).
+beam_to_pipewire_node:
+  ros__parameters:
+    sample_rate: 16000              # must equal real_mic_array_node.sample_rate
+    block_ms: 20.0
+    output_sink: brone-beam-sink
+    fallback_source: brone-mic-xvf  # XVF3800 ch0; '' = no fallback (silence instead)
+    beam_timeout_sec: 0.3
+    fallback_timeout_sec: 0.5
+    max_buffer_ms: 300.0
+    switch_prefill_ms: 60.0
+    agc_enabled: true               # beam only; ch0 is already AGC'd on-chip
+    agc_target_rms: 0.05            # brone-talk drops utterances below RMS 0.030
+    agc_max_gain: 4.0               # +12 dB max: more would lift room noise past talk's gate
+    agc_gate_rms: 0.015             # above the raw-mic noise floor (~0.008-0.010, 5 Okt 2026)
+    pa_latency_ms: 60

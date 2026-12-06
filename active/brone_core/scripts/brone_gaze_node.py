@@ -310,7 +310,7 @@ class FuzzyGazeNode(Node):
         #   (bukan hanya yang dalam audio_match_tolerance_deg dari arah kunci).
         self.declare_parameter('audio_search_lock_confirm_sec', 0.0, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter('audio_search_found_any_visible', False)
-        self.declare_parameter('audio_search_lock_only', False)
+        self.declare_parameter('audio_search_lock_only', True)
 
         self.audio_mode = self.get_parameter('audio_mode').value
         self.mic_mount = self.get_parameter('mic_mount').value
