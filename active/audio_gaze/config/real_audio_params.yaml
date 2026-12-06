@@ -32,7 +32,7 @@ gcc_phat_node:
   ros__parameters:
     mic_array_radius_m: 0.0455      # measured: 91mm opposite-mic diagonal / 2
     mic_start_angle_deg: 0.0        # ch0 (belakang) di 0° math, CCW: belakang→kanan→depan→kiri
-    mic_array_yaw_offset_deg: 180.0 # depan robot = 180° dalam koordinat math
+    mic_array_yaw_offset_deg: 170.0 # 180 - 10° koreksi drift kanan
     speed_of_sound_mps: 343.0
     doa_grid_step_deg: 2.0
     vad_snr_threshold_db: 4.0       # real rooms are noisier than the simulation -- may need raising
