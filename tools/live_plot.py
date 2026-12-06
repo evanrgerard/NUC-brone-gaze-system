@@ -24,7 +24,9 @@ camera, --camera none to hide it. Images are subscribed BEST_EFFORT, depth 1:
 a RELIABLE image subscriber stalled the gaze node's publisher in testing.
 
 /experiment/gaze_metrics (faces, search) is only published after the trigger;
-head and DoA show immediately. Keys: space = pause/resume, s = save PNG to
+head and DoA show immediately. State line (top) + terminal print on every change:
+TRACK / ATTEND target, SEARCH (ikuti suara / terkunci), DWELL / SWEEP, IDLE, plus
+audio (BICARA arah, cocok / tidak cocok) and number of people. Keys: space = pause/resume, s = save PNG to
 data/reports/live_<time>.png, q = quit. Read-only: it never moves the robot.
 """
 import argparse
@@ -69,6 +71,9 @@ class Collector(Node):
         self.doa = deque(maxlen=n)         # (t, deg)
         self.speech = deque(maxlen=n)      # (t, 0/1)
         self._searching = False
+        self.gz = {}        # latest /experiment/gaze_metrics (for the state line)
+        self.gz_t = -1e9
+        self.cue = None     # latest (t, is_speech, direction_deg, confidence)
         self.create_subscription(JointState, '/robotis/present_joint_states', self.on_joint, 10)
         self.create_subscription(String, '/experiment/gaze_metrics', self.on_metrics, 10)
         if camera and camera != 'none':
@@ -114,6 +119,7 @@ class Collector(Node):
             return
         t = self.now()
         with self.lock:
+            self.gz, self.gz_t = d, t
             self.face.append((t, 1 if d.get('participants') else 0))
             s = bool(d.get('audio_search_active'))
             if s and not self._searching:
@@ -123,9 +129,47 @@ class Collector(Node):
     def on_cue(self, m):
         t = self.now()
         with self.lock:
+            self.cue = (t, bool(m.is_speech), ((m.direction_deg + 180) % 360) - 180, float(m.confidence))
             self.speech.append((t, 1 if m.is_speech else 0))
             if m.is_speech:
                 self.doa.append((t, ((m.direction_deg + 180) % 360) - 180))
+
+    def state(self):
+        """(label, colour, detail) of what the system is doing right now."""
+        with self.lock:
+            d, age, cue = dict(self.gz), self.now() - self.gz_t, self.cue
+        now = self.now()
+        sd = lambda v: f'{v:+.0f}°'
+        if cue is None or now - cue[0] > 1.0:
+            audio = 'audio: tidak ada /audio/cue'
+        elif cue[1]:
+            audio = f'audio: BICARA {sd(cue[2])} (conf {cue[3]:.2f})'
+        else:
+            audio = 'audio: diam'
+        if age > 1.5:
+            return ('GAZE BELUM AKTIF' if self.gz_t < 0 else 'GAZE BERHENTI', '#8a8a8a',
+                    audio + '   ·   gaze_metrics belum ada (tunggu trigger)' if self.gz_t < 0 else audio)
+        people = d.get('participants') or []
+        tgt = d.get('target_id')
+        st, lock = d.get('audio_search_state') or 'idle', d.get('audio_search_lock_deg')
+        if st == 'turning':
+            lab, col = f'SEARCH → {sd(lock)} (terkunci)', '#7b4fd1'
+        elif st == 'dwell':
+            w = d.get('audio_search_sweep_deg') or 0
+            lab, col = (f'SWEEP ±{w:.0f}° di {sd(lock)}' if w else f'DWELL di {sd(lock)}'), '#5a3ba6'
+        elif d.get('audio_search_active'):
+            lab, col = f'SEARCH ikuti suara {sd(d.get("audio_direction_deg") or 0)}', '#7b4fd1'
+        elif not people:
+            lab, col = 'IDLE · tidak ada orang', '#8a8a8a'
+        elif d.get('is_on_target'):
+            lab, col = f'TRACK target {tgt}', '#3e5c8f'
+        else:
+            lab, col = f'ATTEND target {tgt} (menoleh)', '#2459d6'
+        if d.get('audio_active'):
+            audio += ' · cocok dgn orang' if d.get('audio_matched_any') else ' · TIDAK cocok'
+        det = (f'{len(people)} orang · target {tgt} · {audio} · kepala {d.get("head_azimuth_deg", 0):+.1f}°'
+               f' · mode {d.get("audio_mode")}')
+        return lab, col, det
 
     def snapshot(self):
         with self.lock:
@@ -209,12 +253,21 @@ def main():
     ax3.set_ylim(-180, 180); ax3.set_yticks([-180, -90, 0, 90, 180]); ax3.set_ylabel('DoA (deg)')
     ax3.set_xlabel('waktu (s)')
     status = fig.text(0.01, 0.005, '', fontsize=9, color='#5c5c5c')
-    state = {'paused': False, 'patches': [], 'wedge': None}
+    # state line (top): what the gaze node is doing now; also printed to the terminal on change
+    t_state = fig.text(0.43, 0.982, '', fontsize=11, fontweight='bold', color='white', va='top',
+                       bbox=dict(boxstyle='round,pad=0.35', fc='#8a8a8a', ec='none'))
+    t_state_det = fig.text(0.43 + 0.005, 0.945, '', fontsize=9, color='#3c3c3c', va='top')
+    state = {'paused': False, 'patches': [], 'wedge': None, 'last_state': None}
 
     def update(_):
         if state['paused']:
             return
         head, face, search, doa, speech, image = node.snapshot()
+        lab, col, det = node.state()
+        t_state.set_text(lab); t_state.get_bbox_patch().set_facecolor(col); t_state_det.set_text(det)
+        if lab != state['last_state']:
+            print(f'[{time.strftime("%H:%M:%S")}] {lab:<32} | {det}', flush=True)
+            state['last_state'] = lab
         if im_art is not None and image is not None:
             if im_art.get_array().shape != image.shape:
                 im_art.set_extent((0, image.shape[1], image.shape[0], 0)); axc.set_xlim(0, image.shape[1]); axc.set_ylim(image.shape[0], 0)
@@ -277,7 +330,7 @@ def main():
     fig.canvas.mpl_connect('key_press_event', on_key)
 
     anim = FuncAnimation(fig, update, interval=int(1000 / a.hz), cache_frame_data=False)  # noqa: F841
-    fig.subplots_adjust(left=0.06, right=0.98, top=0.95, bottom=0.08)
+    fig.subplots_adjust(left=0.06, right=0.98, top=0.90, bottom=0.08)
     try:
         plt.show()
     finally:

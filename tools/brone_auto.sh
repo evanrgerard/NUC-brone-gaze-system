@@ -5,7 +5,7 @@
 #
 #   brone_auto.sh <timeline.csv> [--trials N] [--conds "V AV-NS AV"] [--sink SINK]
 #                 [--hyst DELTA HOLD_SEC] [--dwell SEC] [--sweep DEG] [--audio-conf C] [--eyes | --eyes-pan] [--talk]
-#                 [--cooldown SEC] [--no-init]
+#                 [--cooldown SEC] [--no-init] [--audio-only]
 #   e.g. brone_auto.sh data/scenarios/S2.csv --trials 3
 #        brone_auto.sh data/scenarios/S2.csv --trials 3 --conds "V V+H AV AV+H" --hyst 0.02 1.0
 #        brone_auto.sh data/scenarios/S2_clips.csv --trials 5 --sink alsa_output.usb-XYZ
@@ -21,7 +21,12 @@
 #         do not search, so the option does not change them.
 # --sweep DEG  AV / AV+H only: like --dwell but angle-based: the head sweeps
 #         ±DEG around the locked direction (audio_search_sweep_deg). Can be
-#         combined with --dwell (sweep takes priority). Runs are tagged +D.
+#         combined with --dwell: the head stops SEC s at each sweep point. Runs are tagged +D.
+#
+# --audio-only  suara saja: kamera TIDAK dijalankan, gaze node dengan
+#         vision_enabled:=false (tanpa YOLO, orang terdeteksi = 0). Keputusan
+#         servo (command_pan, state search) tetap dibuat dari /audio/cue.
+#         Hanya berarti untuk AV / AV-NS. Runs are tagged +AO.
 #
 # --talk  evaluate talk + gaze together (docs/TALK_GAZE_INTEGRATION.md):
 #         starts brone-talk.service (its code is NOT touched) and
@@ -66,6 +71,7 @@ HYST_HOLD=""
 DWELL=""
 SWEEP=""
 ACONF=""
+AUDIO_ONLY=0
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --trials)   TRIALS="${2:?}"; shift 2 ;;
@@ -77,6 +83,7 @@ while [[ $# -gt 0 ]]; do
     --cooldown) COOLDOWN="${2:?}"; shift 2 ;;
     --no-init)  DO_INIT=0; shift ;;
     --berdiri)  DO_INIT=1; shift ;;   # opt-in eksplisit: robot BERDIRI (action page 5)
+    --audio-only) AUDIO_ONLY=1; shift ;;
     --audio-conf) ACONF="${2:?--audio-conf needs C}"; shift 2 ;;
     --dwell)    DWELL="${2:?--dwell needs SEC}"; shift 2 ;;
     --sweep)    SWEEP="${2:?--sweep needs DEG}"; shift 2 ;;
@@ -115,7 +122,7 @@ NEED_AUDIO=0
 NEED_HYST=0
 for c in $CONDS; do
   case "$c" in
-    V|V+H) ;;
+    V|V+H) if [[ "$AUDIO_ONLY" == 1 ]]; then die "--audio-only tidak bisa dengan kondisi V (tanpa kamera dan tanpa audio tidak ada yang diputuskan); pakai --conds \"AV\" atau \"AV AV-NS\""; fi ;;
     AV|AV-NS|AV+H|AV-NS+H) NEED_AUDIO=1 ;;
     *) die "bad condition '$c' (V, AV-NS, AV, each optionally +H)" ;;
   esac
@@ -322,10 +329,14 @@ else
   say "init TIDAK dikirim: robot tetap duduk, servo tidak digerakkan (pakai --berdiri untuk berdiri)."
 fi
 
+if [[ "$AUDIO_ONLY" == 1 ]]; then
+  say "AUDIO-ONLY: kamera tidak dijalankan (vision_enabled:=false)."
+else
 say "Starting camera ..."
 start CAM "$BASE_LOGS/cam.log" ros2 run usb_cam usb_cam_node_exe
 wait_topic /image_raw 30 || { shutdown_all; die "no /image_raw (see $BASE_LOGS/cam.log)"; }
 say "  camera up"
+fi
 
 if [[ "$NEED_AUDIO" == 1 ]]; then
   say "Starting microphone ..."
@@ -366,6 +377,7 @@ run_one() {  # cond trial
   local tag=""; [[ "$EYES" != 0 ]] && tag="+E"
   [[ ( -n "$DWELL" || -n "$SWEEP" ) && "$mode" == fusion_search ]] && tag+="+D"
   [[ "$TALK" == 1 ]] && tag+="+T"
+  [[ "$AUDIO_ONLY" == 1 ]] && tag+="+AO"
   local run="$(date +%Y%m%d)_${cond}${tag}_${SCEN}_t${trial}"
   local dir="$RUNS_DIR/$run"
   if [[ -e "$dir/bag" ]]; then say "skip $run (already recorded)"; return 0; fi
@@ -373,6 +385,7 @@ run_one() {  # cond trial
   local gaze_args=(--ros-args -p "audio_mode:='$mode'")  # quoted: bare 'off' is parsed as bool False
   if [[ "$audio" == 1 ]]; then gaze_args+=(-p mic_mount:=body); fi
   if [[ "$TALK" == 1 ]]; then gaze_args+=(-p talk_sync:=true); fi
+  if [[ "$AUDIO_ONLY" == 1 ]]; then gaze_args+=(-p vision_enabled:=false); fi
   if [[ -n "$ACONF" && "$audio" == 1 ]]; then gaze_args+=(-p "audio_min_confidence:=$ACONF"); fi
   if [[ -n "$DWELL" && "$mode" == fusion_search ]]; then gaze_args+=(-p "audio_search_dwell_sec:=$DWELL"); fi
   if [[ -n "$SWEEP" && "$mode" == fusion_search ]]; then gaze_args+=(-p "audio_search_sweep_deg:=$SWEEP"); fi
@@ -385,7 +398,7 @@ run_one() {  # cond trial
     echo "host: $(hostname)"
     echo "mode: LIVE, automatic (brone_auto.sh), scenario timeline $(basename "$TIMELINE")"
     echo "condition: $cond  audio_mode: $mode  scenario: $SCEN  trial: $trial"
-    echo "options: eyes=$EYES talk=$TALK sink='${SINK:-none}' hysteresis=$hyst delta=${HYST_DELTA:-none} hold_sec=${HYST_HOLD:-none} dwell=${DWELL:-off} sweep=${SWEEP:-off} audio_conf=${ACONF:-0}"
+    echo "options: eyes=$EYES talk=$TALK sink='${SINK:-none}' hysteresis=$hyst delta=${HYST_DELTA:-none} hold_sec=${HYST_HOLD:-none} dwell=${DWELL:-off} sweep=${SWEEP:-off} audio_conf=${ACONF:-0} audio_only=$AUDIO_ONLY"
     echo "gaze_args: ${gaze_args[*]}"
     echo "topics: $TOPICS"
     echo "repo_commit: $(git -C "$REPO_DIR" rev-parse --short HEAD 2>/dev/null || echo '?')"
@@ -437,6 +450,9 @@ run_one() {  # cond trial
   python3 "$TOOLS_DIR/bag_to_csv.py" "$dir" > "$dir/logs/bag_to_csv.log" 2>&1 \
     || say "    WARNING: CSV conversion failed (see logs/bag_to_csv.log)"
   grep -E "gaze_metrics frames|ToT|mean FPS" "$dir/logs/bag_to_csv.log" | sed 's/^/   /' || true
+  python3 "$TOOLS_DIR/explain_run.py" "$dir" > "$dir/logs/explain.log" 2>&1 \
+    && say "    narasi keputusan: $dir/explain.md" \
+    || say "    WARNING: explain_run gagal (see logs/explain.log)"
   local fails
   fails=$(cat "$dir/logs/gaze.log" "$dir/logs/doa.log" 2>/dev/null | grep -c "berhenti\|NOL semua" || true)
   if [[ "$fails" -gt 0 ]]; then say "    WARNING: $fails stalled/zero-stream lines in logs/: check this run"; fi

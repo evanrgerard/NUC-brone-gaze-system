@@ -131,6 +131,25 @@ tools/brone_auto.sh data/scenarios/S1.csv --trials 3 --conds "V AV"
 
 Data tersimpan di `data/runs/<tanggal>_<V|AV|AV+D>_S#_t#/`.
 
+### Narasi keputusan (`explain.md`, sejak 6 Des 2026)
+
+Setiap run kini juga menghasilkan:
+
+- `csv/decisions.jsonl`: satu JSON per tick gaze, termasuk `decision` = audio (status, arah, cocok) → FIS (7 input, skor mentah dan EMA per orang) → pilih (target, alasan, selisih skor) → aksi (cabang servo: TRACK / DEADBAND / SEARCH / NOD, gain, pan sebelum dan sesudah) → search (state, event).
+- `explain.md`: kronologi yang hanya mencatat perubahan, disisipi aba-aba skenario, plus ringkasan (perpindahan target, kedip, on target, event search).
+
+Untuk run lama atau tabel FIS lengkap: `python3 tools/explain_run.py data/runs/<RUN> --detail`.
+
+### Suara saja (`--audio-only`, sejak 4 Des 2026)
+
+Kamera dan YOLO tidak dijalankan (`vision_enabled:=false`). Loop keputusan gaze tetap berjalan 10 Hz dari `/audio/cue` saja: VAD, arah DoA, state search, dan `command_pan`. Hanya berarti untuk kondisi **AV** (AV-NS tidak berbuat apa-apa tanpa orang terlihat; V ditolak). Run diberi tag `+AO`.
+
+```bash
+tools/brone_auto.sh data/scenarios/S3.csv --trials 1 --conds "AV" --audio-only
+tools/brone_auto.sh data/scenarios/S3.csv --trials 1 --conds "AV" --audio-only --sweep 30
+~/ros_venv/bin/python3 tools/live_plot.py --camera none     # terminal lain
+```
+
 ## Catatan keterbatasan saat uji
 
 - **DoA belum valid** (mic di dalam badan robot, galat rata-rata ±58°). Pada AV kepala bisa menoleh ke arah yang salah. Tetap direkam sebagai bukti kondisi sistem sekarang.

@@ -13,8 +13,8 @@
 # --sweep DEG  AV only: like --dwell but angle-based: after arriving the head
 #         sweeps ±DEG degrees around the locked direction looking for a person.
 #         Found -> normal tracking; sweep done -> listens again. Uses
-#         audio_search_sweep_deg. Can be combined with --dwell (sweep takes
-#         priority). Run name gets +D.
+#         audio_search_sweep_deg. Combined with --dwell, the head stops SEC
+#         seconds at each sweep point (longer search). Run name gets +D.
 # --audio-conf C  AV/AV-NS: the gaze node ignores /audio/cue frames whose
 #         confidence < C (audio_min_confidence; gcc_phat_node re-sends the last
 #         good direction for those). Use 0.3 = min_doa_confidence.
@@ -43,7 +43,10 @@
 #           ssh -t $GUI_HOST 'cd $GUI_DIR && DISPLAY=$GUI_DISPLAY \
 #             WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 ./src-tauri/target/release/brone-gui'
 #         Defaults: GUI_HOST=brone@192.168.100.2 (Jetson), GUI_DIR=brone_face_ascar
-#         (relative to that user's home), GUI_DISPLAY=:0. GUI_HOST=local runs it on
+#         (relative to that user's home), GUI_DISPLAY=auto: the X display of the
+#         user logged in on that screen, read from `who` there (:0 or :1 depending
+#         on how the login happened; :0 if nobody is found); set GUI_DISPLAY=:N to
+#         force one. GUI_HOST=local runs it on
 #         this machine instead. Ctrl+C in `gui` closes the GUI. Needs someone logged
 #         in on that screen, and an SSH key NUC -> GUI_HOST (ssh-copy-id) or it asks
 #         for the password in the window. Moves no servo.
@@ -56,13 +59,16 @@
 # Start order (wait for the signal in each window before the next one):
 #   op3 -> state -> [gui] -> cam -> [mic -> doa  (AV / AV-NS only)] -> [beam] -> [tb] -> gaze
 #       -> [eye] -> res -> rec -> trig -> [cli: talkgaze]
+#   after the run: Ctrl+C rec + res, then Enter in `post`
 # Everything for one run lands in ONE folder inside this repo:
 #   data/runs/<RUN>/info.txt                 condition, node args, repo commit, gaze-node md5
 #   data/runs/<RUN>/real_audio_params.yaml   snapshot of the audio params used
 #   data/runs/<RUN>/events.csv               `trig` + what you type in `mark` (epoch time)
 #   data/runs/<RUN>/resources.csv            `res`: CPU/RAM per node (Ctrl+C it with rec)
 #   data/runs/<RUN>/bag/                     `rec`: rosbag (the .mcap is git-ignored)
-#   data/runs/<RUN>/csv/                     made afterwards by tools/bag_to_csv.py
+#   data/runs/<RUN>/csv/                     `post` (Enter after stopping rec): bag_to_csv.py,
+#                                            incl. csv/decisions.jsonl (decision trace per tick)
+#   data/runs/<RUN>/explain.md               `post`: narasi keputusan (tools/explain_run.py)
 # Override the location with RUNS_DIR=/some/dir.
 #
 # Re-running it with a session already open does nothing; kill it first with
@@ -85,7 +91,7 @@ REKAM_AV=0
 GUI=0
 GUI_HOST="${GUI_HOST:-brone@192.168.100.2}"
 GUI_DIR="${GUI_DIR:-brone_face_ascar}"
-GUI_DISPLAY="${GUI_DISPLAY:-:0}"
+GUI_DISPLAY="${GUI_DISPLAY:-auto}"
 CONTEXT_FILE="${CONTEXT_FILE:-/run/user/$(id -u)/brone/gaze_context.json}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -239,7 +245,13 @@ tmux send-keys -t "$SESSION:op3" "sudo --preserve-env=$ROOT_ENV bash -c 'source 
 
 mk state "ros2 run brone_core state_machine_node.py"
 if [[ "$GUI" == 1 ]]; then
-  GUI_RUN="DISPLAY=$GUI_DISPLAY WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 ./src-tauri/target/release/brone-gui"
+  if [[ "$GUI_DISPLAY" == auto ]]; then
+    # evaluated on the GUI machine (inside the ssh quotes): display of the logged-in user
+    GUI_DISP='D=$(who | awk "\$2 ~ /^:[0-9]+\$/ {print \$2; exit}"); D=${D:-:0}; echo "[gui] DISPLAY=$D"; '
+  else
+    GUI_DISP="D=$GUI_DISPLAY; "
+  fi
+  GUI_RUN="${GUI_DISP}DISPLAY=\$D WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 ./src-tauri/target/release/brone-gui"
   if [[ "$GUI_HOST" == local ]]; then
     [[ "$GUI_DIR" == /* ]] || GUI_DIR="$HOME/$GUI_DIR"
     mk gui "cd $GUI_DIR && $GUI_RUN"
@@ -272,6 +284,8 @@ mk trig "echo \"\$(date +%s.%N),trigger\" >> $RUN_DIR/events.csv; ros2 topic pub
 # event logger: waits for typed lines only, moves nothing -> started right away
 mk mark "bash $TOOLS_DIR/mark_events.sh $RUN_DIR/events.csv" 1
 [[ "$TALK" == 1 ]] && mk cli "ros2 run brone_core cli_command_node.py   # lalu ketik: talkgaze"
+# [DEC] Enter SETELAH rec (dan res) di-Ctrl+C: bag -> csv/ + decisions.jsonl -> explain.md
+mk post "python3 $TOOLS_DIR/bag_to_csv.py $RUN_DIR && python3 $TOOLS_DIR/explain_run.py $RUN_DIR && less $RUN_DIR/explain.md"
 
 tmux select-window -t "$SESSION:check"
 echo "Session '$SESSION' ready for run $RUN."

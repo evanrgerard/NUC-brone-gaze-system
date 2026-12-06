@@ -366,115 +366,20 @@ With `talk_sync:=true`:
 
 ## 13. Known issues and tuning notes
 
-1. **The C++ lag dominates.** The 1.0 s minimum trajectory, restarted at ~7 Hz, makes the head trail the Python command. `motion_profile:=smooth` (§14) avoids it by commanding through `set_joint_states_offset` (0.1 s minimum). The other option is to lower the 1.0 s in the C++ module and rebuild.
+1. **The C++ lag dominates.** The 1.0 s minimum trajectory, restarted at ~7 Hz, makes the head trail the Python command. Commanding through `set_joint_states_offset` (0.1 s minimum) would avoid it; an attempt at that (§14) was removed. The other option is to lower the 1.0 s in the C++ module and rebuild.
 2. **`servo_alpha` is not a filter.** Changing it only rescales the step gain (§4.5). To get real output smoothing, keep `target_*` as a persistent set-point instead of rebuilding it from `current_*` each frame.
 3. **The command rate depends on AI load.** The loop gain per second scales with processed FPS. If the vision pipeline gets faster, the head gets proportionally faster and less damped, so re-check for overshoot after any profiling change.
 4. **The coordinate EMA keeps old-target history** across target switches. Consider resetting `prev_norm_x`/`prev_norm_y` to the new target's raw position on a switch.
 5. **The nod is unmeasured.** No metrics are published during the nod, so its real depth isn't logged.
-6. **`head_offset_pub` is only used in smooth mode** (§14). In `legacy` it is still never published to.
+6. **`head_offset_pub` is never published to.** It was only used by the removed smooth mode (§14).
 
 ---
 
-## 14. Smooth motion profile (`motion_profile:=smooth`)
+## 14. Smooth motion profile (removed)
 
-An experimental alternative to §4 and §5: the head turns fast, then lands softly. The default stays `legacy`, which is byte-for-byte the old behaviour, so the baseline experiments are unaffected.
-
-Code: [head_motion.py](../active/brone_core/scripts/head_motion.py) (pure logic, tested in [test_head_motion.py](../active/brone_core/test/test_head_motion.py)), wired into [brone_gaze_node.py](../active/brone_core/scripts/brone_gaze_node.py) (search for `[SMOOTH]`).
-
-```bash
-ros2 run brone_core brone_gaze_node.py --ros-args -p motion_profile:=smooth
-```
-
-### 14.1 What changes
-
-| | `legacy` | `smooth` |
-|---|---|---|
-| What vision outputs | a small P step per frame (≤ 3.4°) | the **goal angle** where the face is |
-| Who sets the speed | the vision frame rate (~7 Hz) | a 50 Hz timer with a velocity profile |
-| Output topic | `set_joint_states` (C++ ≥ 1.0 s trajectory) | `set_joint_states_offset` (C++ ≥ 0.1 s trajectory) |
-| Face-coordinate EMA | 0.15 | 0.6 (`smooth_coord_alpha`) |
-| Typical 30° turn | > 1.3 s, plus the C++ lag | ≈ 0.56 s to within 1°, stopped at 0.72 s (profile only) |
-
-### 14.2 From face to goal
-
-```
-pan_goal  = pan_at_capture  + pan_dir  · atan(norm_x · tan(HFOV/2)) · smooth_goal_gain
-tilt_goal = tilt_at_capture + tilt_dir · atan(norm_y · tan(VFOV/2)) · smooth_goal_gain
-```
-
-- **Pose at capture time:** `pan_at_capture` / `tilt_at_capture` come from a 2 s history of `/robotis/present_joint_states`, looked up at the image's `header.stamp`. Vision takes ~150 ms, so while the head is moving, the pose *now* is not the pose the camera saw. Using the current pose would make the goal overshoot. If the stamp is outside the history (a zero stamp or a replayed bag), the latest pose is used.
-- **FOV:** VFOV defaults to the value derived from HFOV and the 4:3 frame: 78° → 62.5°. You can override it with `camera_vfov_deg`.
-- **`smooth_goal_gain = 0.9`:** aims slightly short. Errors in the FOV and the camera offset are then corrected on the next frames from one side only, instead of oscillating.
-- **Deadband:** inside the same 0.10 deadband as legacy, the goal is held, so the head finishes its landing and stays still.
-
-### 14.3 The velocity profile (per joint, 50 Hz)
-
-```
-e     = goal − pos
-v_des = sign(e) · min(v_max, sqrt(2·a_dec·|e|), k_land·|e|)
-v    += clamp(v_des − v, ±a·dt)     a = a_acc when speeding up, a_brake when slowing or reversing
-pos  += v·dt                        (never steps past the goal)
-```
-
-There are three regions, from far to near:
-1. **Cruise:** speed capped at `v_max`.
-2. **Braking:** `sqrt(2·a_dec·|e|)` is constant deceleration, timed to reach ~zero speed at the goal.
-3. **Landing:** `k_land·|e|` makes the final degrees an exponential approach with τ = 1/k_land, so the speed fades out with no jerk at the stop.
-
-The start is soft too, because the acceleration is limited to `a_acc`. Choosing `a_dec < a_acc` gives the requested feel: a quick start and a long, gentle stop.
-
-Step response with the default parameters (simulated):
-
-| Turn | Within 1° | Stopped | Peak speed |
-|---|---|---|---|
-| 10° | 0.32 s | 0.48 s | 60°/s |
-| 30° | 0.56 s | 0.72 s | 103°/s |
-| 60° | 0.82 s | 0.98 s | 120°/s |
-
-The C++ module adds roughly 50–100 ms of lag on top of this. That is an estimate from the 0.1 s re-planned trajectory, not measured yet.
-
-### 14.4 Output through the offset topic
-
-The C++ module computes `target = goal_position_ + offset`, where `goal_position_` is the current sample of its own trajectory. Each tick therefore sends:
-
-```
-offset = profile_pos − goal_from(/robotis/goal_joint_states)
-```
-
-The offset is computed against the **real** C++ goal, not the previous command. If it were computed against the previous command, the unfinished part of every trajectory would be lost each tick and the head would drift short of the target.
-
-- The leftover lead error is about `v · topic delay` (≈1° at full speed) and goes to zero as the head lands.
-- Nothing is sent while the profile is still.
-- Without `/robotis/goal_joint_states`, the node moves nothing and reports `[SMOOTH GAGAL]` in the log.
-- `smooth_output:=absolute` uses the old topic instead. It is only useful if the C++ 1.0 s minimum is lowered.
-
-### 14.5 Nod and audio search in smooth mode
-
-- **Nod:** the tilt goal steps down `0.6` rad. When it is within 0.05 rad, or after 0.8 s, the goal steps back to the base tilt. The nod ends when the profile stops, or after 2.0 s. It goes through the same profile, so it looks slower and softer than legacy (about 1.2–1.4 s in total). If it feels too soft, raise `smooth_decel_dps2`.
-- **Audio search:** the same set-point as §9 becomes the pan goal directly (with the same 0.03 rad hold band). The `audio_search_gain` step is not used.
-
-### 14.6 Parameters
-
-| Parameter | Default | Effect |
-|---|---|---|
-| `motion_profile` | `legacy` | `smooth` enables this section |
-| `smooth_output` | `offset` | `absolute` = old topic (slow) |
-| `smooth_rate_hz` | 50 | profile and command rate |
-| `smooth_max_speed_dps` | 120 | cruise speed cap |
-| `smooth_accel_dps2` | 600 | start acceleration (higher = snappier start) |
-| `smooth_decel_dps2` | 250 | braking (lower = softer, longer stop) |
-| `smooth_brake_dps2` | 900 | braking limit when the goal reverses |
-| `smooth_landing_gain` | 8.0 | 1/s; final approach τ = 1/gain (lower = softer landing) |
-| `smooth_goal_gain` | 0.9 | fraction of the measured face angle to aim for |
-| `smooth_coord_alpha` | 0.6 | face-coordinate EMA in smooth mode |
-| `camera_vfov_deg` | 0 → derived | vertical FOV for tilt goals |
-
-`/experiment/gaze_metrics` gains three fields: `motion_profile`, `goal_pan` and `goal_tilt` (`null` in legacy). `command_pan`/`command_tilt` are the profile output.
-
-### 14.7 First test on the robot
-
-1. **Rebuild:** `colcon build --packages-select brone_core`. This installs `head_motion.py` next to the node; without it the node fails with `ImportError`.
-2. **Start with a lower speed** to check directions and the offset path: `-p smooth_max_speed_dps:=40.0`.
-3. **Check the start-up log:** it should show `[SMOOTH] motion_profile=smooth, output=offset, vfov=62.5 deg`. `[SMOOTH GAGAL]` must not appear.
-4. **Compare runs:** record a bag and compare `goal_pan` / `command_pan` / `actual_pan` against a legacy run.
-5. **If the head overshoots and swings back:** lower `smooth_goal_gain` (e.g. 0.8), or check `camera_hfov_deg`. A too-large HFOV produces goals that are too far.
+An experimental `motion_profile:=smooth` (velocity profile at 50 Hz through
+`set_joint_states_offset`) existed from late Nov to 4 Dec 2026. It was removed on
+4 Dec 2026 after robot tests: the motion looked stiff, startling and jerky, and
+a softened version did not bring a clear gain. The node again has one head
+motion path, §4 (and §9 for audio search). The code is in git history
+(`head_motion.py`, `[SMOOTH]` blocks in `brone_gaze_node.py`) if it is needed again.

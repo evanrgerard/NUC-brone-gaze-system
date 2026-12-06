@@ -79,7 +79,7 @@ Tekan Enter di setiap jendela **sesuai urutan ini**, dan tunggu tandanya muncul 
 |`check`|selalu|`pactl list sources short`, ditambah tes RMS 4 kanal (AV/AV-NS) dan cek mic talk (`--talk`)|Pre-flight audio, **jalan otomatis**|Ada `XVF3800`, `brone-mic-raw4`; RMS sekitar 0.005–0.02, bukan 0|
 |`op3`|selalu|`sudo --preserve-env=… bash -c '…; ros2 launch op3_manager op3_manager.launch.py'`|Motor leher (root). Minta password sudo.|`Manager ready. Waiting for state_machine_node...`|
 |`state`|selalu|`ros2 run brone_core state_machine_node.py`|State machine (BOS)|`[BOOT] Sistem siap...`|
-|`gui`|`--gui`|`ssh -t brone@192.168.100.2 'cd brone_face_ascar && DISPLAY=:0 WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 ./src-tauri/target/release/brone-gui'`|GUI wajah di layar robot. Tidak menggerakkan servo.|Jendela GUI muncul di layar wajah|
+|`gui`|`--gui`|`ssh -t brone@192.168.100.2 'cd brone_face_ascar && DISPLAY=<auto> WEBKIT_DISABLE_DMABUF_RENDERER=1 GDK_BACKEND=x11 ./src-tauri/target/release/brone-gui'`|GUI wajah di layar robot. Tidak menggerakkan servo.|Jendela GUI muncul di layar wajah|
 |`cam`|selalu|`ros2 run usb_cam usb_cam_node_exe`|Kamera Brio → `/image_raw`|Kamera aktif tanpa error|
 |`mic`|AV/AV-NS|`ros2 run audio_gaze real_mic_array_node --ros-args --params-file ~/robotis_ws/src/audio_gaze/config/real_audio_params.yaml`|Membaca mic array → `/audio/mic_array_raw`|`[MIC OK] Audio diterima dari brone-mic-raw4`|
 |`doa`|AV/AV-NS|`ros2 run audio_gaze gcc_phat_node --ros-args --params-file …/real_audio_params.yaml [-p publish_beamformed_audio:=true -p steer_source:=…]`|VAD dan arah suara → `/audio/cue`|`[AUDIO STATUS] …` tiap 10 detik, tanpa `GAGAL`|
@@ -105,7 +105,7 @@ Tekan Enter di setiap jendela **sesuai urutan ini**, dan tunggu tandanya muncul 
 |---|---|---|
 |`GUI_HOST`|`brone@192.168.100.2` (Jetson)|GUI ada di mesin lain. `GUI_HOST=local` = jalankan di NUC sendiri|
 |`GUI_DIR`|`brone_face_ascar` (dari home user tersebut)|Folder GUI ada di tempat lain|
-|`GUI_DISPLAY`|`:0`|Layar wajah bukan display `:0`|
+|`GUI_DISPLAY`|`auto` (display milik user yang login di layar itu, dibaca dari `who`; `:0` kalau tidak ada)|Memaksa nomor tertentu, misalnya `GUI_DISPLAY=:1`|
 
 Contoh: `GUI_HOST=local ~/brone-gaze-repo/tools/brone_session.sh V S1 1 --gui`
 
@@ -144,10 +144,12 @@ Variabel lingkungan opsional: `SESSION=nama` (nama sesi), `HOME_DIR=/path` (loka
 |`hysteresis_enabled`|`False`|Hysteresis pemilihan target (diisi otomatis oleh `--hyst`)|
 |`hysteresis_delta`, `hysteresis_hold_sec`|`0.0`|Selisih skor dan lama keunggulan yang dibutuhkan target baru|
 |`audio_search_dwell_sec`|`0.0`|Lama menunggu orang di arah suara (diisi oleh `--dwell`). `0` = perilaku lama: kepala mengikuti cue tiap frame dan berhenti saat cue basi > 0,5 s|
-|`audio_search_sweep_deg`|`0.0`|Sudut sapuan ± di sekitar arah suara (diisi oleh `--sweep`). `0` = pakai dwell berbasis waktu. Kalau > 0, kepala menyapu lock−sweep → lock+sweep → lock sambil mencari orang|
+|`audio_search_sweep_deg`|`0.0`|Sudut sapuan ± di sekitar arah suara (diisi oleh `--sweep`). `0` = pakai dwell berbasis waktu. Kalau > 0, kepala menyapu lock−sweep → lock+sweep → lock sambil mencari orang. Kalau `--dwell` juga diisi, kepala berhenti sekian detik di setiap titik sapuan (contoh `--sweep 40 --dwell 1.5`)|
 |`audio_search_turn_timeout_sec`, `audio_search_arrive_tol_deg`|`10.0`, `5.0`|Batas waktu menoleh dan toleransi "sudah sampai" saat pencarian terkunci|
 |`audio_search_interrupt_speaker`|`True`|Lepas kunci kalau ada orang TERLIHAT yang suaranya cocok dan letaknya jauh dari lock|
 |`audio_search_relock_deg`, `audio_search_relock_sec`|`30.0`, `0.5`|Suara baru dari arah > relock_deg dari lock yang bertahan relock_sec → kunci arah baru|
+|`audio_search_lock_confirm_sec`|`0.0` (mati)|> 0: suara harus terdengar selama ini sebelum arahnya dikunci, dan arah kunci = median cue selama itu (juga untuk kunci ulang). Disarankan `0.3` selama DoA masih bergalat besar|
+|`audio_search_found_any_visible`|`false`|`true`: setelah sampai di arah kunci, siapa pun yang terlihat kamera dianggap ketemu, lalu tracking biasa mengambil alih (tidak harus ≤ `audio_match_tolerance_deg` dari arah kunci)|
 |`audio_min_confidence`|`0.0`|Cue suara dengan confidence di bawah nilai ini diabaikan (diisi oleh `--audio-conf`). `0` = perilaku lama|
 |`talk_sync`|`False`|Sinkron dengan talk (diisi otomatis oleh `--talk`)|
 |`yolo_conf_threshold`|`0.5`|Ambang confidence deteksi orang|

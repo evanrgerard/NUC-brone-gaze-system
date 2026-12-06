@@ -21,16 +21,11 @@ import subprocess # Ditambahkan untuk kontrol kamera
 from datetime import datetime
 from ament_index_python.packages import get_package_share_directory
 from rclpy.qos import QoSProfile, DurabilityPolicy
-from rclpy.time import Time
 
 # Import Message Types
 from geometry_msgs.msg import Point
 from op3_ball_detector_msgs.msg import CircleSetStamped
 from robotis_controller_msgs.srv import SetModule
-
-# [SMOOTH] Profil gerak kepala (motion_profile=smooth). Modul pure-Python di
-# folder yang sama; diinstall berdampingan lewat CMakeLists.
-from head_motion import HeadMotion, PoseHistory, offset_angle, vfov_from_hfov
 
 # [HYST] Pemilihan target dengan hysteresis (opsional, default mati).
 # Modul pure-Python di folder yang sama; diinstall lewat CMakeLists.
@@ -91,7 +86,7 @@ class FuzzyGazeNode(Node):
             yolo_model_path = '/home/brone-ub/robotis_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt'
 
         # [SIM] Detection threshold (0.5 = original). Webots' CGI people may need lower.
-        self.declare_parameter('yolo_conf_threshold', 0.5)
+        self.declare_parameter('yolo_conf_threshold', 0.4)
         self.yolo_conf_threshold = self.get_parameter('yolo_conf_threshold').value
 
         # [PROFILING] Vision workload knobs, both default to original behaviour.
@@ -99,6 +94,17 @@ class FuzzyGazeNode(Node):
         self.mediapipe_refine_landmarks = self.get_parameter('mediapipe_refine_landmarks').value
         self.declare_parameter('process_every_n_frames', 2)
         self.process_every_n_frames = self.get_parameter('process_every_n_frames').value
+        # [AUDIO-ONLY] vision_enabled:=false -> YOLO/MediaPipe tidak dijalankan
+        # (orang terdeteksi selalu 0) dan kamera tidak dibutuhkan: loop keputusan
+        # yang SAMA digerakkan timer audio_only_rate_hz dengan frame hitam, jadi
+        # AudioSearch tetap memutuskan command_pan dari suara saja.
+        from rcl_interfaces.msg import ParameterDescriptor
+        self._dec_aksi = []        # [DEC] jejak keputusan per tick
+        self._audio_reason = None
+        self.declare_parameter('vision_enabled', True)
+        self.vision_enabled = bool(self.get_parameter('vision_enabled').value)
+        self.declare_parameter('audio_only_rate_hz', 10.0, ParameterDescriptor(dynamic_typing=True))
+        self.audio_only_rate_hz = float(self.get_parameter('audio_only_rate_hz').value)
 
         if not os.path.exists(yolo_model_path):
             self.get_logger().error(f'File model tidak ditemukan: {yolo_model_path}')
@@ -165,13 +171,13 @@ class FuzzyGazeNode(Node):
         self.actual_tilt = 0.0
         self.is_initialized = False
         self.tilt_center = 0.0  # Akan diisi saat sinkronisasi dari motor
-        self.tilt_range_up = 0.35   # Dilonggarkan agar robot BISA melihat wajah pengguna (sekitar 20 derajat)
-        self.tilt_range_down = 0.8  # Sangat longgar: Robot bebas menunduk ke bawah
+        self.tilt_range_up = 0.20   # ~15 derajat ke atas
+        self.tilt_range_down = 0.70  # ~41 derajat ke bawah
         # Batas menoleh (pan) absolut, kiri = kanan. Dulu tetap 1.4 rad (80.2 deg).
         # Modul C++ op3_head_control_module memotong lagi di max_angle_ head_pan
         # (diubah 85 -> 90 deg di robotis_ws supaya 90 benar-benar tercapai).
         from rcl_interfaces.msg import ParameterDescriptor as _PD
-        self.declare_parameter('pan_limit_deg', 90.0, _PD(dynamic_typing=True))
+        self.declare_parameter('pan_limit_deg', 70.0, _PD(dynamic_typing=True))
         self.pan_limit = math.radians(float(self.get_parameter('pan_limit_deg').value))
 
         # Input Smoothing
@@ -204,8 +210,18 @@ class FuzzyGazeNode(Node):
             depth=1
         )
 
-        self.image_subscription = self.create_subscription(
-            Image, '/image_raw', self.image_callback, qos_profile_cam)
+        if self.vision_enabled:
+            self.image_subscription = self.create_subscription(
+                Image, '/image_raw', self.image_callback, qos_profile_cam)
+        else:
+            # [AUDIO-ONLY] tanpa kamera; process_every_n_frames tidak berlaku
+            self.process_every_n_frames = 1
+            self._ao_blank = self.bridge.cv2_to_imgmsg(np.zeros((240, 320, 3), np.uint8), 'bgr8')
+            self.audio_only_timer = self.create_timer(
+                1.0 / max(self.audio_only_rate_hz, 1.0), self._audio_only_tick)
+            self.get_logger().warn(
+                f'[AUDIO-ONLY] vision_enabled=false: kamera & YOLO tidak dipakai, keputusan '
+                f'{self.audio_only_rate_hz:.0f} Hz dari suara saja.')
 
         self.trigger_sub = self.create_subscription(
             Bool, '/experiment/trigger', self.trigger_callback, 10)
@@ -267,7 +283,7 @@ class FuzzyGazeNode(Node):
         #   di real_audio_params.yaml (0.3) supaya arah "warisan" tidak dipakai.
         self.declare_parameter('audio_min_confidence', 0.0, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter('audio_cue_timeout_sec', 0.5)
-        self.declare_parameter('audio_search_gain', 0.08)
+        self.declare_parameter('audio_search_gain', 0.2)
         # [SEARCH] audio_search_dwell_sec = 0 (default) -> perilaku lama: kepala
         #   mengikuti cue tiap frame dan berhenti saat cue basi. > 0 -> arah suara
         #   DIKUNCI; kepala menuju ke sana (cue baru/jeda bicara diabaikan), lalu
@@ -288,6 +304,13 @@ class FuzzyGazeNode(Node):
         self.declare_parameter('audio_search_interrupt_speaker', True)
         self.declare_parameter('audio_search_relock_deg', 30.0, ParameterDescriptor(dynamic_typing=True))
         self.declare_parameter('audio_search_relock_sec', 0.5, ParameterDescriptor(dynamic_typing=True))
+        # [SEARCH] lock_confirm_sec > 0: suara harus terdengar selama ini sebelum
+        #   dikunci, arah = median cue (bukan cue pertama). 0 = langsung (lama).
+        # found_any_visible: setelah sampai, siapa pun yang terlihat = ketemu
+        #   (bukan hanya yang dalam audio_match_tolerance_deg dari arah kunci).
+        self.declare_parameter('audio_search_lock_confirm_sec', 0.0, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter('audio_search_found_any_visible', False)
+        self.declare_parameter('audio_search_lock_only', False)
 
         self.audio_mode = self.get_parameter('audio_mode').value
         self.mic_mount = self.get_parameter('mic_mount').value
@@ -323,16 +346,26 @@ class FuzzyGazeNode(Node):
             sweep_deg=self.get_parameter('audio_search_sweep_deg').value,
             interrupt_speaker=self.get_parameter('audio_search_interrupt_speaker').value,
             relock_deg=self.get_parameter('audio_search_relock_deg').value,
-            relock_sec=self.get_parameter('audio_search_relock_sec').value)
+            relock_sec=self.get_parameter('audio_search_relock_sec').value,
+            lock_confirm_sec=self.get_parameter('audio_search_lock_confirm_sec').value,
+            found_any_visible=bool(self.get_parameter('audio_search_found_any_visible').value),
+            lock_only=bool(self.get_parameter('audio_search_lock_only').value))
         if self.audio_search.enabled and self.audio_mode == 'fusion_search':
             a = self.audio_search
-            wait = (f'sapuan +-{a.sweep_deg:.0f} deg' if a.sweep_deg > 0
-                    else f'dwell {a.dwell_sec:.2f} s')
+            if a.lock_only:
+                wait = 'lock saja (tanpa dwell/sweep)'
+            elif a.sweep_deg > 0:
+                wait = f'sapuan +-{a.sweep_deg:.0f} deg'
+            else:
+                wait = f'dwell {a.dwell_sec:.2f} s'
             self.get_logger().info(
                 f'[SEARCH] Arah terkunci: {wait}, turn timeout {a.turn_timeout_sec:.1f} s, '
                 f'toleransi sampai {a.arrive_tol_deg:.1f} deg; interupsi: pembicara terlihat '
                 f'{"ON" if a.interrupt_speaker else "OFF"}, kunci ulang '
-                + (f'> {a.relock_deg:.0f} deg selama {a.relock_sec:.1f} s.' if a.relock_deg > 0 else 'OFF.'))
+                + (f'> {a.relock_deg:.0f} deg selama {a.relock_sec:.1f} s.' if a.relock_deg > 0 else 'OFF.')
+                + (f' Kunci setelah suara {a.lock_confirm_sec:.2f} s (arah median).'
+                   if a.lock_confirm_sec > 0 else ' Kunci dari cue pertama.')
+                + (' Ketemu = siapa pun terlihat setelah sampai.' if a.found_any_visible else ''))
 
         if self.audio_mode != 'off':
             self.audio_sub = self.create_subscription(
@@ -381,73 +414,6 @@ class FuzzyGazeNode(Node):
             self.sim_pan_pub = self.create_publisher(Float64, '/robotis_op3/head_pan_position/command', 10)
             self.sim_tilt_pub = self.create_publisher(Float64, '/robotis_op3/head_tilt_position/command', 10)
             self.get_logger().info('[SIM] SIMULATION MODE aktif: perintah kepala juga dikirim ke Webots.')
-
-        # --- [SMOOTH] Pilihan cara menggerakkan kepala ---
-        # motion_profile:
-        #   'legacy' (default) -> perilaku lama, identik: langkah P kecil per
-        #                         frame + EMA, absolut ke head_control_module.
-        #   'smooth'           -> vision hanya menentukan GOAL sudut (posisi
-        #                         wajah dikonversi ke sudut lewat FOV kamera,
-        #                         memakai pose kepala saat frame diambil);
-        #                         timer smooth_rate_hz menjalankan profil
-        #                         kecepatan: akselerasi cepat, kecepatan
-        #                         maksimum, lalu pengereman halus + pendaratan
-        #                         eksponensial (lihat head_motion.py).
-        # smooth_output:
-        #   'offset'   (default) -> /robotis/head_control/set_joint_states_offset
-        #                           (trajektori C++ 0.1 s), offset dihitung dari
-        #                           /robotis/goal_joint_states supaya tidak drift.
-        #   'absolute'           -> set_joint_states (trajektori C++ min. 1.0 s:
-        #                           lambat, hanya berguna jika C++ diubah).
-        self.declare_parameter('motion_profile', 'legacy')
-        self.declare_parameter('smooth_output', 'offset')
-        self.declare_parameter('smooth_rate_hz', 50.0)
-        self.declare_parameter('smooth_max_speed_dps', 120.0)   # kecepatan jelajah
-        self.declare_parameter('smooth_accel_dps2', 600.0)      # akselerasi awal (start)
-        self.declare_parameter('smooth_decel_dps2', 250.0)      # pengereman (makin kecil = makin halus di akhir)
-        self.declare_parameter('smooth_brake_dps2', 900.0)      # batas pengereman saat goal berbalik
-        self.declare_parameter('smooth_landing_gain', 8.0)      # 1/s; pendaratan eksponensial tau = 1/gain
-        self.declare_parameter('smooth_goal_gain', 0.9)         # <1 = sedikit undershoot, cegah overshoot
-        self.declare_parameter('smooth_coord_alpha', 0.6)       # EMA koordinat wajah (legacy: 0.15)
-        self.declare_parameter('camera_vfov_deg', 0.0)          # 0 = hitung dari hfov + rasio 4:3
-
-        self.motion_profile = self.get_parameter('motion_profile').value
-        self.smooth_output = self.get_parameter('smooth_output').value
-        if self.motion_profile not in ('legacy', 'smooth'):
-            self.get_logger().error(f"motion_profile '{self.motion_profile}' tidak dikenal -> pakai 'legacy'.")
-            self.motion_profile = 'legacy'
-        if self.smooth_output not in ('offset', 'absolute'):
-            self.get_logger().error(f"smooth_output '{self.smooth_output}' tidak dikenal -> pakai 'offset'.")
-            self.smooth_output = 'offset'
-        self.smooth_goal_gain = float(self.get_parameter('smooth_goal_gain').value)
-        self.smooth_coord_alpha = float(self.get_parameter('smooth_coord_alpha').value)
-        self.camera_vfov_deg = float(self.get_parameter('camera_vfov_deg').value) \
-            or vfov_from_hfov(self.camera_hfov_deg, 320, 240)
-
-        self.motion = None
-        self._nod_phase = 0
-        if self.motion_profile == 'smooth':
-            d = math.radians
-            self.motion = HeadMotion(
-                v_max=d(self.get_parameter('smooth_max_speed_dps').value),
-                a_acc=d(self.get_parameter('smooth_accel_dps2').value),
-                a_dec=d(self.get_parameter('smooth_decel_dps2').value),
-                a_brake=d(self.get_parameter('smooth_brake_dps2').value),
-                k_land=float(self.get_parameter('smooth_landing_gain').value))
-            self._pose_hist = PoseHistory(max_age=2.0)
-            self._goal_joint = None          # (pan, tilt) dari /robotis/goal_joint_states
-            self._goal_joint_warned = False
-            self._smooth_last_tick = None
-            self._smooth_sent = None
-            if self.smooth_output == 'offset' and not self.simulation_mode:
-                self.create_subscription(
-                    JointState, '/robotis/goal_joint_states', self.goal_joint_callback, 10)
-            rate = float(self.get_parameter('smooth_rate_hz').value)
-            self.smooth_timer = self.create_timer(1.0 / rate, self.smooth_motion_tick)
-        self.get_logger().info(
-            f"[SMOOTH] motion_profile={self.motion_profile}"
-            + (f", output={self.smooth_output}, vfov={self.camera_vfov_deg:.1f} deg"
-               if self.motion is not None else ''))
 
         # --- [HEALTH] Watchdog: log-only, never moves the head or changes
         # tracking. Each failure that would otherwise leave the robot silently
@@ -506,19 +472,29 @@ class FuzzyGazeNode(Node):
     def get_active_audio_cue(self):
         """Latest AudioCue if it is speech and not stale, else None.
         Always None in Baseline (no subscription exists)."""
-        if self.audio_mode == 'off' or self.latest_audio_cue is None:
+        # [DEC] self._audio_reason menjelaskan kenapa cue dipakai / dibuang
+        if self.audio_mode == 'off':
+            self._audio_reason = 'audio_mati'
+            return None
+        if self.latest_audio_cue is None:
+            self._audio_reason = 'belum_ada_cue'
             return None
         if not self.latest_audio_cue.is_speech:
+            self._audio_reason = 'tidak_bicara'
             return None
         if time.time() - self.latest_audio_cue_time > self.audio_cue_timeout_sec:
+            self._audio_reason = 'cue_basi'
             return None
         if self.latest_audio_cue.confidence < self.audio_min_confidence:
             # [CONF] arah frame ini tidak dipercaya (arahnya hanya warisan)
             self.audio_low_conf_dropped += 1
+            self._audio_reason = 'conf_rendah'
             return None
         if self.talk_speaking_now():
             # [TALK] Robot sedang bicara: suara ini hampir pasti speaker sendiri.
+            self._audio_reason = 'robot_bicara'
             return None
+        self._audio_reason = 'bicara'
         return self.latest_audio_cue
 
     # --- [TALK] Sinyal dari talk_bridge_node ---
@@ -579,9 +555,6 @@ class FuzzyGazeNode(Node):
                 idx_tilt = msg.name.index('head_tilt')
                 self.actual_pan = msg.position[idx_pan]
                 self.actual_tilt = msg.position[idx_tilt]
-                if self.motion is not None:  # [SMOOTH] pose kepala per waktu
-                    self._pose_hist.add(self.get_clock().now().nanoseconds * 1e-9,
-                                        self.actual_pan, self.actual_tilt)
 
                 if not self.is_initialized:
                     # Cegah inisialisasi menggunakan data kosong (0.0) dari ROS publisher saat awal menyala
@@ -595,8 +568,6 @@ class FuzzyGazeNode(Node):
                         self.target_pan = self.current_pan
                         self.target_tilt = self.current_tilt
                         self.tilt_center = self.actual_tilt
-                        if self.motion is not None:
-                            self.motion.reset(self.current_pan, self.current_tilt)
                         self.is_initialized = True
                         self.get_logger().info(f'[SIM] SYNC OK: Pan={self.current_pan:.2f}, Tilt={self.current_tilt:.2f}')
                         return
@@ -624,8 +595,6 @@ class FuzzyGazeNode(Node):
 
                     self.activate_head_module()
 
-                    if self.motion is not None:
-                        self.motion.reset(self.current_pan, self.current_tilt)
                     self.is_initialized = True
                     self.get_logger().info(f'SYNC OK (C++ Module): Start from Pan={self.current_pan:.2f}, Tilt={self.current_tilt:.2f}')
         except ValueError:
@@ -687,6 +656,11 @@ class FuzzyGazeNode(Node):
         except Exception as e:
             self.get_logger().error(f'Service error: {e}')
 
+    def _audio_only_tick(self):
+        # [AUDIO-ONLY] frame hitam sebagai pemicu loop keputusan
+        self._ao_blank.header.stamp = self.get_clock().now().to_msg()
+        self.image_callback(self._ao_blank)
+
     def image_callback(self, msg):
         self._hc_last_image_time = time.time()  # [HEALTH]
         if not self.is_initialized:
@@ -703,6 +677,10 @@ class FuzzyGazeNode(Node):
             return
 
         proc_start = time.perf_counter()
+        # [DEC] jejak keputusan tick ini; diisi sepanjang loop, dikirim di gaze_metrics
+        self._dec_aksi = []
+        self._audio_reason = None
+        dec_pilih = {'target': None, 'sebelumnya': self.current_target_id, 'alasan': 'tidak_ada_orang'}
 
         try:
             frame_raw = self.bridge.imgmsg_to_cv2(msg, 'bgr8')
@@ -719,7 +697,10 @@ class FuzzyGazeNode(Node):
         self.pixel_deadband = 0.10 * self.frame_center_x
 
         image_rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
-        yolo_results = self.yolo_model.track(image_rgb, classes=0, conf=self.yolo_conf_threshold, persist=True, verbose=False)
+        if self.vision_enabled:
+            yolo_results = self.yolo_model.track(image_rgb, classes=0, conf=self.yolo_conf_threshold, persist=True, verbose=False)
+        else:
+            yolo_results = [None]  # [AUDIO-ONLY] tidak ada orang
 
         detected_people = []
         participants_profile = []
@@ -731,7 +712,7 @@ class FuzzyGazeNode(Node):
         audio_matched_any_person = False
         audio_n_matched = 0
 
-        if yolo_results[0].boxes is not None and yolo_results[0].boxes.id is not None:
+        if yolo_results[0] is not None and yolo_results[0].boxes is not None and yolo_results[0].boxes.id is not None:
             boxes = yolo_results[0].boxes.xyxy.cpu().numpy()
             ids = yolo_results[0].boxes.id.cpu().numpy().astype(int)
 
@@ -784,8 +765,10 @@ class FuzzyGazeNode(Node):
                 # --- [AUDIO] Match this person's direction against the audio DoA ---
                 audio_speech = 0
                 p['azimuth_deg'] = self.person_azimuth_deg(person_center_x, frame_width)
+                p['audio_diff'] = None
                 if active_audio_cue is not None:
                     diff = self.angle_diff_deg(p['azimuth_deg'], active_audio_cue.direction_deg)
+                    p['audio_diff'] = diff  # [DEC]
                     if diff <= self.audio_match_tolerance_deg:
                         audio_speech = 1
                         audio_n_matched += 1
@@ -806,6 +789,7 @@ class FuzzyGazeNode(Node):
 
                 self.fis_controller.compute()
                 raw_score = self.fis_controller.output['priority']
+                p['raw_score'] = raw_score  # [DEC]
 
                 if p_id not in self.score_history:
                     self.score_history[p_id] = raw_score
@@ -835,14 +819,21 @@ class FuzzyGazeNode(Node):
             chosen_id = self.target_selector.select(
                 [(p['id'], p['score']) for p in sorted_people], self.current_target_id, time.time())
             potential_winner = next(p for p in sorted_people if p['id'] == chosen_id)
+            dec_alasan = 'skor_tertinggi' if chosen_id == sorted_people[0]['id'] else 'hysteresis'
             # [TALK] Selama percakapan aktif, jangan pindah ke orang lain
             # selama lawan bicara yang sekarang masih terlihat.
             if self.talk_lock_target and self.talk_active_now():
                 held = next((p for p in sorted_people if p['id'] == self.current_target_id), None)
                 if held is not None:
+                    if held is not potential_winner:
+                        dec_alasan = 'talk_lock'
                     potential_winner = held
             if self.publish_target_bearing:
                 self.target_bearing_pub.publish(Float32(data=float(potential_winner['azimuth_deg'])))
+            others = [p['score'] for p in sorted_people if p is not potential_winner]
+            dec_pilih = {'target': int(potential_winner['id']), 'sebelumnya': self.current_target_id,
+                         'alasan': dec_alasan,
+                         'selisih_skor': round(potential_winner['score'] - max(others), 3) if others else None}
             current_time = time.time()
 
             # Reset status jika target berubah
@@ -902,6 +893,7 @@ class FuzzyGazeNode(Node):
                             if (current_time - self.stable_start_time > 2.0) and not self.has_nodded_for_target:
                                 self.get_logger().warn(">>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<")
                                 self.is_nodding = True
+                                self._dec_aksi.append({'cabang': 'NOD', 'stabil_sec': round(current_time - self.stable_start_time, 2)})
                                 self.nod_start_time = current_time
                                 self.nod_base_tilt = self.current_tilt
                                 self.has_nodded_for_target = True
@@ -915,19 +907,17 @@ class FuzzyGazeNode(Node):
                     raw_norm_y = (face_center_y / frame_height) * 2.0 - 1.0
 
                     # [FILTER TAHAP 1: Koordinat Wajah]
-                    a_c = self.alpha_coord if self.motion is None else self.smooth_coord_alpha
-                    smooth_x = (a_c * raw_norm_x) + ((1 - a_c) * self.prev_norm_x)
-                    smooth_y = (a_c * raw_norm_y) + ((1 - a_c) * self.prev_norm_y)
+                    smooth_x = (self.alpha_coord * raw_norm_x) + ((1 - self.alpha_coord) * self.prev_norm_x)
+                    smooth_y = (self.alpha_coord * raw_norm_y) + ((1 - self.alpha_coord) * self.prev_norm_y)
 
                     self.prev_norm_x, self.prev_norm_y = smooth_x, smooth_y
 
                     self.publish_coordinates(smooth_x, smooth_y, 0.0, msg.header)
                     if self.audio_search.locked:
-                        pass  # [SEARCH] kepala sedang dikunci ke arah suara
-                    elif self.motion is None:
-                        self.track_face_smooth(smooth_x, smooth_y)
+                        # [SEARCH] kepala sedang dikunci ke arah suara
+                        self._dec_aksi.append({'cabang': 'TRACK_DITAHAN', 'karena': 'search_terkunci'})
                     else:
-                        self.set_goal_from_face(smooth_x, smooth_y, msg.header.stamp)
+                        self.track_face_smooth(smooth_x, smooth_y)
 
                 (w, h), _ = cv2.getTextSize(label, cv2.FONT_HERSHEY_SIMPLEX, 0.5, 2)
                 cv2.rectangle(frame, (x1, y1 - h - 10), (x1 + w, y1), color, -1)
@@ -966,7 +956,9 @@ class FuzzyGazeNode(Node):
                     'arrive': f'[SEARCH] Sampai di {ref:.1f} deg -> {wait}.',
                     'turn_timeout': f'[SEARCH] Belum sampai di {ref:.1f} deg setelah '
                                     f'{self.audio_search.turn_timeout_sec:.1f} s -> mulai menunggu.',
-                    'found': f'[SEARCH] Orang ditemukan di dekat {ref:.1f} deg -> tracking biasa.',
+                    'found': f'[SEARCH] Orang ditemukan '
+                             + ('di kamera' if self.audio_search.found_any_visible else f'di dekat {ref:.1f} deg')
+                             + ' -> tracking biasa.',
                     'timeout': f'[SEARCH] Tidak ada orang di {ref:.1f} deg -> mendengarkan lagi.',
                 }[ev])
             self.audio_search_active = lock is not None
@@ -1005,6 +997,7 @@ class FuzzyGazeNode(Node):
                 #     so Baseline and Proposed bags share one schema) ---
                 "simulation_mode": self.simulation_mode,
                 "audio_mode": self.audio_mode,
+                "vision_enabled": self.vision_enabled,
                 "mic_mount": self.mic_mount,
                 "audio_active": active_audio_cue is not None,
                 "audio_direction_deg": round(active_audio_cue.direction_deg, 1) if active_audio_cue is not None else None,
@@ -1018,13 +1011,11 @@ class FuzzyGazeNode(Node):
                 "audio_search_lock_deg": round(self.audio_search.lock_deg, 1) if self.audio_search.lock_deg is not None else None,
                 "audio_search_dwell_sec": self.audio_search.dwell_sec,
                 "audio_search_sweep_deg": self.audio_search.sweep_deg,
+                "audio_search_lock_confirm_sec": self.audio_search.lock_confirm_sec,
+                "audio_search_found_any_visible": self.audio_search.found_any_visible,
                 "audio_search_events": list(self.audio_search.events),
                 "head_azimuth_deg": round(self.head_azimuth_deg(), 1),
                 "pan_limit_deg": round(math.degrees(self.pan_limit), 1),
-                # --- [SMOOTH] selalu ada ('legacy' = perilaku lama) ---
-                "motion_profile": self.motion_profile,
-                "goal_pan": round(self.motion.pan.goal, 4) if self.motion is not None else None,
-                "goal_tilt": round(self.motion.tilt.goal, 4) if self.motion is not None else None,
                 # [EVAL] ID YOLO target yang sedang ditatap (log saja; dipakai
                 # analyze_runs.py untuk ketepatan target, gaze lag, perpindahan semu)
                 "target_id": self.current_target_id,
@@ -1037,7 +1028,30 @@ class FuzzyGazeNode(Node):
                 # --- [TALK] selalu ada (false saat talk_sync=false) ---
                 "talk_sync": self.talk_sync,
                 "talk_speaking": self.talk_speaking_now(),
-                "talk_active": self.talk_active_now()
+                "talk_active": self.talk_active_now(),
+                # --- [DEC] jejak keputusan: input -> FIS -> pilihan -> aksi ---
+                "decision": {
+                    "audio": {
+                        "status": self._audio_reason,
+                        "arah_deg": round(float(self.latest_audio_cue.direction_deg), 1) if self.latest_audio_cue is not None else None,
+                        "conf": round(float(self.latest_audio_cue.confidence), 2) if self.latest_audio_cue is not None else None,
+                        "cocok_orang": audio_matched_any_person,
+                        "toleransi_deg": self.audio_match_tolerance_deg,
+                    },
+                    "fis": [{
+                        "id": int(p['id']),
+                        "cues": {k: (round(float(v), 3) if isinstance(v, float) else v) for k, v in p['cues'].items()},
+                        "azimuth_deg": round(p.get('azimuth_deg', 0.0), 1),
+                        "audio_diff_deg": round(p['audio_diff'], 1) if p.get('audio_diff') is not None else None,
+                        "skor_mentah": round(float(p.get('raw_score', 0.0)), 3),
+                        "skor_ema": round(float(p['score']), 3),
+                    } for p in detected_people],
+                    "pilih": dec_pilih,
+                    "aksi": self._dec_aksi or [{'cabang': 'DIAM'}],
+                    "search": {"state": self.audio_search.state,
+                               "aktif": self.audio_search_active,
+                               "events": list(self.audio_search.events)},
+                },
             }
 
             msg_metrics = String()
@@ -1059,9 +1073,6 @@ class FuzzyGazeNode(Node):
     # [MODIFIKASI] Animasi Mengangguk Lebih Kuat & Smooth
     def process_nodding_animation(self):
         """Fungsi khusus animasi anggukan yang smooth"""
-        if self.motion is not None:
-            self.smooth_nod_step()
-            return
         elapsed = time.time() - self.nod_start_time
 
         # Fase 1: Mengangguk ke bawah (Arah negatif adalah ke bawah: -0.6 rad)
@@ -1096,7 +1107,9 @@ class FuzzyGazeNode(Node):
         # [TUNING 4: BALANCE] DEADBAND 10%
         DEADBAND = 0.10
         if error_magnitude < DEADBAND:
+            self._dec_aksi.append({'cabang': 'DEADBAND', 'error': round(error_magnitude, 3)})  # [DEC]
             return
+        pan_before = self.current_pan  # [DEC]
 
         # [TUNING 3: SPEED] GAIN ASLI (QoS depth=1 sudah mengatasi overshoot)
         MIN_GAIN = 0.03
@@ -1131,6 +1144,9 @@ class FuzzyGazeNode(Node):
 
         self.target_pan = self.current_pan
         self.target_tilt = self.current_tilt
+        self._dec_aksi.append({'cabang': 'TRACK', 'error_x': round(error_x, 3), 'error': round(error_magnitude, 3),
+                               'gain': round(final_gain, 3), 'ramp': round(ramp_factor, 2),
+                               'pan_sebelum': round(pan_before, 4), 'pan_sesudah': round(self.current_pan, 4)})  # [DEC]
 
         # Kirim posisi Absolut ke C++ Module
         joint_msg = JointState()
@@ -1155,19 +1171,19 @@ class FuzzyGazeNode(Node):
             target_pan = self.actual_pan - math.radians(direction_deg)
         target_pan = max(-self.pan_limit, min(self.pan_limit, target_pan))
 
-        if self.motion is not None:
-            # [SMOOTH] Langsung jadikan goal; profil yang mengatur kecepatan.
-            if abs(target_pan - self.motion.pan.goal) >= 0.03:
-                self.motion.pan.set_goal(target_pan)
-            return
-
         error = target_pan - self.current_pan
+        dec = {'cabang': 'SEARCH', 'arah_deg': round(direction_deg, 1),
+               'target_pan': round(target_pan, 4), 'pan_sebelum': round(self.current_pan, 4)}  # [DEC]
         if abs(error) < 0.03:  # ~1.7 deg: close enough, hold instead of jittering
+            dec['cabang'] = 'SEARCH_SAMPAI'
+            self._dec_aksi.append(dec)
             return
 
         self.current_pan += error * self.audio_search_gain
         self.current_pan = max(-self.pan_limit, min(self.pan_limit, self.current_pan))
         self.target_pan = self.current_pan
+        dec['pan_sesudah'] = round(self.current_pan, 4)
+        self._dec_aksi.append(dec)
 
         joint_msg = JointState()
         joint_msg.header = Header()
@@ -1176,105 +1192,6 @@ class FuzzyGazeNode(Node):
         joint_msg.position = [float(self.current_pan), float(self.current_tilt)]
         self.head_pub.publish(joint_msg)
         self.publish_sim_head(self.current_pan, self.current_tilt)  # [SIM]
-
-    # --- [SMOOTH] motion_profile=smooth (tidak dipakai di 'legacy') ---
-    SMOOTH_DEADBAND = 0.10     # sama dengan DEADBAND legacy (normalised)
-    NOD_DEPTH = 0.6            # rad, sama dengan legacy
-
-    def clamp_pan(self, pan):
-        return max(-self.pan_limit, min(self.pan_limit, pan))
-
-    def clamp_tilt(self, tilt):
-        return max(self.tilt_center - self.tilt_range_down,
-                   min(self.tilt_center + self.tilt_range_up, tilt))
-
-    def set_goal_from_face(self, norm_x, norm_y, stamp):
-        """Ubah posisi wajah di gambar menjadi GOAL sudut pan/tilt.
-
-        goal = pose kepala saat frame diambil + sudut wajah relatif kamera.
-        Pose saat frame diambil (bukan saat ini) karena vision makan ~150 ms;
-        kalau kepala sedang bergerak, pose sekarang sudah berbeda."""
-        if math.hypot(norm_x, norm_y) < self.SMOOTH_DEADBAND:
-            return  # cukup dekat tengah: pertahankan goal, kepala mendarat
-        if self.simulation_mode:
-            pan_cap, tilt_cap = self.current_pan, self.current_tilt
-        else:
-            pose = self._pose_hist.at(Time.from_msg(stamp).nanoseconds * 1e-9)
-            pan_cap, tilt_cap = pose if pose is not None else (self.actual_pan, self.actual_tilt)
-        g = self.smooth_goal_gain
-        d_pan = self.pan_dir * offset_angle(norm_x, self.camera_hfov_deg) * g
-        d_tilt = self.tilt_dir * offset_angle(norm_y, self.camera_vfov_deg) * g
-        self.motion.pan.set_goal(self.clamp_pan(pan_cap + d_pan))
-        self.motion.tilt.set_goal(self.clamp_tilt(tilt_cap + d_tilt))
-
-    def smooth_nod_step(self):
-        """Angguk: goal tilt turun NOD_DEPTH, lalu kembali; profil yang membuat
-        gerakannya halus. Dipanggil per frame kamera selama is_nodding."""
-        elapsed = time.time() - self.nod_start_time
-        tilt = self.motion.tilt
-        down = self.clamp_tilt(self.nod_base_tilt - self.NOD_DEPTH)
-        if self._nod_phase == 0:
-            tilt.set_goal(down)
-            self._nod_phase = 1
-        elif self._nod_phase == 1:
-            if abs(tilt.pos - down) < 0.05 or elapsed > 0.8:
-                tilt.set_goal(self.nod_base_tilt)
-                self._nod_phase = 2
-        elif not tilt.moving or elapsed > 2.0:
-            self._nod_phase = 0
-            self.is_nodding = False
-            self.get_logger().info("--- Selesai Mengangguk (smooth profile) ---")
-
-    def goal_joint_callback(self, msg):
-        try:
-            self._goal_joint = (msg.position[msg.name.index('head_pan')],
-                                msg.position[msg.name.index('head_tilt')])
-        except (ValueError, IndexError):
-            pass
-
-    def smooth_motion_tick(self):
-        """Timer smooth_rate_hz: satu langkah profil, lalu kirim ke kepala."""
-        if not self.is_initialized:
-            return
-        now = time.perf_counter()
-        dt = 0.0 if self._smooth_last_tick is None else min(now - self._smooth_last_tick, 0.1)
-        self._smooth_last_tick = now
-
-        pan, tilt = self.motion.step(dt)
-        self.current_pan = self.target_pan = pan
-        self.current_tilt = self.target_tilt = tilt
-
-        if self._smooth_sent is not None and abs(pan - self._smooth_sent[0]) < 1e-4 \
-                and abs(tilt - self._smooth_sent[1]) < 1e-4:
-            return  # diam: tidak perlu kirim apa-apa
-
-        if self.simulation_mode:
-            self.publish_sim_head(pan, tilt)
-            self._smooth_sent = (pan, tilt)
-            return
-
-        joint_msg = JointState()
-        joint_msg.header = Header()
-        joint_msg.header.stamp = self.get_clock().now().to_msg()
-        joint_msg.name = ['head_pan', 'head_tilt']
-
-        if self.smooth_output == 'absolute':
-            joint_msg.position = [float(pan), float(tilt)]
-            self.head_pub.publish(joint_msg)
-        else:
-            if self._goal_joint is None:
-                self._hc_report('SMOOTH', ('nogoal',
-                    'Tidak ada /robotis/goal_joint_states -> offset tidak bisa dihitung, '
-                    'kepala TIDAK digerakkan. op3_manager jalan? Atau pakai '
-                    '-p smooth_output:=absolute.'))
-                return
-            self._hc_report('SMOOTH', None, '/robotis/goal_joint_states diterima')
-            # Offset relatif ke goal C++ yang SEBENARNYA (bukan perintah
-            # sebelumnya) supaya sisa trajektori tidak hilang dan menumpuk.
-            joint_msg.position = [float(pan - self._goal_joint[0]),
-                                  float(tilt - self._goal_joint[1])]
-            self.head_offset_pub.publish(joint_msg)
-        self._smooth_sent = (pan, tilt)
 
     # --- [SIM] Mirror a head command to Webots (does nothing on the real robot) ---
     def publish_sim_head(self, pan, tilt):

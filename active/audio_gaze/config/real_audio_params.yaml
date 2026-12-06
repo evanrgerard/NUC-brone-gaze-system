@@ -40,9 +40,13 @@ gcc_phat_node:
     # DoA-safe noise filtering (audio_gaze/dsp/noise.py): speech-band VAD +
     # band weight, and per-bin SNR weight vs. the noise learned in silence.
     band_low_hz: 300.0
-    band_high_hz: 4000.0
+    band_high_hz: 2500.0
     snr_weighting: true
-    min_doa_confidence: 0.3         # coherence (0..1) since 2026-10-12, not the old z-score
+    # 0.5 -> 0.3 (4 Des 2026): pada 0.5 hanya 8-15% frame bicara yang
+    # memperbarui arah; sisanya membawa ARAH LAMA (warisan), sehingga kepala
+    # menoleh ke arah usang. Samakan dengan audio_min_confidence gaze
+    # (--audio-conf 0.3) supaya gaze hanya memakai cue berarah segar.
+    min_doa_confidence: 0.3         # coherence (0..1)
     noise_floor_warmup_sec: 1.5
     publish_beamformed_audio: true
     # Beam steering for the talk input (docs/TALK_GAZE_INTEGRATION.md):

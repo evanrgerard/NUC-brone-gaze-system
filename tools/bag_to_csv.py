@@ -14,6 +14,9 @@ Writes into <RUN>/csv/ (old layout: <bag_folder>/csv/) :
     joint_states.csv   head_pan / head_tilt from /robotis/present_joint_states
     audio_cue.csv      is_speech / direction_deg / confidence from /audio/cue
     rosout.csv         every log line of every node (level, node, message)
+    decisions.jsonl    every gaze_metrics frame as one JSON line, nested values
+                       intact (incl. "decision": audio -> FIS -> pilih -> aksi);
+                       read by tools/explain_run.py
 Every CSV has bag_time_sec (seconds since the first recorded message) and
 bag_epoch_sec (wall-clock Unix time), which lines up with events.csv.
 The summary printed at the end is only a quick sanity check (frame-based ToT,
@@ -109,6 +112,9 @@ def main():
                     cols.append(k)
         write_csv(os.path.join(out, 'gaze_metrics.csv'), cols,
                   [[flat(d.get(k)) for k in cols] for d in metrics])
+        with open(os.path.join(out, 'decisions.jsonl'), 'w') as f:
+            for d in metrics:
+                f.write(json.dumps(d, ensure_ascii=False) + '\n')
     write_csv(os.path.join(out, 'joint_states.csv'),
               ['bag_time_sec', 'bag_epoch_sec', 'head_pan', 'head_tilt'], joints)
     write_csv(os.path.join(out, 'audio_cue.csv'),
