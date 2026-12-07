@@ -13,6 +13,9 @@
 # --n  label tingkat derau (N0..N3). Derau N1-N3 diputar TERPISAH (noise/babble.wav
 #      dari perangkat lain, level diukur dB meter di kepala robot); skrip ini hanya
 #      mencatat labelnya.
+# --hp  klip diputar MANUAL dari HP (speech.wav / nonspeech.wav disalin ke HP dulu).
+#       Skrip menghitung mundur "3 2 1 PUTAR", lalu merekam sepanjang klip + 8 s;
+#       vad_eval mencari sendiri jeda reaksi (hingga 7 s) dengan korelasi energi.
 # --sink  loudspeaker uji (pactl list sinks short); default = default sink. JANGAN
 #         speaker robot.
 #
@@ -32,7 +35,7 @@ PARAMS="$HOME/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
 PY_EVAL="${PY_EVAL:-$HOME/ros_venv/bin/python3}"   # numpy + matplotlib + rclpy (setelah source)
 [[ -x "$PY_EVAL" ]] || PY_EVAL=python3
 
-N=N0; TRIAL=1; SINK=""; ONLY="diam bicara bising"; ANGLES="-90 -60 -30 0 30 60 90"
+N=N0; TRIAL=1; SINK=""; HP=0; ONLY="diam bicara bising"; ANGLES="-90 -60 -30 0 30 60 90"
 EVAL_DIRS=()
 if [[ "$TEST" == eval ]]; then EVAL_DIRS=("$@"); set --; fi
 while [[ $# -gt 0 ]]; do
@@ -40,6 +43,7 @@ while [[ $# -gt 0 ]]; do
     --n)      N="${2:?}"; shift 2 ;;
     --trial)  TRIAL="${2:?}"; shift 2 ;;
     --sink)   SINK="${2:?}"; shift 2 ;;
+    --hp)     HP=1; shift ;;
     --only)   ONLY="${2:?}"; shift 2 ;;
     --angles) ANGLES="${2:?}"; shift 2 ;;
     *) echo "opsi tidak dikenal: $1" >&2; exit 2 ;;
@@ -79,11 +83,15 @@ else
   need_clip voices/speech.wav
   for a in $ANGLES; do [[ -f "$SCEN_DIR/SA4_$a.csv" ]] || die "tidak ada data/scenarios/SA4_$a.csv"; done
 fi
-[[ -n "$SINK" ]] || SINK="$(pactl get-default-sink 2>/dev/null || true)"
-[[ -n "$SINK" ]] || die "tidak ada sink; beri --sink (pactl list sinks short)"
-if [[ "$SINK" == *XVF3800* ]]; then die "sink $SINK adalah speaker robot (XVF3800); pakai loudspeaker uji"; fi
+if [[ $HP == 1 ]]; then
+  SINK="HP (manual)"
+else
+  [[ -n "$SINK" ]] || SINK="$(pactl get-default-sink 2>/dev/null || true)"
+  [[ -n "$SINK" ]] || die "tidak ada sink; beri --sink (pactl list sinks short), atau --hp untuk memutar dari HP"
+  if [[ "$SINK" == *XVF3800* ]]; then die "sink $SINK adalah speaker robot (XVF3800); pakai loudspeaker uji atau --hp"; fi
+fi
 bash "$TOOLS_DIR/fix_audio_profile.sh" || die "mic XVF3800 tidak siap (fix_audio_profile)"
-say "loudspeaker uji: $SINK"
+say "pemutar klip: $SINK"
 
 # ---- mic + DoA, sekali untuk seluruh sesi (derau dasar VAD sempat menyesuaikan)
 LOGS="$REPO_DIR/data/auto_logs/audio_$(date +%Y%m%d_%H%M%S)_${TEST}${N}"
@@ -127,7 +135,15 @@ one() {  # item timeline(or "-") prompt
     echo "gcc_phat_node md5: $(md5sum < "$HOME/robotis_ws/src/audio_gaze/audio_gaze/gcc_phat_node.py" 2>/dev/null | cut -c1-12 || echo '?')"
   } > "$dir/info.txt"
   cp "$PARAMS" "$dir/real_audio_params.yaml"
-  [[ "$timeline" != - ]] && cp "$timeline" "$dir/timeline.csv"
+  local clipfile="" clipdur=0
+  if [[ "$timeline" != - && $HP == 1 ]]; then
+    # HP memutar file utuh: tulis timeline sesuai panjang file sebenarnya
+    clipfile="$(awk -F, '$1 ~ /^[0-9.]+$/ {print $4; exit}' "$timeline")"
+    clipdur="$(python3 -c "import wave,sys; w=wave.open(sys.argv[1]); print(round(w.getnframes()/w.getframerate(),2))" "$SCEN_DIR/$clipfile")"
+    { grep '^pos,' "$timeline" || true; echo "t_sec,dur_sec,speaker,file"; echo "0,$clipdur,S,$clipfile"; echo "end,$clipdur"; } > "$dir/timeline.csv"
+  elif [[ "$timeline" != - ]]; then
+    cp "$timeline" "$dir/timeline.csv"
+  fi
   echo "epoch_sec,event" > "$dir/events.csv"
   setsid python3 -c "$RESET_INT" ros2 bag record -o "$dir/bag" /audio/cue /audio/mic_array_raw /rosout \
     > "$dir/logs/rec.log" 2>&1 &
@@ -136,6 +152,16 @@ one() {  # item timeline(or "-") prompt
   if [[ "$timeline" == - ]]; then
     echo "$(date +%s.%N),scenario_start" >> "$dir/events.csv"
     say "    merekam hening 20 s ..."; sleep 20
+    echo "$(date +%s.%N),scenario_end" >> "$dir/events.csv"
+  elif [[ $HP == 1 ]]; then
+    echo "$(date +%s.%N),scenario_start" >> "$dir/events.csv"
+    echo "$(date +%s.%N),playback_hp" >> "$dir/events.csv"
+    say "    siapkan $(basename "$clipfile") di HP, jari di tombol play ..."
+    for c in 3 2 1; do echo "    $c"; sleep 1; done
+    echo "$(date +%s.%N),S mulai" >> "$dir/events.csv"
+    say "    >>> PUTAR SEKARANG <<<  (merekam $(python3 -c "print(round($clipdur + 8))") s, biarkan klip habis sendiri)"
+    sleep "$(python3 -c "print($clipdur + 8)")"
+    echo "$(date +%s.%N),S selesai" >> "$dir/events.csv"
     echo "$(date +%s.%N),scenario_end" >> "$dir/events.csv"
   else
     python3 "$TOOLS_DIR/scenario_player.py" "$timeline" --events "$dir/events.csv" --sink "$SINK" \
