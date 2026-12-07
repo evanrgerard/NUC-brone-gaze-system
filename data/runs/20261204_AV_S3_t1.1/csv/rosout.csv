@@ -1,0 +1,396 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1796370425.0719,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1796370425.0719,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1796370425.0719,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261204_AV_S3_t1.1/bag'
+0.0005,1796370425.0724,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0009,1796370425.0728,INFO,rosbag2_recorder,Listening for topics...
+0.001,1796370425.0729,INFO,rosbag2_recorder,Recording...
+0.001,1796370425.0729,INFO,rosbag2_recorder,Topics discovery started.
+0.0869,1796370425.1588,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+0.0949,1796370425.1668,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+0.0997,1796370425.1716,INFO,rosbag2_recorder,Subscribed to topic '/robotis/present_joint_states'
+0.0997,1796370425.1716,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+0.0997,1796370425.1717,INFO,rosbag2_recorder,Topics discovery stopped.
+0.1618,1796370425.2337,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+0.1618,1796370425.2338,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 98.0 deg.
+0.1618,1796370425.2338,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+0.1619,1796370425.2338,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -98.0 deg.
+0.1619,1796370425.2338,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+0.1619,1796370425.2338,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+0.1625,1796370425.2344,INFO,gaze_mqtt_bridge_node,"[GAZE-MQTT] /ball_detector_node/circle_set x (target face) -> MQTT robot/gaze @ 15 Hz (192.168.100.2:1883), x in robot perspective"
+0.1625,1796370425.2344,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] MQTT connected (Success).
+0.1625,1796370425.2344,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+0.1625,1796370425.2344,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+0.1646,1796370425.2366,INFO,gcc_phat_node,"[AUDIO STATUS] 171 frame/10s, speech 7%, conf rata2 0.56, arah terakhir +102 deg, noise floor -54 dBFS"
+0.19,1796370425.2619,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+6.1375,1796370431.2095,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -102.0 deg.
+6.4004,1796370431.4724,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+6.8274,1796370431.8993,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 3238.23 ms
+7.0217,1796370432.0936,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+10.7671,1796370435.839,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 4%, conf rata2 0.51, arah terakhir -116 deg, noise floor -54 dBFS"
+12.1153,1796370437.1872,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 96.0 deg.
+12.3173,1796370437.3892,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+18.4978,1796370443.5697,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 96.0 deg.
+18.9998,1796370444.0718,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+21.7669,1796370446.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 2%, conf rata2 0.39, arah terakhir +96 deg, noise floor -54 dBFS"
+24.995,1796370450.0669,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 8131.30 ms
+26.0212,1796370451.0931,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+26.4998,1796370451.5717,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 9636.64 ms
+27.9392,1796370453.0111,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+28.826,1796370453.8979,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 11962.73 ms
+29.0368,1796370454.1087,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+29.5404,1796370454.6123,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 12677.26 ms
+30.5127,1796370455.5846,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+31.0287,1796370456.1007,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 14165.51 ms
+31.7741,1796370456.846,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+32.767,1796370457.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 0%, conf rata2 0.00, arah terakhir +96 deg, noise floor -54 dBFS"
+32.9852,1796370458.0571,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 16121.14 ms
+33.8529,1796370458.9248,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+35.5789,1796370460.6508,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 96.0 deg.
+35.8492,1796370460.9211,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+36.247,1796370461.3189,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 96.0 deg.
+37.17,1796370462.2419,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+38.8586,1796370463.9305,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 60.0 deg.
+39.0324,1796370464.1043,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+39.2317,1796370464.3036,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -98.0 deg.
+39.4472,1796370464.5191,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+42.7673,1796370467.8392,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 16%, conf rata2 0.37, arah terakhir +112 deg, noise floor -53 dBFS"
+48.5892,1796370473.6611,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 3552.60 ms
+48.8205,1796370473.8924,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+49.4115,1796370474.4834,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 4374.27 ms
+49.5963,1796370474.6682,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 96.0 deg.
+49.7625,1796370474.8344,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+50.9139,1796370475.9858,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 60.0 deg.
+51.1008,1796370476.1727,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+51.5261,1796370476.598,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+53.767,1796370478.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 2%, conf rata2 0.50, arah terakhir -112 deg, noise floor -53 dBFS"
+58.8338,1796370483.9057,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 192.76 ms
+60.2408,1796370485.3127,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 106.0 deg.
+60.4292,1796370485.5011,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+63.7674,1796370488.8393,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 1%, conf rata2 0.46, arah terakhir +106 deg, noise floor -55 dBFS"
+64.3071,1796370489.379,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 3293.05 ms
+65.2627,1796370490.3346,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+67.688,1796370492.7599,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+69.8216,1796370494.8935,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+71.0544,1796370496.1263,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -102.0 deg.
+71.2082,1796370496.2801,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+71.2883,1796370496.3602,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+71.4213,1796370496.4932,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+72.3769,1796370497.4488,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+72.5668,1796370497.6387,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+74.7669,1796370499.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 2%, conf rata2 0.66, arah terakhir +102 deg, noise floor -53 dBFS"
+75.19,1796370500.2619,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+75.4282,1796370500.5001,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+77.9646,1796370503.0366,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+78.1809,1796370503.2528,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+78.4293,1796370503.5012,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+78.6291,1796370503.701,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+80.8088,1796370505.8807,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 78.0 deg.
+81.2046,1796370506.2765,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+83.8477,1796370508.9196,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 106.0 deg.
+84.1968,1796370509.2687,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+85.2957,1796370510.3677,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 106.0 deg.
+85.7672,1796370510.8391,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 22%, conf rata2 0.31, arah terakhir +106 deg, noise floor -54 dBFS"
+88.6215,1796370513.6934,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+89.1997,1796370514.2716,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+89.4855,1796370514.5574,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+89.7524,1796370514.8243,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+89.8905,1796370514.9624,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+90.028,1796370515.0999,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+91.021,1796370516.0929,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+91.293,1796370516.3649,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+91.4712,1796370516.5431,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+91.801,1796370516.8729,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+92.2211,1796370517.293,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+92.4218,1796370517.4937,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+92.7925,1796370517.8644,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+92.922,1796370517.994,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+92.9554,1796370518.0273,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+93.0876,1796370518.1595,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+93.4237,1796370518.4956,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+93.8005,1796370518.8724,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 90.0 deg.
+94.251,1796370519.3229,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+94.3878,1796370519.4597,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 90.0 deg.
+94.4878,1796370519.5597,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+94.6882,1796370519.7601,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+95.2513,1796370520.3233,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+95.4384,1796370520.5103,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 90.0 deg.
+96.5282,1796370521.6001,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+96.7668,1796370521.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 75%, conf rata2 0.31, arah terakhir -96 deg, noise floor -52 dBFS"
+96.7964,1796370521.8684,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 84.0 deg.
+96.8881,1796370521.96,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+96.9286,1796370522.0005,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+97.0598,1796370522.1317,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+97.2879,1796370522.3598,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+97.3997,1796370522.4716,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+97.6088,1796370522.6807,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+97.8142,1796370522.8861,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+98.8996,1796370523.9715,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+99.5847,1796370524.6566,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+99.7426,1796370524.8145,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -96.0 deg.
+100.0597,1796370525.1316,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+100.4214,1796370525.4933,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+100.8877,1796370525.9596,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+105.726,1796370530.7979,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 96.0 deg.
+106.7641,1796370531.836,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+106.9157,1796370531.9876,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 74.0 deg.
+107.2459,1796370532.3178,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+107.4425,1796370532.5144,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 74.0 deg.
+107.7668,1796370532.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 35%, conf rata2 0.37, arah terakhir +60 deg, noise floor -51 dBFS"
+108.2313,1796370533.3032,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+108.3942,1796370533.4662,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 60.0 deg.
+109.155,1796370534.2269,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+109.3549,1796370534.4268,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+109.657,1796370534.7289,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+110.5326,1796370535.6045,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.0 deg.
+110.7305,1796370535.8024,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+111.7044,1796370536.7763,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.0 deg.
+112.7611,1796370537.833,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+113.1134,1796370538.1853,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.0 deg.
+113.2607,1796370538.3326,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+115.1288,1796370540.2007,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.0 deg.
+115.3251,1796370540.397,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+115.6903,1796370540.7622,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.0 deg.
+115.8849,1796370540.9568,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+116.4719,1796370541.5438,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.0 deg.
+116.6703,1796370541.7422,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+117.7668,1796370542.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 33%, conf rata2 0.29, arah terakhir +146 deg, noise floor -51 dBFS"
+118.7623,1796370543.8342,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 84.0 deg.
+118.926,1796370543.9979,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+123.0877,1796370548.1596,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+123.2296,1796370548.3015,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -102.0 deg.
+123.7841,1796370548.856,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+123.8218,1796370548.8937,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+124.1006,1796370549.1725,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -102.0 deg.
+124.2813,1796370549.3532,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+126.2216,1796370551.2935,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+126.3551,1796370551.4271,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+128.7671,1796370553.839,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 8%, conf rata2 0.32, arah terakhir +138 deg, noise floor -51 dBFS"
+132.0835,1796370557.1554,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 5392.55 ms
+132.4748,1796370557.5467,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+133.6346,1796370558.7065,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 6940.04 ms
+135.6549,1796370560.7268,WARN,algo_gaze_node,>>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<
+136.2213,1796370561.2932,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+136.6656,1796370561.7375,INFO,algo_gaze_node,--- Selesai Mengangguk (Kuat & Smooth) ---
+136.8881,1796370561.96,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+136.9546,1796370562.0265,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+137.6825,1796370562.7544,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 10988.57 ms
+138.4359,1796370563.5078,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+138.7672,1796370563.8391,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 0%, conf rata2 0.00, arah terakhir +138 deg, noise floor -52 dBFS"
+139.0098,1796370564.0818,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -36.0 deg.
+139.1965,1796370564.2684,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+139.8585,1796370564.9305,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -36.0 deg.
+140.0484,1796370565.1203,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+140.3931,1796370565.465,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -34.0 deg.
+140.5735,1796370565.6454,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+141.353,1796370566.4249,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -34.0 deg.
+141.5351,1796370566.607,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+142.155,1796370567.227,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -34.0 deg.
+142.3306,1796370567.4025,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+145.0672,1796370570.1392,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -34.0 deg.
+145.272,1796370570.3439,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+149.7667,1796370574.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 12%, conf rata2 0.27, arah terakhir +152 deg, noise floor -53 dBFS"
+155.426,1796370580.4979,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 84.0 deg.
+155.7864,1796370580.8583,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+158.4882,1796370583.5601,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+159.7671,1796370584.839,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 3%, conf rata2 0.73, arah terakhir +140 deg, noise floor -52 dBFS"
+160.9284,1796370586.0003,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -64.0 deg.
+161.1951,1796370586.267,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+162.3544,1796370587.4263,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+162.6629,1796370587.7348,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.0 deg.
+162.9422,1796370588.0141,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+163.9128,1796370588.9848,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -66.0 deg.
+164.0943,1796370589.1662,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+166.1258,1796370591.1977,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -68.0 deg.
+166.3079,1796370591.3798,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+167.7379,1796370592.8098,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -42.0 deg.
+167.9325,1796370593.0044,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+168.2524,1796370593.3243,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -42.0 deg.
+168.412,1796370593.4839,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+168.7426,1796370593.8146,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -42.0 deg.
+168.9202,1796370593.9921,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+169.825,1796370594.8969,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -60.0 deg.
+169.9711,1796370595.043,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+170.7669,1796370595.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 27%, conf rata2 0.56, arah terakhir +146 deg, noise floor -50 dBFS"
+172.0202,1796370597.0921,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 64.0 deg.
+172.1853,1796370597.2573,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+173.0177,1796370598.0897,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 78.0 deg.
+173.3464,1796370598.4184,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+174.2215,1796370599.2934,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+174.3628,1796370599.4347,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 78.0 deg.
+174.5005,1796370599.5724,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+175.5987,1796370600.6706,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 78.0 deg.
+176.4884,1796370601.5603,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+177.2877,1796370602.3596,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+177.4483,1796370602.5202,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+177.4881,1796370602.5601,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+179.8229,1796370604.8948,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+180.0209,1796370605.0928,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+181.7671,1796370606.839,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 22%, conf rata2 0.35, arah terakhir +132 deg, noise floor -52 dBFS"
+181.8217,1796370606.8936,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+182.5929,1796370607.6648,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -84.0 deg.
+182.7698,1796370607.8417,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+182.8219,1796370607.8938,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+183.1441,1796370608.216,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -84.0 deg.
+183.4282,1796370608.5001,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+183.4877,1796370608.5596,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+183.8218,1796370608.8937,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+184.2882,1796370609.3601,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+184.5018,1796370609.5737,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -84.0 deg.
+185.3293,1796370610.4012,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+185.8599,1796370610.9318,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -60.0 deg.
+186.7894,1796370611.8613,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+187.1547,1796370612.2267,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+187.7876,1796370612.8595,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -78.0 deg.
+187.9646,1796370613.0365,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+188.5056,1796370613.5775,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -56.0 deg.
+189.074,1796370614.1459,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+192.7672,1796370617.8391,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 41%, conf rata2 0.39, arah terakhir -78 deg, noise floor -45 dBFS"
+195.0879,1796370620.1598,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+196.3271,1796370621.399,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+196.4607,1796370621.5326,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+197.4586,1796370622.5305,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+198.1533,1796370623.2252,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+198.432,1796370623.5039,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+198.5602,1796370623.6321,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+198.6892,1796370623.7611,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+198.8226,1796370623.8945,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+200.0877,1796370625.1596,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+202.5661,1796370627.638,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -42.0 deg.
+202.7622,1796370627.8341,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+203.7668,1796370628.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 12%, conf rata2 0.34, arah terakhir -42 deg, noise floor -53 dBFS"
+205.1545,1796370630.2264,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+214.7668,1796370639.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 3%, conf rata2 0.60, arah terakhir +116 deg, noise floor -55 dBFS"
+225.7668,1796370650.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 5%, conf rata2 0.52, arah terakhir +68 deg, noise floor -54 dBFS"
+235.7668,1796370660.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 0%, conf rata2 0.00, arah terakhir +68 deg, noise floor -54 dBFS"
+246.767,1796370671.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 5%, conf rata2 0.52, arah terakhir +80 deg, noise floor -53 dBFS"
+257.7668,1796370682.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 4%, conf rata2 0.45, arah terakhir +102 deg, noise floor -53 dBFS"
+267.767,1796370692.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 2%, conf rata2 0.46, arah terakhir +84 deg, noise floor -53 dBFS"
+278.7666,1796370703.8385,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 17%, conf rata2 0.26, arah terakhir +150 deg, noise floor -53 dBFS"
+288.7669,1796370713.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 24%, conf rata2 0.31, arah terakhir -78 deg, noise floor -57 dBFS"
+298.7668,1796370723.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 31%, conf rata2 0.30, arah terakhir +124 deg, noise floor -56 dBFS"
+308.7669,1796370733.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 158 frame/10s, speech 6%, conf rata2 0.40, arah terakhir -96 deg, noise floor -56 dBFS"
+319.7667,1796370744.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 170 frame/10s, speech 33%, conf rata2 0.24, arah terakhir +96 deg, noise floor -56 dBFS"
+330.7669,1796370755.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 4%, conf rata2 0.24, arah terakhir +142 deg, noise floor -55 dBFS"
+341.7671,1796370766.839,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 3%, conf rata2 0.51, arah terakhir +136 deg, noise floor -54 dBFS"
+351.767,1796370776.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 0%, conf rata2 0.00, arah terakhir +136 deg, noise floor -56 dBFS"
+362.7668,1796370787.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 10%, conf rata2 0.33, arah terakhir +96 deg, noise floor -56 dBFS"
+373.7669,1796370798.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 18%, conf rata2 0.39, arah terakhir +96 deg, noise floor -56 dBFS"
+384.7667,1796370809.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 78%, conf rata2 0.22, arah terakhir +96 deg, noise floor -55 dBFS"
+395.7669,1796370820.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 99%, conf rata2 0.24, arah terakhir +96 deg, noise floor -54 dBFS"
+406.7666,1796370831.8385,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 31%, conf rata2 0.35, arah terakhir +60 deg, noise floor -55 dBFS"
+416.7667,1796370841.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 40%, conf rata2 0.29, arah terakhir +54 deg, noise floor -55 dBFS"
+426.7667,1796370851.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 63%, conf rata2 0.31, arah terakhir +80 deg, noise floor -54 dBFS"
+437.7669,1796370862.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 26%, conf rata2 0.32, arah terakhir +102 deg, noise floor -55 dBFS"
+447.7668,1796370872.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 29%, conf rata2 0.38, arah terakhir -34 deg, noise floor -55 dBFS"
+457.7669,1796370882.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 158 frame/10s, speech 15%, conf rata2 0.30, arah terakhir +68 deg, noise floor -55 dBFS"
+468.7676,1796370893.8395,INFO,gcc_phat_node,"[AUDIO STATUS] 171 frame/10s, speech 54%, conf rata2 0.38, arah terakhir +104 deg, noise floor -54 dBFS"
+479.767,1796370904.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 171 frame/10s, speech 26%, conf rata2 0.38, arah terakhir +144 deg, noise floor -53 dBFS"
+490.7667,1796370915.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 41%, conf rata2 0.29, arah terakhir +138 deg, noise floor -54 dBFS"
+501.7669,1796370926.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 23%, conf rata2 0.37, arah terakhir -78 deg, noise floor -55 dBFS"
+512.7667,1796370937.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 21%, conf rata2 0.33, arah terakhir +90 deg, noise floor -54 dBFS"
+523.7667,1796370948.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 12%, conf rata2 0.24, arah terakhir +96 deg, noise floor -55 dBFS"
+533.767,1796370958.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 3%, conf rata2 0.55, arah terakhir -68 deg, noise floor -56 dBFS"
+544.7669,1796370969.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 0%, conf rata2 0.00, arah terakhir -68 deg, noise floor -57 dBFS"
+555.767,1796370980.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 6%, conf rata2 0.30, arah terakhir -68 deg, noise floor -55 dBFS"
+565.7668,1796370990.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 5%, conf rata2 0.40, arah terakhir +12 deg, noise floor -56 dBFS"
+576.7667,1796371001.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 4%, conf rata2 0.37, arah terakhir +136 deg, noise floor -56 dBFS"
+586.7668,1796371011.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 3%, conf rata2 0.31, arah terakhir -26 deg, noise floor -55 dBFS"
+597.7669,1796371022.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 3%, conf rata2 0.43, arah terakhir -22 deg, noise floor -57 dBFS"
+607.767,1796371032.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 2%, conf rata2 0.52, arah terakhir -22 deg, noise floor -56 dBFS"
+617.767,1796371042.8389,INFO,gcc_phat_node,"[AUDIO STATUS] 158 frame/10s, speech 1%, conf rata2 0.45, arah terakhir -22 deg, noise floor -55 dBFS"
+628.7666,1796371053.8385,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 20%, conf rata2 0.49, arah terakhir -22 deg, noise floor -54 dBFS"
+638.7666,1796371063.8385,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 3%, conf rata2 0.63, arah terakhir -84 deg, noise floor -56 dBFS"
+648.7669,1796371073.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 3%, conf rata2 0.41, arah terakhir -60 deg, noise floor -56 dBFS"
+658.7668,1796371083.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 22%, conf rata2 0.29, arah terakhir -38 deg, noise floor -53 dBFS"
+668.7678,1796371093.8397,INFO,gcc_phat_node,"[AUDIO STATUS] 157 frame/10s, speech 66%, conf rata2 0.29, arah terakhir +96 deg, noise floor -55 dBFS"
+679.7667,1796371104.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 171 frame/10s, speech 58%, conf rata2 0.27, arah terakhir +48 deg, noise floor -56 dBFS"
+689.7671,1796371114.839,INFO,gcc_phat_node,"[AUDIO STATUS] 157 frame/10s, speech 10%, conf rata2 0.32, arah terakhir +34 deg, noise floor -56 dBFS"
+700.7667,1796371125.8386,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 10%, conf rata2 0.43, arah terakhir -174 deg, noise floor -54 dBFS"
+705.9355,1796371131.0075,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+705.9356,1796371131.0075,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+705.9356,1796371131.0075,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+705.9661,1796371131.038,INFO,algo_gaze_node,"[HYST] hysteresis_enabled=False, delta=0.0, hold_sec=0.0"
+705.983,1796371131.0549,INFO,algo_gaze_node,"[AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=15.0 deg"
+705.9847,1796371131.0566,INFO,algo_gaze_node,"[TALK] talk_sync=False, lock_target=True, publish_target_bearing=True"
+705.9863,1796371131.0582,INFO,algo_gaze_node,[SMOOTH] motion_profile=legacy
+705.9872,1796371131.0591,INFO,robotis_controller,Successfully set control module: none
+706.1879,1796371131.2598,INFO,robotis_controller,Successfully set control module: head_control_module
+706.1879,1796371131.2598,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=-0.39, Tilt=-0.05"
+706.19,1796371131.262,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+706.4882,1796371131.5601,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+710.7668,1796371135.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 6%, conf rata2 0.34, arah terakhir -36 deg, noise floor -56 dBFS"
+710.855,1796371135.9269,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -36.0 deg.
+711.2267,1796371136.2986,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+711.3923,1796371136.4643,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -34.0 deg.
+711.5725,1796371136.6444,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+711.7664,1796371136.8383,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -34.0 deg.
+711.9638,1796371137.0357,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+712.8214,1796371137.8933,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+713.9601,1796371139.032,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -38.0 deg.
+714.089,1796371139.1609,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+714.5316,1796371139.6035,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -36.0 deg.
+714.6576,1796371139.7295,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+714.7927,1796371139.8646,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -36.0 deg.
+714.9192,1796371139.9911,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+715.188,1796371140.2599,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -36.0 deg.
+715.464,1796371140.5359,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+716.0247,1796371141.0966,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -36.0 deg.
+716.293,1796371141.3649,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+716.5571,1796371141.629,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -22.0 deg.
+716.692,1796371141.7639,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+716.9452,1796371142.0171,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -26.0 deg.
+717.092,1796371142.1639,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+717.3544,1796371142.4263,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -22.0 deg.
+717.4841,1796371142.556,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+717.7593,1796371142.8312,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -22.0 deg.
+718.0284,1796371143.1003,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+718.5617,1796371143.6336,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -26.0 deg.
+718.6802,1796371143.7521,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+719.0924,1796371144.1643,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -26.0 deg.
+719.2219,1796371144.2938,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+719.5551,1796371144.6271,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+720.0214,1796371145.0933,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+721.6236,1796371146.6955,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -50.0 deg.
+721.7667,1796371146.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 27%, conf rata2 0.36, arah terakhir -54 deg, noise floor -54 dBFS"
+722.5317,1796371147.6036,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+723.4217,1796371148.4936,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+731.7668,1796371156.8387,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 7%, conf rata2 0.69, arah terakhir +168 deg, noise floor -55 dBFS"
+735.1426,1796371160.2145,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 11770.48 ms
+735.3475,1796371160.4194,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+735.5405,1796371160.6124,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 12169.07 ms
+735.7223,1796371160.7942,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+736.097,1796371161.169,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -46.0 deg.
+736.4583,1796371161.5302,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+741.7673,1796371166.8392,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 2%, conf rata2 0.51, arah terakhir -144 deg, noise floor -54 dBFS"
+744.5745,1796371169.6464,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 6611.15 ms
+744.9733,1796371170.0452,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+745.3659,1796371170.4378,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 7402.16 ms
+745.9481,1796371171.02,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+747.1317,1796371172.2036,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 9167.88 ms
+747.3383,1796371172.4103,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+747.7262,1796371172.7982,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 9762.92 ms
+748.8385,1796371173.9104,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+749.0279,1796371174.0998,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 11064.54 ms
+752.7672,1796371177.8392,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 0%, conf rata2 0.00, arah terakhir -144 deg, noise floor -55 dBFS"
+753.6214,1796371178.6933,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+753.6878,1796371178.7597,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+757.094,1796371182.1659,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 924.53 ms
+757.2634,1796371182.3353,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+758.394,1796371183.4659,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 243.50 ms
+759.488,1796371184.5599,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+760.5956,1796371185.6675,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -98.0 deg.
+760.7196,1796371185.7915,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+763.7672,1796371188.8391,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 2%, conf rata2 0.57, arah terakhir -98 deg, noise floor -55 dBFS"
+769.0219,1796371194.0938,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target received
+770.0879,1796371195.1598,INFO,gaze_mqtt_bridge_node,[GAZE-MQTT] target lost -> x=0
+774.7669,1796371199.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 0%, conf rata2 0.00, arah terakhir +132 deg, noise floor -55 dBFS"
+785.7669,1796371210.8388,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 0%, conf rata2 0.00, arah terakhir +132 deg, noise floor -55 dBFS"
+795.7678,1796371220.8397,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 0%, conf rata2 0.00, arah terakhir +132 deg, noise floor -56 dBFS"
+803.5306,1796371228.6025,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 68.0 deg.
+803.6903,1796371228.7623,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+804.264,1796371229.3359,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di 102.0 deg.
+804.4256,1796371229.4975,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+805.2265,1796371230.2984,INFO,algo_gaze_node,[AUDIO SEARCH] Menoleh ke suara di -106.0 deg.
+805.3615,1796371230.4334,INFO,algo_gaze_node,[AUDIO SEARCH] Selesai -> kembali ke tracking normal.
+806.7672,1796371231.8391,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 3%, conf rata2 0.64, arah terakhir +138 deg, noise floor -55 dBFS"

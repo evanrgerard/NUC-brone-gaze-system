@@ -2,7 +2,7 @@
 """Live view (camera, top view, 3 time panels) of what the gaze node is doing (run it ON the NUC desktop).
 
     source /opt/ros/jazzy/setup.bash; source ~/robotis_ws/install/setup.bash
-    ~/ros_venv/bin/python3 tools/live_plot.py [--window 60] [--hz 10] [--camera TOPIC|none]
+    ~/ros_venv/bin/python3 tools/live_plot.py [--window 60] [--hz 10] [--camera TOPIC|none] [--params YAML]
 
     (system python3 on the NUC cannot import matplotlib: ~/.local numpy 2.x vs the
     system matplotlib; the gaze node's ~/ros_venv has matching matplotlib/numpy.)
@@ -12,7 +12,17 @@ Panels (rolling, last --window seconds):
                              negative = robot's LEFT, positive = robot's RIGHT)
                              + black dots when an audio search starts
   2. Face detected (ya/tidak) /experiment/gaze_metrics participants
-  3. DoA (deg)               /audio/cue direction_deg while is_speech
+  3. DoA (deg)               /audio/cue direction_deg while is_speech, coloured by
+                             what happened to each cue (same rules as the nodes):
+       biru        dipakai gaze sebagai input (arah baru, conf DoA >= min_doa_confidence)
+       biru muda o dipakai, tapi arah WARISAN: conf DoA < min_doa_confidence, gcc_phat
+                   mengirim ulang arah bagus terakhir (bukan hasil ukur baru)
+       abu-abu     diabaikan gaze: conf < audio_min_confidence (--audio-conf)
+       merah x     diabaikan gaze: robot sendiri sedang bicara (talk_sync)
+       abu muda    tidak dipakai: gaze memakai audio_mode 'off' (kondisi V)
+     min_doa_confidence dibaca dari --params (real_audio_params.yaml); ambang
+     gaze dan status talk dari /experiment/gaze_metrics terakhir (sebelum trigger
+     dianggap ambang 0, tanpa talk).
 Blue bands = speech detected by the VAD (/audio/cue is_speech).
 Top view (bottom-left): the robot seen from above, facing UP. Orange arrow = where
 the head points, orange wedge = camera field of view (±39°), blue arrow = latest
@@ -33,6 +43,7 @@ import argparse
 import json
 import math
 import os
+import re
 import threading
 import time
 from collections import deque
@@ -56,11 +67,32 @@ except ImportError:  # robotis_ws not sourced: run without the DoA panel data
     AudioCue = None
 
 HEAD, SPEECH, FACE, SEARCH, DOA = '#f47230', '#257de0', '#00b894', '#1f1f1f', '#257de0'
+# [CUE] kelompok titik suara: kunci -> (label legend, warna, marker, ukuran, terisi)
+CUE_CLS = {
+    'pakai':   ('dipakai (input)',               '#257de0', 'o', 4.5, True),
+    'warisan': ('dipakai · arah warisan',        '#7fb3ef', 'o', 5.5, False),
+    'conf':    ('diabaikan: conf < ambang gaze', '#8c8c8c', 'o', 4.5, True),
+    'talk':    ('diabaikan: robot bicara',       '#d64545', 'x', 6.0, True),
+    'off':     ('tidak dipakai: audio off',      '#c4c4c4', 'o', 4.0, True),
+}
+CUE_WHY = {'warisan': 'arah warisan', 'conf': 'DIABAIKAN: conf rendah',
+           'talk': 'DIABAIKAN: robot bicara', 'off': 'tidak dipakai: audio off'}
+
+
+def read_min_doa_conf(path, default=0.3):
+    """min_doa_confidence of gcc_phat_node from real_audio_params.yaml (no yaml import needed)."""
+    try:
+        with open(os.path.expanduser(path)) as f:
+            m = re.search(r'^\s*min_doa_confidence:\s*([0-9.]+)', f.read(), re.M)
+        return float(m.group(1)) if m else default
+    except OSError:
+        return default
 
 
 class Collector(Node):
-    def __init__(self, keep, camera):
+    def __init__(self, keep, camera, min_doa_conf=0.3):
         super().__init__('live_plot')
+        self.min_doa_conf = min_doa_conf
         self.image = None
         self.t0 = time.time()
         self.lock = threading.Lock()
@@ -68,12 +100,12 @@ class Collector(Node):
         self.head = deque(maxlen=n)        # (t, deg)
         self.face = deque(maxlen=n)        # (t, 0/1)
         self.search = deque(maxlen=200)    # t of search start
-        self.doa = deque(maxlen=n)         # (t, deg)
+        self.doa = deque(maxlen=n)         # (t, deg, kelompok CUE_CLS)
         self.speech = deque(maxlen=n)      # (t, 0/1)
         self._searching = False
         self.gz = {}        # latest /experiment/gaze_metrics (for the state line)
         self.gz_t = -1e9
-        self.cue = None     # latest (t, is_speech, direction_deg, confidence)
+        self.cue = None     # latest (t, is_speech, direction_deg, confidence, kelompok)
         self.create_subscription(JointState, '/robotis/present_joint_states', self.on_joint, 10)
         self.create_subscription(String, '/experiment/gaze_metrics', self.on_metrics, 10)
         if camera and camera != 'none':
@@ -126,13 +158,27 @@ class Collector(Node):
                 self.search.append(t)
             self._searching = s
 
+    def classify(self, conf):
+        """Kelompok satu cue bicara, dengan aturan yang sama seperti gaze node
+        (get_active_audio_cue) dan gcc_phat_node (min_doa_confidence). Dipanggil di bawah lock."""
+        gz = self.gz if self.now() - self.gz_t <= 1.5 else {}
+        if gz.get('audio_mode') == 'off':
+            return 'off'
+        if gz.get('talk_speaking'):
+            return 'talk'
+        if conf < float(gz.get('audio_min_confidence') or 0.0):
+            return 'conf'
+        return 'warisan' if conf < self.min_doa_conf else 'pakai'
+
     def on_cue(self, m):
         t = self.now()
+        deg = ((m.direction_deg + 180) % 360) - 180
         with self.lock:
-            self.cue = (t, bool(m.is_speech), ((m.direction_deg + 180) % 360) - 180, float(m.confidence))
+            cls = self.classify(float(m.confidence)) if m.is_speech else None
+            self.cue = (t, bool(m.is_speech), deg, float(m.confidence), cls)
             self.speech.append((t, 1 if m.is_speech else 0))
             if m.is_speech:
-                self.doa.append((t, ((m.direction_deg + 180) % 360) - 180))
+                self.doa.append((t, deg, cls))
 
     def state(self):
         """(label, colour, detail) of what the system is doing right now."""
@@ -144,6 +190,8 @@ class Collector(Node):
             audio = 'audio: tidak ada /audio/cue'
         elif cue[1]:
             audio = f'audio: BICARA {sd(cue[2])} (conf {cue[3]:.2f})'
+            if cue[4] in CUE_WHY:
+                audio += f' [{CUE_WHY[cue[4]]}]'
         else:
             audio = 'audio: diam'
         if age > 1.5:
@@ -196,10 +244,14 @@ def main():
     ap.add_argument('--hz', type=float, default=10.0)
     ap.add_argument('--camera', default='/gaze_model/annotated_image',
                     help="image topic for the left panel, or 'none'")
+    ap.add_argument('--params', default='~/robotis_ws/src/audio_gaze/config/real_audio_params.yaml',
+                    help='real_audio_params.yaml, for min_doa_confidence of gcc_phat_node')
     a = ap.parse_args()
 
     rclpy.init()
-    node = Collector(a.window, a.camera)
+    min_doa = read_min_doa_conf(a.params)
+    node = Collector(a.window, a.camera, min_doa)
+    print(f'min_doa_confidence = {min_doa:.2f} (dari {a.params}; titik di bawahnya = arah warisan)', flush=True)
     ex = MultiThreadedExecutor(num_threads=2)
     ex.add_node(node)
     threading.Thread(target=ex.spin, daemon=True).start()
@@ -244,7 +296,13 @@ def main():
     (l_head,) = ax1.plot([], [], color=HEAD, lw=2)
     (p_search,) = ax1.plot([], [], ls='none', marker='o', ms=7, color=SEARCH, label='menoleh ke suara (audio search)')
     (l_face,) = ax2.step([], [], where='post', color=FACE, lw=2)
-    (p_doa,) = ax3.plot([], [], ls='none', marker='.', ms=6, color=DOA)
+    p_cls = {}
+    for k, (lbl, c, mk, ms, filled) in CUE_CLS.items():
+        (p_cls[k],) = ax3.plot([], [], ls='none', marker=mk, ms=ms, color=c, label=lbl,
+                               markerfacecolor=c if filled else 'white', markeredgewidth=1.2 if mk == 'x' or not filled else 0.6,
+                               zorder=4 if k == 'pakai' else 3)
+    leg3 = ax3.legend(loc='upper left', bbox_to_anchor=(0.0, 1.02), ncol=5, fontsize=7.5, frameon=False,
+                      handletextpad=0.3, columnspacing=0.9, markerscale=1.2)
     for ax in (ax1, ax3):
         ax.axhline(0, color='#1f1f1f', lw=0.8, ls='--')
     ax1.set_ylabel('arah kepala (deg)\n− kiri / + kanan robot')
@@ -287,9 +345,11 @@ def main():
             side = 'depan' if abs(hd) < 3 else ('KIRI robot' if hd < 0 else 'KANAN robot')
             txt.append(f'kepala {hd:+.1f}° ({side})')
         if doa and t1 - doa[-1][0] <= 1.0:
-            dd = doa[-1][1]; td = math.radians(dd)
+            dd, dc = doa[-1][1], doa[-1][2]; td = math.radians(dd)
+            ccol = CUE_CLS.get(dc, CUE_CLS['pakai'])[1]
             l_doa.set_data([td, td], [0, 1.15]); p_doa2.set_data([td], [1.15])
-            txt.append(f'suara {dd:+.0f}°')
+            l_doa.set_color(ccol); p_doa2.set_color(ccol)
+            txt.append(f'suara {dd:+.0f}°' + (f' ({CUE_WHY[dc]})' if dc in CUE_WHY else ''))
         else:
             l_doa.set_data([], []); p_doa2.set_data([], [])
             txt.append('suara: –')
@@ -302,7 +362,10 @@ def main():
         h = win(head); f = win(face); d = win(doa)
         l_head.set_data([p[0] for p in h], [p[1] for p in h])
         l_face.set_data([p[0] for p in f], [p[1] for p in f])
-        p_doa.set_data([p[0] for p in d], [p[1] for p in d])
+        for i, (k, art) in enumerate(p_cls.items()):
+            pts = [p for p in d if p[2] == k]
+            art.set_data([p[0] for p in pts], [p[1] for p in pts])
+            leg3.get_texts()[i].set_text(f'{CUE_CLS[k][0]} ({len(pts)})')
         # search dots sit on the head curve at the moment the search started
         st = [s for s in search if s >= t0]
         def head_at(t):

@@ -16,6 +16,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 python3 "$REPO_DIR/active/brone_core/scripts/brone_gaze_node.py" --ros-args \
   -p simulation_mode:=true \
+  -p tilt_range_down:=0.70 \
   -p audio_mode:=fusion \
   -p yolo_model_path:=/home/evan/Documents/BRONE_audio_gaze_project/algo_gaze/algo_gaze/models/yolo11s.pt \
   -p yolo_conf_threshold:=0.3 \
