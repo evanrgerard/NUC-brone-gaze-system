@@ -153,7 +153,7 @@ def clip_envelope(clip, sr, flen, lo, hi, hop_s=0.01):
     return starts / sr, env
 
 
-def align_and_label(run, frames, stamps, sr, P, clip_path, t_play, dur):
+def align_and_label(run, frames, stamps, sr, P, clip_path, t_play, dur, lag_range=(-0.5, 1.0)):
     """Truth per recorded frame from the clip. Returns (truth bool array, inside-clip bool, lag_s)."""
     flen = frames[0].shape[0]
     clip = read_clip(clip_path, sr)[: int(dur * sr)]
@@ -163,7 +163,7 @@ def align_and_label(run, frames, stamps, sr, P, clip_path, t_play, dur):
     # frame k covers [stamp_k - flen/sr, stamp_k] (stamped when the block is published)
     fstart = stamps - flen / sr
     best = (-2.0, 0.0)
-    for lag in np.arange(-0.5, 1.0001, 0.01):
+    for lag in np.arange(lag_range[0], lag_range[1] + 1e-4, 0.01):
         rel = fstart - (t_play + lag)
         m = (rel >= 0) & (rel <= ct[-1])
         if m.sum() < 20:
@@ -307,7 +307,9 @@ def load(run):
         if not os.path.isfile(clip):
             clip = os.path.join(run, clip_row['file'])
         t_play = next((e for e, n in ev if n == f"{clip_row['spk']} mulai"), t_start + clip_row['t'])
-        truth, inside, lag, corr = align_and_label(run, frames, stamps, sr, P, clip, t_play, clip_row['dur'])
+        manual = any(n == 'playback_hp' for _e, n in ev)   # diputar dari HP: reaksi manusia
+        truth, inside, lag, corr = align_and_label(run, frames, stamps, sr, P, clip, t_play, clip_row['dur'],
+                                                   lag_range=(-1.0, 7.0) if manual else (-0.5, 1.0))
         R.update(truth=truth, inside=inside, lag=lag, corr=corr, pos=pos.get(clip_row['spk']))
     return R
 
