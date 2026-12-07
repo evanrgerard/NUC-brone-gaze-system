@@ -3,7 +3,27 @@
     "allow": [
       "Bash(python3 -m pytest active/brone_core/test/test_audio_search.py -q -p no:anyio)",
       "Bash(grep -n -A30 '```mermaid' docs/TEST_SCENARIOS.md)",
-      "Bash(python3 -)"
+      "Bash(python3 -)",
+      "Bash(ssh brone-ub@10.101.143.111 \"grep -n 'doa_fov_deg' ~/robotis_ws/src/audio_gaze/audio_gaze/gcc_phat_node.py\")",
+      "Bash(scp /home/evan/BRONE-Project/NUC-brone-gaze-system/active/audio_gaze/audio_gaze/gcc_phat_node.py brone-ub@10.101.143.111:~/robotis_ws/src/audio_gaze/audio_gaze/gcc_phat_node.py)",
+      "Bash(ssh brone-ub@10.101.143.111 \"grep 'raw_channel_indices\\\\|mic_array_yaw_offset_deg\\\\|mic_start_angle_deg' ~/robotis_ws/src/audio_gaze/config/real_audio_params.yaml\")",
+      "Bash(scp /home/evan/BRONE-Project/NUC-brone-gaze-system/active/audio_gaze/config/real_audio_params.yaml brone-ub@10.101.143.111:~/robotis_ws/src/audio_gaze/config/real_audio_params.yaml)",
+      "Bash(ssh brone-ub@10.101.143.111 \"ls ~/robotis_ws/install/audio_gaze/lib/python*/site-packages/audio_gaze/gcc_phat_node.py 2>/dev/null && echo '---INSTALL---' && head -5 ~/robotis_ws/install/audio_gaze/lib/python*/site-packages/audio_gaze/gcc_phat_node.py\")",
+      "Bash(ssh brone-ub@10.101.143.111 \"cd ~/robotis_ws && source /opt/ros/jazzy/setup.bash && colcon build --packages-select audio_gaze --symlink-install 2>&1 | tail -5\")",
+      "Bash(scp /home/evan/BRONE-Project/NUC-brone-gaze-system/active/audio_gaze/audio_gaze/health.py brone-ub@10.101.143.111:~/robotis_ws/src/audio_gaze/audio_gaze/health.py)",
+      "Bash(ssh brone-ub@10.101.143.111 \"cd ~/robotis_ws && source /opt/ros/jazzy/setup.bash && colcon build --packages-select audio_gaze --symlink-install 2>&1 | tail -3\")",
+      "Bash(ssh brone-ub@10.101.143.111 \"grep 'health' ~/robotis_ws/src/audio_gaze/audio_gaze/gcc_phat_node.py | head -5\")",
+      "Bash(ssh brone-ub@10.101.143.111 \"ls -td ~/brone-gaze-repo/data/runs/*/ 2>/dev/null | head -3\")",
+      "Bash(scp -r brone-ub@10.101.143.111:~/brone-gaze-repo/data/runs/20261204_AV_S3_t1/ /home/evan/BRONE-Project/NUC-brone-gaze-system/data/runs/)",
+      "Bash(ssh brone-ub@10.101.143.111 \"ls -la ~/brone-gaze-repo/data/runs/20261204_AV_S3_t1/\")",
+      "Bash(timeout 20 ssh -o BatchMode=yes -o ConnectTimeout=8 brone-ub@10.101.143.111 'echo up')",
+      "Bash(ping -c 2 -W 2 10.101.143.111)",
+      "Bash(ssh brone-ub@10.101.143.111 \"echo 'NUC OK'\")",
+      "Bash(timeout 20 ssh -o BatchMode=yes -o ConnectTimeout=8 brone-ub@10.101.143.111 'grep -c \"t_state\" ~/brone-gaze-repo/tools/live_plot.py')",
+      "Bash(cd /home/evan/BRONE-Project/NUC-brone-gaze-system/active/brone_core/scripts; sed -n '/def smooth_nod_step/,/def goal_joint_callback/p' brone_gaze_node.py; sed -n 15,30p ../test/test_head_motion.py; sed -n 425,440p brone_gaze_node.py)"
+    ],
+    "additionalDirectories": [
+      "/home/evan/BRONE-Project/NUC-brone-gaze-system/active/brone_core/scripts"
     ]
   }
 }

@@ -172,7 +172,11 @@ class FuzzyGazeNode(Node):
         self.is_initialized = False
         self.tilt_center = 0.0  # Akan diisi saat sinkronisasi dari motor
         self.tilt_range_up = 0.20   # ~15 derajat ke atas
-        self.tilt_range_down = 0.70  # ~41 derajat ke bawah
+        # tilt_range_down: batas tunduk kepala (rad). Default 0.0 = robot asli
+        # (kepala tidak menunduk; keputusan pengguna, 4 Des 2026). Simulasi Webots
+        # memakai 0.70 (~41 derajat) lewat tools/run_sim_brone_gaze.sh.
+        self.declare_parameter('tilt_range_down', 0.0, ParameterDescriptor(dynamic_typing=True))
+        self.tilt_range_down = float(self.get_parameter('tilt_range_down').value)
         # Batas menoleh (pan) absolut, kiri = kanan. Dulu tetap 1.4 rad (80.2 deg).
         # Modul C++ op3_head_control_module memotong lagi di max_angle_ head_pan
         # (diubah 85 -> 90 deg di robotis_ws supaya 90 benar-benar tercapai).
@@ -274,7 +278,7 @@ class FuzzyGazeNode(Node):
         self.declare_parameter('audio_mode', 'off')
         self.declare_parameter('mic_mount', 'body')
         self.declare_parameter('camera_hfov_deg', 78.0)  # MEASURE the real horizontal FOV
-        self.declare_parameter('audio_match_tolerance_deg', 15.0)
+        self.declare_parameter('audio_match_tolerance_deg', 25.0)
         # [CONF] gcc_phat_node tetap mengirim is_speech=true saat keyakinan arah
         #   < min_doa_confidence, tetapi dengan ARAH TERAKHIR yang baik (bukan arah
         #   frame ini). 0.0 (default) = perilaku lama: cue itu tetap dipakai.
@@ -308,9 +312,9 @@ class FuzzyGazeNode(Node):
         #   dikunci, arah = median cue (bukan cue pertama). 0 = langsung (lama).
         # found_any_visible: setelah sampai, siapa pun yang terlihat = ketemu
         #   (bukan hanya yang dalam audio_match_tolerance_deg dari arah kunci).
-        self.declare_parameter('audio_search_lock_confirm_sec', 0.0, ParameterDescriptor(dynamic_typing=True))
-        self.declare_parameter('audio_search_found_any_visible', False)
-        self.declare_parameter('audio_search_lock_only', False)
+        self.declare_parameter('audio_search_lock_confirm_sec', 0.5, ParameterDescriptor(dynamic_typing=True))
+        self.declare_parameter('audio_search_found_any_visible', True)
+        self.declare_parameter('audio_search_lock_only', True)
 
         self.audio_mode = self.get_parameter('audio_mode').value
         self.mic_mount = self.get_parameter('mic_mount').value
@@ -337,6 +341,7 @@ class FuzzyGazeNode(Node):
         self.latest_audio_cue = None
         self.latest_audio_cue_time = 0.0
         self.audio_search_active = False
+        self._audio_search_start_time = 0.0
         self.audio_search = AudioSearch(
             dwell_sec=self.get_parameter('audio_search_dwell_sec').value,
             turn_timeout_sec=self.get_parameter('audio_search_turn_timeout_sec').value,
@@ -961,14 +966,18 @@ class FuzzyGazeNode(Node):
                              + ' -> tracking biasa.',
                     'timeout': f'[SEARCH] Tidak ada orang di {ref:.1f} deg -> mendengarkan lagi.',
                 }[ev])
+            was_active = self.audio_search_active
             self.audio_search_active = lock is not None
             if lock is not None:
+                if not was_active:
+                    self._audio_search_start_time = time.time()
                 self.pan_search_toward_audio(lock, body_frame=True)
         elif should_search:
             if not self.audio_search_active:
                 self.get_logger().info(
                     f'[AUDIO SEARCH] Menoleh ke suara di {active_audio_cue.direction_deg:.1f} deg.')
                 self.audio_search_active = True
+                self._audio_search_start_time = time.time()
             self.pan_search_toward_audio(active_audio_cue.direction_deg)
         elif self.audio_search_active:
             self.get_logger().info('[AUDIO SEARCH] Selesai -> kembali ke tracking normal.')
@@ -1179,9 +1188,25 @@ class FuzzyGazeNode(Node):
             self._dec_aksi.append(dec)
             return
 
-        self.current_pan += error * self.audio_search_gain
+        error_norm = min(abs(error) / self.pan_limit, 1.0)
+        MIN_GAIN = 0.03
+        MAX_GAIN = self.audio_search_gain
+        base_gain = MIN_GAIN + (error_norm * (MAX_GAIN - MIN_GAIN))
+
+        elapsed = time.time() - self._audio_search_start_time
+        if elapsed < self.ramp_duration:
+            ramp_factor = 0.2 + (0.8 * (elapsed / self.ramp_duration))
+        else:
+            ramp_factor = 1.0
+
+        final_gain = base_gain * ramp_factor
+
+        self.target_pan = self.current_pan + error * final_gain
+        self.current_pan = (self.servo_alpha * self.target_pan) + ((1 - self.servo_alpha) * self.current_pan)
         self.current_pan = max(-self.pan_limit, min(self.pan_limit, self.current_pan))
         self.target_pan = self.current_pan
+        dec['gain'] = round(final_gain, 3)
+        dec['ramp'] = round(ramp_factor, 2)
         dec['pan_sesudah'] = round(self.current_pan, 4)
         self._dec_aksi.append(dec)
 

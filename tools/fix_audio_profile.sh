@@ -20,6 +20,17 @@ TIMEOUT=10
 
 say() { echo "[fix_audio] $*"; }
 
+# --- 6 Des 2026: jalur hw langsung (brone-xvf-hw, 10-brone-xvf3800.conf sejak 1 Des) ---
+# Bila adapter hw:CARD=Array sudah ada dan brone-mic-raw4 sudah muncul, profil sound
+# card TIDAK disentuh: mengganti profil saat adapter berjalan bisa merebut perangkat
+# ALSA yang sama. Cukup jadikan brone-mic-raw4 default source.
+if pactl list sources short 2>/dev/null | grep -q "brone-xvf-hw" \
+   && pactl list sources short 2>/dev/null | grep -q "$EXPECTED_NODE"; then
+  say "Jalur brone-xvf-hw aktif dan $EXPECTED_NODE ada: profil card tidak diubah."
+  pactl set-default-source "$EXPECTED_NODE" 2>/dev/null || true
+  exit 0
+fi
+
 # --- cari card ---
 CARD=""
 while IFS=$'\t' read -r idx name driver; do
