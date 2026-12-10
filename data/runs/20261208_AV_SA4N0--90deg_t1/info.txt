@@ -1,0 +1,10 @@
+run: 20261208_AV_SA4N0--90deg_t1
+created: 2026-12-08T00:24:37+07:00
+host: brone-ub-NUC12WSHi7
+test: SA4 N0 -90deg (audio_test.sh), robot duduk tanpa init
+condition: AV  scenario: SA4N0--90deg  trial: 1
+noise_level: N0
+sink: HP (manual)
+timeline: /home/brone-ub/brone-gaze-repo/data/scenarios/SA4_-90.csv
+repo_commit: 7f82ec8
+gcc_phat_node md5: 2fb31b10b0b3

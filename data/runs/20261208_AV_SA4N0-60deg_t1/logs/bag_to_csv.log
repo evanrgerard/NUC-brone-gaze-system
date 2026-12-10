@@ -1,0 +1,6 @@
+
+/home/brone-ub/brone-gaze-repo/data/runs/20261208_AV_SA4N0-60deg_t1/bag
+  gaze_metrics frames: 0  joint_states: 0  audio_cue: 802  rosout: 16
+  CSV in /home/brone-ub/brone-gaze-repo/data/runs/20261208_AV_SA4N0-60deg_t1/csv
+  WARNING: no /experiment/gaze_metrics frames. Was the trigger sent before the scenario (and recording already running)?
+  /audio/cue: 572/802 frames with is_speech

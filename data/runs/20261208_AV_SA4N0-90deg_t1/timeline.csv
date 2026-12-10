@@ -1,0 +1,4 @@
+pos,S,90,1.5,LS
+t_sec,dur_sec,speaker,file
+0,38.42,S,voices/speech.wav
+end,38.42

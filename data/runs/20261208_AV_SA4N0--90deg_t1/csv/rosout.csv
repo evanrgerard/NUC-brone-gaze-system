@@ -1,0 +1,18 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1796664277.731,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1796664277.731,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1796664277.731,INFO,rosbag2_recorder,Starting recording to '/home/brone-ub/brone-gaze-repo/data/runs/20261208_AV_SA4N0--90deg_t1/bag'
+0.0001,1796664277.7311,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0001,1796664277.7312,INFO,rosbag2_recorder,Listening for topics...
+0.0001,1796664277.7312,INFO,rosbag2_recorder,Recording...
+0.0002,1796664277.7312,INFO,rosbag2_recorder,Topics discovery started.
+0.1078,1796664277.8388,INFO,rosbag2_recorder,Subscribed to topic '/audio/mic_array_raw'
+0.1089,1796664277.84,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+0.109,1796664277.84,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+0.109,1796664277.84,INFO,rosbag2_recorder,Topics discovery stopped.
+0.1853,1796664277.9164,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 3%, conf rata2 0.67, arah terakhir +66 deg, noise floor -85 dBFS"
+3.5563,1796664281.2873,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 1%, conf rata2 0.37, arah terakhir -128 deg, noise floor -82 dBFS"
+14.5556,1796664292.2867,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 9%, conf rata2 0.41, arah terakhir -118 deg, noise floor -82 dBFS"
+24.5564,1796664302.2874,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 28%, conf rata2 0.42, arah terakhir -112 deg, noise floor -81 dBFS"
+35.5561,1796664313.2871,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 40%, conf rata2 0.41, arah terakhir -120 deg, noise floor -81 dBFS"
+46.5565,1796664324.2875,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 25%, conf rata2 0.41, arah terakhir -118 deg, noise floor -80 dBFS"

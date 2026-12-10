@@ -1,0 +1,10 @@
+run: 20261207_AV_S1_t1.2
+created: 2026-12-07T10:00:17+07:00
+host: brone-ub-NUC12WSHi7
+condition: AV  audio_mode: fusion_search  scenario: S1  trial: 1.2
+options: hyst='none' dwell='off' sweep='off' audio_conf='0' talk=0 beam='off' eyes=0 context=0 rekam_av=0 gui=0
+gaze_args: --ros-args -p "audio_mode:='fusion_search'" -p mic_mount:=body
+doa_args: --ros-args --params-file /home/brone-ub/robotis_ws/src/audio_gaze/config/real_audio_params.yaml
+topics: /experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout
+repo_commit: b5d73d6 (4 uncommitted files)
+gaze_node: /home/brone-ub/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py md5=a0f8e8c30fca32e15fdc3d3c876860ab
