@@ -1,6 +1,6 @@
 # Konfigurasi BRONE: nilai sekarang, tempat mengubah, dan akibatnya
 
-Nilai di bawah ini sesuai commit `00798a2` (7 Des 2026). Setiap kali nilai diubah, perbarui juga baris di dokumen ini.
+Nilai di bawah ini sesuai commit `9b1f727` (9 Des 2026). Setiap kali nilai diubah, perbarui juga baris di dokumen ini.
 
 ## Cara mengubah dan menerapkan
 
@@ -102,6 +102,20 @@ Cek nilai yang sedang berjalan: `ros2 param get /algo_gaze_node <nama>` atau `ro
 | `--audio-only` | Tanpa kamera dan YOLO. Tag `+AO`. Hanya untuk AV. |
 | `--talk`, `--eyes`, `--eyes-pan` | Integrasi talk dan mata. Tag `+T`, `+E`. |
 | `--berdiri` | **Robot berdiri.** Hanya dipakai bila robot benar-benar siap; default tetap duduk. |
+
+---
+
+## 7. Alat uji audio (`tools/`)
+
+| Skrip | Fungsi |
+|---|---|
+| `audio_test.sh SA2` | Uji VAD: putar diam / bicara / bising dari loudspeaker 0°, rekam bag, hitung metrik. |
+| `audio_test.sh SA4` | Uji DoA: klip bicara 12 s dari tiap sudut (default −90…+90°), loudspeaker dipindah manual. |
+| `audio_test.sh eval <dir>` | Hitung ulang metrik dari bag yang sudah ada. |
+| `vad_eval.py` | Evaluasi offline: grid pencarian parameter VAD, laporan `.md` di `data/reports/`. |
+| `make_test_clips.py` | Buat klip uji (speech, nonspeech, babble) dari file sumber. |
+
+Opsi umum `audio_test.sh`: `--n N0..N3` (label derau), `--trial T` (nomor ulangan), `--sink SINK` (loudspeaker PipeWire), `--hp` (klip diputar manual dari HP, bukan lewat PipeWire).
 
 ---
 

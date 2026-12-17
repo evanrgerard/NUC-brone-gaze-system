@@ -252,6 +252,12 @@ class GazeMqttBridgeNode(Node):
             source_desc = '/ball_detector_node/circle_set x (target face)'
         self.timer = self.create_timer(1.0 / max(rate_hz, 1.0), self._tick)
 
+        self.declare_parameter('stable_topic', 'robot/gaze/stable')
+        self.stable_topic = str(self.get_parameter('stable_topic').value)
+        from std_msgs.msg import String as StdString
+        self.create_subscription(
+            StdString, '/brone/gaze/stable_target', self._stable_callback, 10)
+
         self.ctx_relay = None
         if self.publish_context:
             self._setup_context()
@@ -378,6 +384,14 @@ class GazeMqttBridgeNode(Node):
             self.client.publish(self.mqtt_topic, EyeXTracker.payload(x), qos=0)
         except Exception as exc:
             self.get_logger().debug(f'[GAZE-MQTT] publish failed: {exc}')
+
+    def _stable_callback(self, msg):
+        if self.client is None or not self._mqtt_connected:
+            return
+        try:
+            self.client.publish(self.stable_topic, msg.data, qos=1)
+        except Exception as exc:
+            self.get_logger().debug(f'[GAZE-MQTT] stable publish failed: {exc}')
 
     def destroy_node(self):
         if self.publish_context and self.context_file:
