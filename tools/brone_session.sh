@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Prepare a tmux session for one evaluation run on the NUC.
 #
-#   brone_session.sh <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--dwell SEC] [--sweep DEG]
+#   brone_session.sh <V|AV|AV-NS|A> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--dwell SEC] [--sweep DEG]
 #                    [--audio-conf C] [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context] [--rekam-av] [--gui]
 #   e.g. brone_session.sh AV S2 1
 #        brone_session.sh AV-NS S1 1 --talk                (talkgaze, talk pakai ch0)
@@ -59,6 +59,8 @@
 # Start order (wait for the signal in each window before the next one):
 #   op3 -> state -> [gui] -> cam -> [mic -> doa  (AV / AV-NS only)] -> [beam] -> [tb] -> gaze
 #       -> [eye] -> res -> rec -> trig -> [cli: talkgaze]
+#   A (audio-only): op3 -> state -> mic -> doa -> gaze (manual_audio_only_pan.py)
+#       -> res -> rec
 #   after the run: Ctrl+C rec + res, then Enter in `post`
 # Everything for one run lands in ONE folder inside this repo:
 #   data/runs/<RUN>/info.txt                 condition, node args, repo commit, gaze-node md5
@@ -75,7 +77,7 @@
 #   tmux kill-session -t brone
 set -euo pipefail
 
-COND="${1:?usage: $0 <V|AV|AV-NS> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--dwell SEC] [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context] [--rekam-av] [--gui]}"
+COND="${1:?usage: $0 <V|AV|AV-NS|A> <scenario> <trial> [--hyst DELTA HOLD_SEC] [--dwell SEC] [--talk] [--beam doa|target] [--eyes | --eyes-pan] [--context] [--rekam-av] [--gui]}"
 SCEN="${2:?scenario, e.g. S2}"
 TRIAL="${3:?trial number}"
 shift 3
@@ -128,10 +130,11 @@ RUNS_DIR="${RUNS_DIR:-$REPO_DIR/data/runs}"
 BRIDGE_DIR="$(cd "$TOOLS_DIR/../active/brone_gaze/scripts" && pwd)"
 
 case "$COND" in
-  V)     MODE="off";           AUDIO=0 ;;
-  AV)    MODE="fusion_search"; AUDIO=1 ;;
-  AV-NS) MODE="fusion";        AUDIO=1 ;;
-  *) echo "condition must be V, AV or AV-NS" >&2; exit 2 ;;
+  V)     MODE="off";           AUDIO=0; AUDIO_ONLY=0 ;;
+  AV)    MODE="fusion_search"; AUDIO=1; AUDIO_ONLY=0 ;;
+  AV-NS) MODE="fusion";        AUDIO=1; AUDIO_ONLY=0 ;;
+  A)     MODE="audio_only";    AUDIO=1; AUDIO_ONLY=1 ;;
+  *) echo "condition must be V, AV, AV-NS or A" >&2; exit 2 ;;
 esac
 HYTAG=""; [[ -n "$HYST" ]] && HYTAG="+H"
 [[ -n "$DWELL" || -n "$SWEEP" ]] && HYTAG+="+D"
@@ -175,7 +178,11 @@ if tmux has-session -t "$SESSION" 2>/dev/null; then
 fi
 
 SRC="source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash; source $HOME_DIR/brone/03_gaze/gaze_ws/install/local_setup.bash; source $HOME_DIR/brone/01_bos/bos_ws/install/local_setup.bash"
-TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
+if [[ "$AUDIO_ONLY" == 1 ]]; then
+  TOPICS="/robotis/present_joint_states /audio/cue /rosout"
+else
+  TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
+fi
 [[ "$TALK" == 1 ]] && TOPICS+=" /brone/talk/speaking /brone/talk/active /brone/talk/state /gaze/target_bearing"
 [[ -n "$BEAM" ]] && TOPICS+=" /audio/talk_input_source"
 if [[ "$REKAM_AV" == 1 && "$AUDIO" == 1 ]]; then TOPICS+=" /audio/mic_array_raw"; fi
@@ -260,14 +267,20 @@ if [[ "$GUI" == 1 ]]; then
     mk gui "ssh -t $GUI_HOST 'cd $GUI_DIR && $GUI_RUN'"
   fi
 fi
-mk cam  "ros2 run usb_cam usb_cam_node_exe"
+if [[ "$AUDIO_ONLY" != 1 ]]; then
+  mk cam  "ros2 run usb_cam usb_cam_node_exe"
+fi
 if [[ "$AUDIO" == 1 ]]; then
   mk mic "ros2 run audio_gaze real_mic_array_node --ros-args --params-file $PARAMS"
   mk doa "ros2 run audio_gaze gcc_phat_node $DOA_ARGS"
 fi
 [[ -n "$BEAM" ]] && mk beam "ros2 run audio_gaze beam_to_pipewire_node --ros-args --params-file $PARAMS"
 [[ "$TALK" == 1 ]] && mk tb "python3 $BRIDGE_DIR/talk_bridge_node.py"
-mk gaze "ros2 run brone_core brone_gaze_node.py $GAZE_ARGS"
+if [[ "$AUDIO_ONLY" == 1 ]]; then
+  mk gaze "python3 $BRIDGE_DIR/../test/manual_audio_only_pan.py"
+else
+  mk gaze "ros2 run brone_core brone_gaze_node.py $GAZE_ARGS"
+fi
 EYE_ARGS=""
 [[ "$EYES" == pan ]] && EYE_ARGS+=" -p x_source:=pan"
 [[ "$CONTEXT" == 1 ]] && EYE_ARGS+=" -p publish_context:=true -p context_file:=$CONTEXT_FILE"

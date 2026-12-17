@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""Minimal, standalone test: the head PANS toward whatever direction
+"""Standalone audio-only servo test: the head PANS toward whatever direction
 /audio/cue currently reports. Nothing else -- no camera, no YOLO/MediaPipe,
 no FIS, no vision-tracking, no nodding. Tilt is never actively changed
 (preserved at whatever it currently is), matching how the real
 pan_search_toward_audio() in brone_gaze_node.py behaves.
+
+Uses the same smooth control law as the full gaze node:
+  - Adaptive gain (MIN_GAIN..MAX_GAIN scaled by error magnitude)
+  - Ramp-up (soft start over RAMP_DURATION seconds)
+  - Exponential smoothing (SERVO_ALPHA)
 
 Purpose: isolate ONE link in the chain -- does a real /audio/cue direction
 actually turn into real head-pan motor movement? -- so that's testable
@@ -15,14 +20,14 @@ needed, just run it directly:
     source /opt/ros/jazzy/setup.bash
     source ~/brone/03_gaze/gaze_ws/install/setup.bash       # for audio_gaze_msgs
     source ~/brone/02_motion_kinematics/op3_ws/install/setup.bash    # for robotis_controller_msgs
-    python3 ~/brone/03_gaze/gaze_ws/src/brone_gaze/test/audio_only_pan_test.py
+    python3 ~/brone/03_gaze/gaze_ws/src/brone_gaze/test/manual_audio_only_pan.py
 
 Needs, running in other terminals first:
     - op3_manager (the usual root terminal)
     - real_mic_array_node + gcc_phat_node (publishing real /audio/cue)
 Does NOT need: usb_cam, state_machine_node, brone_gaze_node.py.
 
-Ctrl-C to stop. Edit AUDIO_SEARCH_GAIN below to tune how fast it turns.
+Ctrl-C to stop. Edit the constants below to tune behaviour.
 """
 import math
 import time
@@ -35,10 +40,14 @@ from robotis_controller_msgs.srv import SetModule
 
 from audio_gaze_msgs.msg import AudioCue
 
-AUDIO_SEARCH_GAIN = 0.08       # same default as the real system
+AUDIO_SEARCH_GAIN = 0.20       # max gain (same as gaze node)
+MIN_GAIN = 0.03                # min gain for small errors
+SERVO_ALPHA = 0.30             # exponential smoothing factor
+RAMP_DURATION = 0.3            # seconds to ramp up from 20% to 100% gain
 AUDIO_CUE_TIMEOUT_SEC = 0.5
 PAN_LIMIT_RAD = 1.4            # physical joint limit, ~80 deg
-MAX_ACTIVATE_ATTEMPTS = 15      # ~30s of retrying the head module service
+HOLD_BAND_RAD = 0.03           # ~1.7 deg: stop jittering near target
+MAX_ACTIVATE_ATTEMPTS = 15     # ~30s of retrying the head module service
 
 
 class AudioOnlyPanTest(Node):
@@ -51,8 +60,11 @@ class AudioOnlyPanTest(Node):
         self.is_initialized = False
         self._activate_attempts = 0
 
+        self.target_pan = 0.0
         self.latest_cue = None
         self.latest_cue_time = 0.0
+        self._search_start_time = 0.0
+        self._was_searching = False
 
         self.head_pub = self.create_publisher(
             JointState, '/robotis/head_control/set_joint_states', 10)
@@ -84,6 +96,7 @@ class AudioOnlyPanTest(Node):
             return  # empty placeholder reading, not a real one yet
 
         self.current_pan = pan
+        self.target_pan = pan
         self.current_tilt = tilt
 
         req_none = SetModule.Request()
@@ -146,17 +159,36 @@ class AudioOnlyPanTest(Node):
             return
         cue = self.latest_cue
         if cue is None or not cue.is_speech:
+            self._was_searching = False
             return
         if time.time() - self.latest_cue_time > AUDIO_CUE_TIMEOUT_SEC:
+            self._was_searching = False
             return
 
-        target_pan = max(-PAN_LIMIT_RAD, min(PAN_LIMIT_RAD, -math.radians(cue.direction_deg)))
-        error = target_pan - self.current_pan
-        if abs(error) < 0.03:  # ~1.7 deg -- close enough, hold rather than jitter
+        if not self._was_searching:
+            self._search_start_time = time.time()
+            self._was_searching = True
+
+        set_point = max(-PAN_LIMIT_RAD, min(PAN_LIMIT_RAD, -math.radians(cue.direction_deg)))
+        error = set_point - self.current_pan
+        if abs(error) < HOLD_BAND_RAD:
             return
 
-        self.current_pan += error * AUDIO_SEARCH_GAIN
+        error_norm = min(abs(error) / PAN_LIMIT_RAD, 1.0)
+        base_gain = MIN_GAIN + (error_norm * (AUDIO_SEARCH_GAIN - MIN_GAIN))
+
+        elapsed = time.time() - self._search_start_time
+        if elapsed < RAMP_DURATION:
+            ramp_factor = 0.2 + (0.8 * (elapsed / RAMP_DURATION))
+        else:
+            ramp_factor = 1.0
+
+        final_gain = base_gain * ramp_factor
+
+        self.target_pan = self.current_pan + error * final_gain
+        self.current_pan = (SERVO_ALPHA * self.target_pan) + ((1 - SERVO_ALPHA) * self.current_pan)
         self.current_pan = max(-PAN_LIMIT_RAD, min(PAN_LIMIT_RAD, self.current_pan))
+        self.target_pan = self.current_pan
 
         joint_msg = JointState()
         joint_msg.header = Header()
@@ -165,8 +197,9 @@ class AudioOnlyPanTest(Node):
         joint_msg.position = [float(self.current_pan), float(self.current_tilt)]
         self.head_pub.publish(joint_msg)
         self.get_logger().info(
-            f'audio dir={cue.direction_deg:+.1f}deg conf={cue.confidence:.2f} '
-            f'-> pan={math.degrees(self.current_pan):+.1f}deg')
+            f'dir={cue.direction_deg:+.1f}° conf={cue.confidence:.2f} '
+            f'gain={final_gain:.3f} ramp={ramp_factor:.2f} '
+            f'-> pan={math.degrees(self.current_pan):+.1f}°')
 
 
 def main():

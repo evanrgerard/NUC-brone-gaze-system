@@ -272,6 +272,9 @@ class FuzzyGazeNode(Node):
             '/robotis/set_joint_states',
             10)
 
+        self.stable_target_pub = self.create_publisher(
+            String, '/brone/gaze/stable_target', 10)
+
         # --- [AUDIO] Experimental condition switch ---
         # audio_mode:
         #   'off'           -> Baseline. Behaviour identical to the visual-only node.
@@ -902,6 +905,15 @@ class FuzzyGazeNode(Node):
                             # Jika sudah stabil, cek durasi
                             if (current_time - self.stable_start_time > 2.0) and not self.has_nodded_for_target:
                                 self.get_logger().warn(">>> TARGET STABIL 2 DETIK! MENGANGGUK... <<<")
+                                try:
+                                    self.stable_target_pub.publish(String(data=json.dumps({
+                                        'event': 'stable_target',
+                                        'target_id': self.current_target_id,
+                                        'stable_sec': round(current_time - self.stable_start_time, 2),
+                                        'ts': time.time(),
+                                    })))
+                                except Exception:
+                                    pass
                                 self.is_nodding = True
                                 self._dec_aksi.append({'cabang': 'NOD', 'stabil_sec': round(current_time - self.stable_start_time, 2)})
                                 self.nod_start_time = current_time

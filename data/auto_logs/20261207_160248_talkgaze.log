@@ -1,0 +1,13 @@
+[16:02:48] talkgaze: mode=fusion beam=off eyes=0 context=0, log: /home/brone-ub/brone-gaze-repo/data/auto_logs/20261207_160248_talkgaze.log
+[16:02:48]   talk unit: brone-talk.service (inactive)
+      "BRONE_INPUT_DEVICE=reSpeaker
+      BRONE_AUDIO_INPUT_BACKEND=alsa
+      BRONE_INPUT_ALSA_DEVICE=pipewire
+      BRONE_INPUT_PIPEWIRE_NODE=brone-mic-xvf
+      "BRONE_INPUT_PIPEWIRE_NODES=Wireless
+[16:02:49] !! 10-talkgaze-mic.conf belum dipasang: talk memakai mic bawaan unit-nya (lihat Fase 0/1 di docs/TALK_GAZE_INTEGRATION.md)
+[16:02:49] !! python3 sistem tidak punya paho-mqtt (bridge butuh): pip install paho-mqtt
+[16:02:49]   MQTT broker 192.168.100.2:1883 terjangkau
+[16:02:49]   default sink: alsa_output.usb-Generic_CS202_20210726905926-00.analog-stereo
+[16:02:50]   mic RMS (brone-mic-raw4): 0.0009107153164222836
+[16:02:50] STOP: pre-flight gagal (lihat !! di atas)

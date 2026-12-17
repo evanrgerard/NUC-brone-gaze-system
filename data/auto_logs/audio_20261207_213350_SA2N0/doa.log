@@ -1,0 +1,4 @@
+[INFO] [1796654034.333754695] [gcc_phat_node]: GCC-PHAT/SRP-PHAT SSL node running, listening on /audio/mic_array_raw. Feed it real capture-driver frames or run sim_mic_array_node for a hardware-free test.
+[ERROR] [1796654037.336125232] [gcc_phat_node]: [AUDIO-IN GAGAL] Frame mic isinya NOL semua -> mic tidak tersambung; robot tidak akan pernah mendengar suara.
+[INFO] [1796654044.335332641] [gcc_phat_node]: [AUDIO STATUS] 156 frame/10s, speech 0%, conf rata2 0.00, arah terakhir +0 deg, noise floor -130 dBFS
+[ERROR] [1796654048.334981794] [gcc_phat_node]: [AUDIO-IN GAGAL] Frame mic isinya NOL semua -> mic tidak tersambung; robot tidak akan pernah mendengar suara.
