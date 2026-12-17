@@ -11,8 +11,8 @@ from anything requiring the Dynamixel bus.
 
 Run directly, no colcon build needed:
     source /opt/ros/jazzy/setup.bash
-    source ~/robotis_ws/install/setup.bash
-    python3 ~/brone-gaze-repo/active/brone_core/scripts/audio_fusion_logic_test.py
+    source ~/brone/03_gaze/gaze_ws/install/setup.bash
+    python3 ~/brone/03_gaze/gaze_ws/src/brone_gaze/test/audio_fusion_logic_test.py
 
 Needs, running in another terminal: real_mic_array_node + gcc_phat_node
 (publishing real /audio/cue). Does NOT need: op3_manager, usb_cam,

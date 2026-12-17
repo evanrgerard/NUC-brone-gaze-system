@@ -46,7 +46,7 @@ rosrun 'env | grep -E "^(ROS_|RMW_|FASTRTPS|FASTDDS|CYCLONE)" | sort'
 rosrun 'for f in "$FASTRTPS_DEFAULT_PROFILES_FILE" "${CYCLONEDDS_URI#file://}"; do [ -n "$f" ] && [ -f "$f" ] && { echo "--- $f"; cat "$f"; }; done; true'
 
 sec "WORKSPACES"
-run 'for w in ~/*_ws; do echo "## $w"; ls "$w/src" 2>/dev/null; done'
+run 'for w in ~/*_ws ~/brone/*/*_ws; do [ -d "$w" ] && { echo "## $w"; ls "$w/src" 2>/dev/null; }; done'
 
 sec "DDS VISIBILITY (topics/services seen from here)"
 rosrun 'ros2 daemon stop >/dev/null 2>&1; ros2 topic list'

@@ -24,7 +24,7 @@ HOME_DIR="${HOME_DIR:-$HOME}"
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$TOOLS_DIR/.." && pwd)"
 SRC_DIR="${SOURCES_DIR:-$REPO_DIR/data/sources}/${SCEN}_take${TAKE}"
-PARAMS="$HOME_DIR/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
+PARAMS="$HOME_DIR/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml"
 TOPICS="/image_raw /camera_info /audio/mic_array_raw /robotis/present_joint_states"
 
 if [[ -e "$SRC_DIR/bag" ]]; then
@@ -46,7 +46,7 @@ mkdir -p "$SRC_DIR"
 [[ -f "$SRC_DIR/events.csv" ]] || echo "epoch_sec,event" > "$SRC_DIR/events.csv"
 echo "Free disk: $(df -h --output=avail "$REPO_DIR" | tail -1 | tr -d ' ') (camera ~1.5 GB per minute)"
 
-SRC="source /opt/ros/jazzy/setup.bash; source $HOME_DIR/robotis_ws/install/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash"
+SRC="source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash; source $HOME_DIR/brone/03_gaze/gaze_ws/install/local_setup.bash; source $HOME_DIR/brone/01_bos/bos_ws/install/local_setup.bash"
 mk() {  # name  command  [autorun]
   tmux new-window -t "$SESSION" -n "$1"
   tmux send-keys -t "$SESSION:$1" "$SRC" C-m
@@ -60,7 +60,7 @@ tmux send-keys -t "$SESSION:check" "echo SOURCE=$SRC_DIR; PIPEWIRE_NODE=brone-mi
 
 ROOT_ENV="ROS_DOMAIN_ID,RMW_IMPLEMENTATION,FASTRTPS_DEFAULT_PROFILES_FILE,ROS_AUTOMATIC_DISCOVERY_RANGE,ROS_LOCALHOST_ONLY,CYCLONEDDS_URI"
 tmux new-window -t "$SESSION" -n op3
-tmux send-keys -t "$SESSION:op3" "sudo --preserve-env=$ROOT_ENV bash -c 'source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash; ros2 launch op3_manager op3_manager.launch.py'"
+tmux send-keys -t "$SESSION:op3" "sudo --preserve-env=$ROOT_ENV bash -c 'source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash; ros2 launch op3_manager op3_manager.launch.py'"
 mk state "ros2 run brone_core state_machine_node.py"
 mk cam   "ros2 run usb_cam usb_cam_node_exe"
 mk mic   "ros2 run audio_gaze real_mic_array_node --ros-args --params-file $PARAMS"

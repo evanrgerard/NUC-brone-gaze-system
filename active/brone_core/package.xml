@@ -3,11 +3,12 @@
 <package format="3">
   <name>brone_core</name>
   <version>0.0.0</version>
-  <description>TODO: Package description</description>
-  <maintainer email="madewisnu11@outlook.com">brone-ub</maintainer>
+  <description>BRONE Operating System (BOS) state machine, CLI, talk monitor, and legacy gaze forwarders.</description>
+  <maintainer email="madewisnu11@outlook.com">brone</maintainer>
   <license>TODO: License declaration</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
+  <exec_depend>brone_gaze</exec_depend>
 
   <test_depend>ament_lint_auto</test_depend>
   <test_depend>ament_lint_common</test_depend>

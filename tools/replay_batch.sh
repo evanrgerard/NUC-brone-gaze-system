@@ -44,8 +44,8 @@ REPO_DIR="$(cd "$TOOLS_DIR/.." && pwd)"
 RUNS_DIR="${RUNS_DIR:-$REPO_DIR/data/runs}"
 SRC_DIR="$(cd "$SRC_DIR" && pwd)"
 SRC_NAME="$(basename "$SRC_DIR")"
-PARAMS="$HOME_DIR/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
-GAZE_PY="$HOME_DIR/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py"
+PARAMS="$HOME_DIR/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml"
+GAZE_PY="$HOME_DIR/brone/03_gaze/gaze_ws/src/brone_gaze/scripts/brone_gaze_node.py"
 TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
 
 [[ -f "$SRC_DIR/bag/metadata.yaml" ]] || { echo "no bag in $SRC_DIR/bag" >&2; exit 2; }
@@ -62,8 +62,9 @@ done
 export RCUTILS_LOGGING_BUFFERED_STREAM=0 PYTHONUNBUFFERED=1
 set +u
 source /opt/ros/jazzy/setup.bash
-source "$HOME_DIR/robotis_ws/install/setup.bash"
-source "$HOME_DIR/brone_main_ws/install/setup.bash"
+source "$HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash"
+source "$HOME_DIR/brone/03_gaze/gaze_ws/install/local_setup.bash"
+source "$HOME_DIR/brone/01_bos/bos_ws/install/local_setup.bash"
 set -u
 
 # source joint_states.csv is needed to map the source events onto each run

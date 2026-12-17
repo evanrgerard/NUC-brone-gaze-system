@@ -26,7 +26,7 @@ for a in "$@"; do if [[ "$a" == --rekam-av ]]; then REKAM_AV=1; else POS+=("$a")
 TEST="${POS[0]:?test SA1|SA7}"; COND="${POS[1]:?cond V|AV}"; SECS="${POS[2]:?seconds}"; LABEL="${POS[3]:-$TEST}"
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$TOOLS_DIR/.." && pwd)"
-PARAMS="$HOME/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
+PARAMS="$HOME/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml"
 TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
 case "$COND" in
   V)  MODE=off; AUDIO=0 ;;
@@ -42,8 +42,9 @@ export FASTRTPS_DEFAULT_PROFILES_FILE="${FASTRTPS_DEFAULT_PROFILES_FILE:-$HOME/f
 export ROS_TYPE_DESCRIPTION_ENABLED="${ROS_TYPE_DESCRIPTION_ENABLED:-0}" ROS_AUTOMATIC_DISCOVERY_RANGE="${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}"
 set +u
 source /opt/ros/jazzy/setup.bash
-source "$HOME/robotis_ws/install/setup.bash"
-source "$HOME/brone_main_ws/install/setup.bash"
+source "$HOME/brone/02_motion_kinematics/op3_ws/install/setup.bash"
+source "$HOME/brone/03_gaze/gaze_ws/install/local_setup.bash"
+source "$HOME/brone/01_bos/bos_ws/install/local_setup.bash"
 set -u
 
 say() { echo "[$(date +%H:%M:%S)] $*"; }

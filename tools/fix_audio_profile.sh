@@ -8,7 +8,7 @@
 #
 # Dipanggil otomatis oleh brone_session.sh / brone_auto.sh sebelum node mic
 # dibuka. Bisa juga dijalankan manual:
-#   bash ~/brone-gaze-repo/tools/fix_audio_profile.sh
+#   bash ~/brone/03_gaze/brone_gaze_tools/tools/fix_audio_profile.sh
 #
 # Exit 0 = sukses, exit 1 = gagal (mic tidak terdeteksi / node tidak muncul).
 set -euo pipefail
@@ -24,9 +24,9 @@ say() { echo "[fix_audio] $*"; }
 # Bila adapter hw:CARD=Array sudah ada dan brone-mic-raw4 sudah muncul, profil sound
 # card TIDAK disentuh: mengganti profil saat adapter berjalan bisa merebut perangkat
 # ALSA yang sama. Cukup jadikan brone-mic-raw4 default source.
-if pactl list sources short 2>/dev/null | grep -q "brone-xvf-hw" \
+if pactl list sources short 2>/dev/null | grep -qE "brone-XVF3800-hw|brone-xvf-hw|reSpeaker_XVF3800.*\.pro-input" \
    && pactl list sources short 2>/dev/null | grep -q "$EXPECTED_NODE"; then
-  say "Jalur brone-xvf-hw aktif dan $EXPECTED_NODE ada: profil card tidak diubah."
+  say "Jalur XVF3800 (pro-audio/hw) aktif dan $EXPECTED_NODE ada: profil card tidak diubah."
   pactl set-default-source "$EXPECTED_NODE" 2>/dev/null || true
   exit 0
 fi

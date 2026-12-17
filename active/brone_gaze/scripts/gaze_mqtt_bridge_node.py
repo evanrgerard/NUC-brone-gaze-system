@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/home/brone/brone/07_shared/ros_venv/bin/python3
 """
 =============================================================================
   BRONE Gaze MQTT Bridge Node — ROS 2 -> MQTT (face GUI pupils)

@@ -96,11 +96,11 @@ HOME_DIR="${HOME_DIR:-$HOME}"
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$TOOLS_DIR/.." && pwd)"
 RUNS_DIR="${RUNS_DIR:-$REPO_DIR/data/runs}"
-BRIDGE_DIR="$REPO_DIR/active/brone_core/scripts"
+BRIDGE_DIR="$REPO_DIR/active/brone_gaze/scripts"
 TIMELINE="$(cd "$(dirname "$TIMELINE")" && pwd)/$(basename "$TIMELINE")"
 SCEN="$(basename "$TIMELINE" .csv)"
-PARAMS="$HOME_DIR/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
-GAZE_PY="$HOME_DIR/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py"
+PARAMS="$HOME_DIR/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml"
+GAZE_PY="$HOME_DIR/brone/03_gaze/gaze_ws/src/brone_gaze/scripts/brone_gaze_node.py"
 TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
 TALK_SERVICE="${BRONE_TALK_SERVICE:-brone-talk.service}"
 if [[ "$TALK" == 1 ]]; then TOPICS+=" /brone/talk/speaking /brone/talk/active /brone/talk/state /gaze/target_bearing"; fi
@@ -200,8 +200,9 @@ export RCUTILS_LOGGING_BUFFERED_STREAM=0 PYTHONUNBUFFERED=1
 
 set +u
 source /opt/ros/jazzy/setup.bash
-source "$HOME_DIR/robotis_ws/install/setup.bash"
-source "$HOME_DIR/brone_main_ws/install/setup.bash"
+source "$HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash"
+source "$HOME_DIR/brone/03_gaze/gaze_ws/install/local_setup.bash"
+source "$HOME_DIR/brone/01_bos/bos_ws/install/local_setup.bash"
 set -u
 
 # ---------------------------------------------------------------- processes
@@ -296,7 +297,7 @@ say "Starting op3_manager ..."
 # cached password is per terminal. The python wrapper runs as root inside sudo
 # and restores SIGINT, so `kill -INT <sudo pid>` (relayed by sudo) stops it.
 sudo -n --preserve-env=$ROOT_ENV python3 -c "$RESET_INT" bash -c \
-  "source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash; exec ros2 launch op3_manager op3_manager.launch.py" \
+  "source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash; exec ros2 launch op3_manager op3_manager.launch.py" \
   > "$BASE_LOGS/op3.log" 2>&1 &
 OP3=$!
 wait_topic /robotis/present_joint_states 90 || { shutdown_all; die "op3_manager: no joint states (see $BASE_LOGS/op3.log)"; }

@@ -17,14 +17,14 @@ START="${1:?start epoch}"; MOVE="${2:-15}"; REC="${3:-12}"
 ANGLES=(-90 -60 -30 0 30 60 90)
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"; REPO_DIR="$(cd "$TOOLS_DIR/.." && pwd)"
 CAL="$REPO_DIR/data/calibration"; mkdir -p "$CAL"
-YAML="$HOME/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
+YAML="$HOME/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml"
 TS="$(date +%Y%m%d_%H%M%S)"
 export RCUTILS_LOGGING_BUFFERED_STREAM=0 PYTHONUNBUFFERED=1
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-30}" RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_fastrtps_cpp}"
 export FASTRTPS_DEFAULT_PROFILES_FILE="${FASTRTPS_DEFAULT_PROFILES_FILE:-$HOME/fastrtps_profile.xml}"
 export ROS_TYPE_DESCRIPTION_ENABLED=0 ROS_AUTOMATIC_DISCOVERY_RANGE="${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}"
 export XDG_RUNTIME_DIR="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
-set +u; source /opt/ros/jazzy/setup.bash; source "$HOME/robotis_ws/install/setup.bash"; set -u
+set +u; source /opt/ros/jazzy/setup.bash; source "$HOME/brone/03_gaze/gaze_ws/install/setup.bash"; set -u
 
 say() { echo "[$(date +%H:%M:%S)] $*"; }
 beep() {  # n short beeps on the default sink (best effort, never fatal)

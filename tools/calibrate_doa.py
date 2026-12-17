@@ -7,7 +7,7 @@ NOT the gaze node, op3_manager or servo power. Put a continuous sound source
 known angles around the robot and run:
 
     source /opt/ros/jazzy/setup.bash
-    source ~/robotis_ws/install/setup.bash
+    source ~/brone/03_gaze/gaze_ws/install/setup.bash
     python3 calibrate_doa.py --angles=-90,-60,-30,0,30,60,90 --secs 8
 
 Angle convention (same as AudioCue.direction_deg): 0 = straight ahead of the

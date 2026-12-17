@@ -1,6 +1,6 @@
 #!/bin/bash
 # run_sim_brone_gaze.sh - Terminal C: the NUC-backup merged gaze node
-# (active/brone_core/scripts/brone_gaze_node.py), in Webots simulation mode.
+# (active/brone_gaze/scripts/brone_gaze_node.py), in Webots simulation mode.
 #
 # Run via `python3 <path>` (not the script's own shebang, which points at the
 # NUC's ros_venv and doesn't exist here). Topics are remapped to match what
@@ -14,7 +14,7 @@ source ~/Documents/BRONE_audio_gaze_project/install/setup.bash
 
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
-python3 "$REPO_DIR/active/brone_core/scripts/brone_gaze_node.py" --ros-args \
+python3 "$REPO_DIR/active/brone_gaze/scripts/brone_gaze_node.py" --ros-args \
   -p simulation_mode:=true \
   -p tilt_range_down:=0.70 \
   -p audio_mode:=fusion \

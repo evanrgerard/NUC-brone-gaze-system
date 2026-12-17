@@ -2,7 +2,7 @@
 """Convert one evaluation rosbag into CSV files plus a short summary.
 
     source /opt/ros/jazzy/setup.bash
-    source ~/robotis_ws/install/setup.bash     # needed for /audio/cue (audio_gaze_msgs)
+    source ~/brone/03_gaze/gaze_ws/install/setup.bash     # needed for /audio/cue (audio_gaze_msgs)
     python3 bag_to_csv.py data/runs/<RUN>        # run folder made by brone_session.sh
     python3 bag_to_csv.py ~/runs/<old_bag_folder> # older layout: the bag folder itself
 

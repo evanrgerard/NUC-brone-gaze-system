@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Kalibrasi DoA otomatis + interaktif (jalankan di NUC).
 
-    source /opt/ros/jazzy/setup.bash; source ~/robotis_ws/install/setup.bash
-    python3 ~/brone-gaze-repo/tools/doa_autocal.py
-    python3 ~/brone-gaze-repo/tools/doa_autocal.py --angles=-60,-30,0,30,60 --secs 10
+    source /opt/ros/jazzy/setup.bash; source ~/brone/03_gaze/gaze_ws/install/setup.bash
+    python3 ~/brone/03_gaze/brone_gaze_tools/tools/doa_autocal.py
+    python3 ~/brone/03_gaze/brone_gaze_tools/tools/doa_autocal.py --angles=-60,-30,0,30,60 --secs 10
 
 Yang dikerjakan sendiri oleh skrip:
   1. backup real_audio_params.yaml, set mic_array_yaw_offset_deg = 0;
@@ -34,7 +34,7 @@ from calibrate_doa import circ_mean_deg, circ_std_deg, fit_mapping, wrap180  # n
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CAL_DIR = os.path.join(HERE, '..', 'data', 'calibration')
-YAML = os.path.expanduser('~/robotis_ws/src/audio_gaze/config/real_audio_params.yaml')
+YAML = os.path.expanduser('~/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml')
 FLIP = {'[0, 1, 2, 3]': '[0, 3, 2, 1]', '[0, 3, 2, 1]': '[0, 1, 2, 3]'}
 RESET_INT = ('import os, signal, sys; signal.signal(signal.SIGINT, signal.SIG_DFL); '
              'os.execvp(sys.argv[1], sys.argv[1:])')

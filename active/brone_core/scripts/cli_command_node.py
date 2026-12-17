@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/home/brone/brone/07_shared/ros_venv/bin/python3
 
 """
 =============================================================================
@@ -39,6 +39,7 @@
 import os
 import sys
 import time
+import signal
 import threading
 from typing import Optional
 
@@ -124,6 +125,8 @@ class CLICommandNode(Node):
         self.expr_pub = self.create_publisher(
             String, '/brone/set_expression', 10)
 
+        self._shutdown_done = False
+
         # Jalankan input loop di thread terpisah agar rclpy.spin tidak terblokir
         self._input_thread = threading.Thread(
             target=self._main_input_loop,
@@ -167,10 +170,18 @@ class CLICommandNode(Node):
     # ─── Shutdown ────────────────────────────────────────────────
 
     def _shutdown(self, reason: str = '') -> None:
+        if self._shutdown_done:
+            return
+        self._shutdown_done = True
         if reason:
             print(f'\n\033[1;33m[SHUTDOWN]\033[0m {reason}')
         print('\033[1;33m[SHUTDOWN]\033[0m Mengirim STOP darurat ke State Machine...')
-        self.send_command('stop')
+        if rclpy.ok():
+            try:
+                self.send_command('stop')
+            except Exception:
+                pass
+        sys.stdout.flush()
         time.sleep(0.8)
         if rclpy.ok():
             rclpy.shutdown()
@@ -278,16 +289,36 @@ class CLICommandNode(Node):
 
 def main(args=None) -> None:
     rclpy.init(args=args)
+    stop_requested = False
+
+    def _handle_sigterm(signum, frame):
+        nonlocal stop_requested
+        stop_requested = True
+
+    signal.signal(signal.SIGTERM, _handle_sigterm)
     node = CLICommandNode()
+    executor = rclpy.executors.SingleThreadedExecutor()
+    executor.add_node(node)
 
     try:
-        rclpy.spin(node)
+        while not stop_requested and rclpy.ok():
+            executor.spin_once(timeout_sec=0.2)
+        if stop_requested:
+            node._shutdown('CLI menerima SIGTERM.')
     except KeyboardInterrupt:
         node._shutdown('CLI dihentikan (Ctrl+C).')
     finally:
+        try:
+            executor.shutdown()
+        except Exception:
+            pass
         if rclpy.ok():
-            node.destroy_node()
+            try:
+                node.destroy_node()
+            except Exception:
+                pass
             rclpy.shutdown()
+        sys.stdout.flush()
         os._exit(0)
 
 

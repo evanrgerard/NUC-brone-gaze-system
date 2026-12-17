@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/home/brone/brone/07_shared/ros_venv/bin/python3
 """
 ╔══════════════════════════════════════════════════════════════╗
 ║   BRONE Talk Monitor CLI — Live Feed dari Jetson (Optimized) ║
@@ -125,7 +125,7 @@ class BroneTalkMonitor:
             return f"{v/1000:.1f}s" if isinstance(v, (int, float)) else "—"
         timings = (f"listen {_ms(self.state['t_listen'])} · "
                    f"STT {_ms(self.state['t_stt'])} · "
-                   f"LLM {_ms(self.state['t_ttft'])}/{_ms(self.state['t_llm'])} · "
+                   f"LLM {_ms(self.state['t_llm'])} · "
                    f"TTS {_ms(self.state['t_tts'])}")
         heard = self.state["heard"] or "—"
         if len(heard) > 58:
@@ -240,6 +240,12 @@ class BroneTalkMonitor:
                                       f"— cek mikrofon!{Color.N}")
                     else:
                         self._add_log(f"{Color.D}💤 Tidak ada suara (peak rms={pr:.0f}){Color.N}")
+                elif sstate == "low_energy":
+                    # ucapan terdeteksi VAD tapi energinya di bawah BRONE_MIN_UTTERANCE_RMS: dibuang
+                    rms = payload.get("rms", 0) or 0
+                    self._add_log(f"{Color.Y}🔉 Klip terlalu pelan (rms={rms:.4f}), dibuang{Color.N}")
+                elif sstate == "too_short":
+                    self._add_log(f"{Color.Y}⏱️ Klip terlalu pendek ({payload.get('audio_s')}s), dibuang{Color.N}")
 
             elif stg == "stt" and sstate == "done":
                 self.state["t_stt"] = payload.get("ms")
@@ -248,11 +254,14 @@ class BroneTalkMonitor:
                 self._add_log(f"{Color.B}🎧 STT {payload.get('ms',0)/1000:.1f}s{Color.N}: {txt[:48]}")
 
             elif stg == "llm" and sstate == "done":
+                # brone-talk v4+: tahap llm done membawa ms, route, backend (tanpa TTFT/token)
                 self.state["t_ttft"] = payload.get("ttft_ms")
                 self.state["t_llm"] = payload.get("ms")
-                self._add_log(f"{Color.Y}🧠 LLM TTFT {payload.get('ttft_ms',0)/1000:.1f}s "
-                              f"total {payload.get('ms',0)/1000:.1f}s "
-                              f"({payload.get('gen_tokens')} tok){Color.N}")
+                ms = payload.get("ms") or 0
+                route = payload.get("route") or "-"
+                backend = payload.get("backend") or ""
+                tail = f" via {backend}" if backend else ""
+                self._add_log(f"{Color.Y}🧠 Jawaban {route} {ms/1000:.2f}s{tail}{Color.N}")
 
             elif stg == "tts" and sstate == "done":
                 self.state["t_tts"] = payload.get("ms")

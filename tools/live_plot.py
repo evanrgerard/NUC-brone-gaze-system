@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Live view (camera, top view, 3 time panels) of what the gaze node is doing (run it ON the NUC desktop).
 
-    source /opt/ros/jazzy/setup.bash; source ~/robotis_ws/install/setup.bash
-    ~/ros_venv/bin/python3 tools/live_plot.py [--window 60] [--hz 10] [--camera TOPIC|none] [--params YAML]
+    source /opt/ros/jazzy/setup.bash; source ~/brone/03_gaze/gaze_ws/install/setup.bash
+    ~/brone/07_shared/ros_venv/bin/python3 tools/live_plot.py [--window 60] [--hz 10] [--camera TOPIC|none] [--params YAML]
 
     (system python3 on the NUC cannot import matplotlib: ~/.local numpy 2.x vs the
     system matplotlib; the gaze node's ~/ros_venv has matching matplotlib/numpy.)
@@ -105,6 +105,8 @@ class Collector(Node):
         self._searching = False
         self.gz = {}        # latest /experiment/gaze_metrics (for the state line)
         self.gz_t = -1e9
+        self.people = []    # latest participants [{id, azimuth_deg, score, is_speaking, ...}]
+        self.target_id = None
         self.cue = None     # latest (t, is_speech, direction_deg, confidence, kelompok)
         self.create_subscription(JointState, '/robotis/present_joint_states', self.on_joint, 10)
         self.create_subscription(String, '/experiment/gaze_metrics', self.on_metrics, 10)
@@ -115,7 +117,7 @@ class Collector(Node):
         if AudioCue is not None:
             self.create_subscription(AudioCue, '/audio/cue', self.on_cue, 10)
         else:
-            self.get_logger().warn('audio_gaze_msgs not found: source ~/robotis_ws/install/setup.bash for the DoA panel')
+            self.get_logger().warn('audio_gaze_msgs not found: source ~/brone/03_gaze/gaze_ws/install/setup.bash for the DoA panel')
 
     def now(self):
         return time.time() - self.t0
@@ -152,6 +154,8 @@ class Collector(Node):
         t = self.now()
         with self.lock:
             self.gz, self.gz_t = d, t
+            self.people = d.get('participants') or []
+            self.target_id = d.get('target_id')
             self.face.append((t, 1 if d.get('participants') else 0))
             s = bool(d.get('audio_search_active'))
             if s and not self._searching:
@@ -215,14 +219,17 @@ class Collector(Node):
             lab, col = f'ATTEND target {tgt} (menoleh)', '#2459d6'
         if d.get('audio_active'):
             audio += ' · cocok dgn orang' if d.get('audio_matched_any') else ' · TIDAK cocok'
-        det = (f'{len(people)} orang · target {tgt} · {audio} · kepala {d.get("head_azimuth_deg", 0):+.1f}°'
+        pinfo = '  '.join(f'[{"★" if p["id"] == tgt else " "}{p["id"]} S:{p["score"]:.2f}'
+                          f'{" BIC" if p.get("is_speaking") else ""}]'
+                          for p in people) if people else 'tidak ada'
+        det = (f'{len(people)} orang: {pinfo} · {audio} · kepala {d.get("head_azimuth_deg", 0):+.1f}°'
                f' · mode {d.get("audio_mode")}')
         return lab, col, det
 
     def snapshot(self):
         with self.lock:
             return (list(self.head), list(self.face), list(self.search), list(self.doa), list(self.speech),
-                    self.image)
+                    self.image, list(self.people), self.target_id)
 
 
 def bands(samples, t_lo):
@@ -244,7 +251,7 @@ def main():
     ap.add_argument('--hz', type=float, default=10.0)
     ap.add_argument('--camera', default='/gaze_model/annotated_image',
                     help="image topic for the left panel, or 'none'")
-    ap.add_argument('--params', default='~/robotis_ws/src/audio_gaze/config/real_audio_params.yaml',
+    ap.add_argument('--params', default='~/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml',
                     help='real_audio_params.yaml, for min_doa_confidence of gcc_phat_node')
     a = ap.parse_args()
 
@@ -315,12 +322,12 @@ def main():
     t_state = fig.text(0.43, 0.982, '', fontsize=11, fontweight='bold', color='white', va='top',
                        bbox=dict(boxstyle='round,pad=0.35', fc='#8a8a8a', ec='none'))
     t_state_det = fig.text(0.43 + 0.005, 0.945, '', fontsize=9, color='#3c3c3c', va='top')
-    state = {'paused': False, 'patches': [], 'wedge': None, 'last_state': None}
+    state = {'paused': False, 'patches': [], 'wedge': None, 'last_state': None, 'person_arts': []}
 
     def update(_):
         if state['paused']:
             return
-        head, face, search, doa, speech, image = node.snapshot()
+        head, face, search, doa, speech, image, people, target_id = node.snapshot()
         lab, col, det = node.state()
         t_state.set_text(lab); t_state.get_bbox_patch().set_facecolor(col); t_state_det.set_text(det)
         if lab != state['last_state']:
@@ -353,6 +360,22 @@ def main():
         else:
             l_doa.set_data([], []); p_doa2.set_data([], [])
             txt.append('suara: –')
+        for art in state['person_arts']:
+            art.remove()
+        state['person_arts'] = []
+        for p in people:
+            az = p.get('azimuth_deg', 0.0)
+            sc = p.get('score', 0.0)
+            pid = p.get('id', '?')
+            is_tgt = pid == target_id
+            clr = '#e03030' if is_tgt else '#00b894'
+            th = math.radians(az)
+            mk = axp.scatter([th], [0.75], s=120 + sc * 200, color=clr,
+                             edgecolor='#1f1f1f' if is_tgt else clr, linewidths=1.5 if is_tgt else 0.5, zorder=7)
+            lb = axp.text(th, 0.95, f'{pid}:{sc:.2f}' + (' BIC' if p.get('is_speaking') else ''),
+                          ha='center', va='center', fontsize=7, fontweight='bold' if is_tgt else 'normal',
+                          color=clr, zorder=8)
+            state['person_arts'].extend([mk, lb])
         t_dir.set_text('   ·   '.join(txt))
         for p in state['patches']:
             p.remove()

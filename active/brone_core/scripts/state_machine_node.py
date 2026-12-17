@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+#!/home/brone/brone/07_shared/ros_venv/bin/python3
 
 """
 =============================================================================
@@ -45,6 +45,8 @@
 import os
 import json
 import time
+import signal
+import collections
 import threading
 import subprocess
 
@@ -166,11 +168,15 @@ class BroneStateMachine(Node):
         self.status_sub = self.create_subscription(
             String, '/robotis/movement_done', self.movement_done_callback, 10)
 
-        # Timer internal
-        self._dds_timer:    Timer | None = None
-        self._init_timer:   Timer | None = None
-        self._wave_timer:   Timer | None = None
-        self._action_timer: Timer | None = None
+        # Timer internal & antrean DDS
+        self._dds_timer:      Timer | None = None
+        self._init_timer:     Timer | None = None
+        self._wave_timer:     Timer | None = None
+        self._action_timer:   Timer | None = None
+        self._dds_queue:      collections.deque[str] = collections.deque()
+        self._pending_timers: list[threading.Timer] = []
+        self._timers_lock = threading.Lock()
+        self._shutdown_done = False
 
         self.get_logger().info('=' * 60)
         self.get_logger().info('  BOS v4.0: BRONE State Machine AKTIF')
@@ -260,12 +266,41 @@ class BroneStateMachine(Node):
     #  FAULT TOLERANCE — CLEANUP PER MODE
     # ================================================================
 
+    def _schedule_timer(self, delay: float, fn) -> threading.Timer:
+        """Jadwalkan threading.Timer yang terlacak agar bisa dibatalkan saat cleanup/stop."""
+        holder: list[threading.Timer] = []
+
+        def _wrapped():
+            with self._timers_lock:
+                t = holder[0] if holder else None
+                if t is None or t not in self._pending_timers:
+                    return
+                self._pending_timers.remove(t)
+            fn()
+
+        timer = threading.Timer(delay, _wrapped)
+        timer.daemon = True
+        holder.append(timer)
+        with self._timers_lock:
+            self._pending_timers.append(timer)
+        timer.start()
+        return timer
+
+    def _cancel_pending_timers(self) -> None:
+        """Batalkan semua threading.Timer tertunda agar tidak mengeksekusi mode lama."""
+        with self._timers_lock:
+            timers = list(self._pending_timers)
+            self._pending_timers.clear()
+        for t in timers:
+            t.cancel()
+
     def _cleanup_current_mode(self) -> None:
         """
         Matikan semua program yang berjalan pada mode aktif SEBELUM
         berpindah ke mode baru. Ini adalah mekanisme fault tolerance
         utama agar tidak ada program yang tumpang tindih.
         """
+        self._cancel_pending_timers()
         state = self.current_state
 
         self.get_logger().info(
@@ -386,7 +421,7 @@ class BroneStateMachine(Node):
             self.set_display_mode('default')
             self.get_logger().info('[INIT] Robot sedang berdiri (Page 5)...')
 
-        threading.Timer(0.5, _do_stand).start()
+        self._schedule_timer(0.5, _do_stand)
 
     def _handle_talk(self) -> None:
         """Mode percakapan: STT -> LLM -> TTS, dijalankan LOKAL di NUC.
@@ -441,7 +476,7 @@ class BroneStateMachine(Node):
             # Mode bisa sudah berganti sebelum timer jalan; jangan rebut kepala.
             if self.current_state == State.TALK_GAZE_MODE:
                 self.set_module('head_control_module')
-        threading.Timer(self.TALK_GAZE_HEAD_DELAY, _enable_head).start()
+        self._schedule_timer(self.TALK_GAZE_HEAD_DELAY, _enable_head)
 
         self._cancel_talk_watchdog()
         self._talk_watchdog = self.create_timer(
@@ -563,7 +598,7 @@ class BroneStateMachine(Node):
         self._send_jetson_cmd('start_fer')
 
         # Aktifkan head_control_module setelah 4 detik (beri waktu FER startup)
-        threading.Timer(4.0, lambda: self.set_module('head_control_module')).start()
+        self._schedule_timer(4.0, lambda: self.set_module('head_control_module'))
 
         self.get_logger().info(
             '[EYEFOLLOW] FER aktif di Jetson. '
@@ -579,7 +614,7 @@ class BroneStateMachine(Node):
         self._send_jetson_cmd('start_fer')
 
         # Aktifkan head_control_module setelah 4 detik
-        threading.Timer(4.0, lambda: self.set_module('head_control_module')).start()
+        self._schedule_timer(4.0, lambda: self.set_module('head_control_module'))
 
         self.get_logger().info('[FER] Mode cermin ekspresi aktif.')
 
@@ -612,9 +647,9 @@ class BroneStateMachine(Node):
                 orig.cancel()
                 self._wave_timer = None
 
-            threading.Timer(3.1, _cancel_wave_timer).start()
+            self._schedule_timer(3.1, _cancel_wave_timer)
 
-        threading.Timer(0.5, _do_wave).start()
+        self._schedule_timer(0.5, _do_wave)
 
     def _handle_action_page(self, raw_page: str) -> None:
         """
@@ -665,10 +700,10 @@ class BroneStateMachine(Node):
                 orig.cancel()
                 self._action_timer = None
 
-            threading.Timer(
-                self.ACTION_PAGE_DURATION + 0.1, _cancel_action_timer).start()
+            self._schedule_timer(
+                self.ACTION_PAGE_DURATION + 0.1, _cancel_action_timer)
 
-        threading.Timer(0.5, _do_action).start()
+        self._schedule_timer(0.5, _do_action)
 
     def _handle_expression(self) -> None:
         """
@@ -791,9 +826,9 @@ class BroneStateMachine(Node):
                 self.play_action(self.PAGE_WAVE)
                 self.get_logger().info('[ANYA] Wave selesai. Kembali ke mode Anya.')
                 # Setelah wave, kembali ke ekspresi normal mode anya
-                threading.Timer(3.5, lambda: self.set_face('happy')).start()
+                self._schedule_timer(3.5, lambda: self.set_face('happy'))
 
-            threading.Timer(0.5, _do_anya_wave).start()
+            self._schedule_timer(0.5, _do_anya_wave)
 
     # ================================================================
     #  HELPERS — JETSON DDS
@@ -802,27 +837,38 @@ class BroneStateMachine(Node):
     def _send_jetson_cmd(self, cmd_str: str, repeat: int = 3) -> None:
         """
         Kirim perintah ke Jetson Manager via DDS, diulang untuk reliability.
-        Jika ada pengiriman sebelumnya yang belum selesai, batalkan dulu.
+        Perintah pertama dikirim langsung; sisa pengulangan masuk antrean
+        agar pemanggilan beruntun tidak saling menimpa.
         """
-        if hasattr(self, '_dds_timer') and self._dds_timer is not None:
-            self._dds_timer.cancel()
-            self._dds_timer = None
+        if rclpy.ok():
+            msg = String()
+            msg.data = cmd_str
+            self.jetson_cmd_pub.publish(msg)
 
-        self._dds_cmd   = cmd_str
-        self._dds_count = 0
-        self._dds_max   = repeat
-        self._dds_timer = self.create_timer(0.5, self._dds_repeat_callback)
+        for _ in range(max(0, repeat - 1)):
+            self._dds_queue.append(cmd_str)
+
+        if self._dds_queue and self._dds_timer is None:
+            self._dds_timer = self.create_timer(0.3, self._dds_repeat_callback)
 
         self.get_logger().info(
             f'[DDS] Mengirim "{cmd_str}" ke Jetson ({repeat}x)...')
 
     def _dds_repeat_callback(self) -> None:
-        """Timer callback pengiriman DDS berulang."""
-        msg      = String()
-        msg.data = self._dds_cmd
-        self.jetson_cmd_pub.publish(msg)
-        self._dds_count += 1
-        if self._dds_count >= self._dds_max:
+        """Timer callback pengiriman DDS berulang dari antrean."""
+        if not self._dds_queue:
+            if self._dds_timer is not None:
+                self._dds_timer.cancel()
+                self._dds_timer = None
+            return
+
+        cmd_str = self._dds_queue.popleft()
+        if rclpy.ok():
+            msg = String()
+            msg.data = cmd_str
+            self.jetson_cmd_pub.publish(msg)
+
+        if not self._dds_queue and self._dds_timer is not None:
             self._dds_timer.cancel()
             self._dds_timer = None
 
@@ -899,26 +945,49 @@ class BroneStateMachine(Node):
 
     def shutdown_hook(self) -> None:
         """
-        Pembersihan akhir sebelum node dihancurkan.
-        Matikan semua subsistem Jetson dan hentikan roda.
+        Pembersihan akhir sebelum node dihancurkan (idempoten).
+        Matikan mode aktif, semua subsistem Jetson, dan hentikan roda.
         """
+        if self._shutdown_done:
+            return
+        self._shutdown_done = True
+
         self.get_logger().info('[SHUTDOWN] Membersihkan semua subsistem...')
 
+        self._cancel_pending_timers()
+        self._dds_queue.clear()
+        if self._dds_timer is not None:
+            self._dds_timer.cancel()
+            self._dds_timer = None
+
+        try:
+            self._cleanup_current_mode()
+        except Exception:
+            pass
+
         # Kirim stop ke Jetson berulang kali agar pasti sampai
-        msg      = String()
-        msg.data = 'stop_all'
-        for _ in range(5):
-            self.jetson_cmd_pub.publish(msg)
-            time.sleep(0.1)
+        if rclpy.ok():
+            msg = String()
+            msg.data = 'stop_all'
+            for _ in range(5):
+                try:
+                    self.jetson_cmd_pub.publish(msg)
+                except Exception:
+                    break
+                time.sleep(0.1)
 
         # Reset display
         self.set_display_mode('default')
         self.set_display_power('off')
 
         # Hentikan roda
-        for _ in range(3):
-            self.cmd_vel_pub.publish(Twist())
-            time.sleep(0.1)
+        if rclpy.ok():
+            for _ in range(3):
+                try:
+                    self.cmd_vel_pub.publish(Twist())
+                except Exception:
+                    break
+                time.sleep(0.1)
 
         self.get_logger().info('[SHUTDOWN] Cleanup selesai.')
 
@@ -929,10 +998,22 @@ class BroneStateMachine(Node):
 
 def main(args=None) -> None:
     rclpy.init(args=args)
+    stop_requested = False
+
+    def _handle_sigterm(signum, frame):
+        nonlocal stop_requested
+        stop_requested = True
+
+    signal.signal(signal.SIGTERM, _handle_sigterm)
     node = BroneStateMachine()
+    executor = rclpy.executors.SingleThreadedExecutor()
+    executor.add_node(node)
 
     try:
-        rclpy.spin(node)
+        while not stop_requested and rclpy.ok():
+            executor.spin_once(timeout_sec=0.2)
+        if stop_requested:
+            node.get_logger().info('[SYS] BOS menerima SIGTERM, memulai cleanup...')
     except KeyboardInterrupt:
         node.get_logger().info('[SYS] BOS dihentikan oleh user (Ctrl+C).')
     finally:
@@ -940,8 +1021,16 @@ def main(args=None) -> None:
             node.shutdown_hook()
         except Exception:
             pass
-        node.destroy_node()
-        rclpy.shutdown()
+        try:
+            executor.shutdown()
+        except Exception:
+            pass
+        try:
+            node.destroy_node()
+        except Exception:
+            pass
+        if rclpy.ok():
+            rclpy.shutdown()
 
 
 if __name__ == '__main__':

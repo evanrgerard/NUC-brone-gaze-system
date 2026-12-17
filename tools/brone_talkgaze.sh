@@ -68,10 +68,10 @@ if [[ -n "$BEAM" && "$AUDIO" != 1 ]]; then echo "--beam needs the mic pipeline (
 HOME_DIR="${HOME_DIR:-$HOME}"
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$TOOLS_DIR/.." && pwd)"
-BRIDGE_DIR="$REPO_DIR/active/brone_core/scripts"
+BRIDGE_DIR="$REPO_DIR/active/brone_gaze/scripts"
 NUC_CONF="$REPO_DIR/docs/nuc_config"
-PARAMS="$HOME_DIR/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
-GAZE_PY="$HOME_DIR/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py"
+PARAMS="$HOME_DIR/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml"
+GAZE_PY="$HOME_DIR/brone/03_gaze/gaze_ws/src/brone_gaze/scripts/brone_gaze_node.py"
 TALK_SERVICE="${BRONE_TALK_SERVICE:-brone-talk.service}"
 DROPIN_DIR="$HOME_DIR/.config/systemd/user/$TALK_SERVICE.d"
 BEAM_DROPIN="$DROPIN_DIR/20-talkgaze-beam.conf"
@@ -179,8 +179,9 @@ SUDO_KEEP=$!
 export RCUTILS_LOGGING_BUFFERED_STREAM=0 PYTHONUNBUFFERED=1
 set +u
 source /opt/ros/jazzy/setup.bash
-source "$HOME_DIR/robotis_ws/install/setup.bash"
-source "$HOME_DIR/brone_main_ws/install/setup.bash"
+source "$HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash"
+source "$HOME_DIR/brone/03_gaze/gaze_ws/install/local_setup.bash"
+source "$HOME_DIR/brone/01_bos/bos_ws/install/local_setup.bash"
 set -u
 mkdir -p "$LOGS"
 
@@ -254,7 +255,7 @@ trap 'trap "" PIPE; say "Dihentikan: mematikan semuanya ..."; shutdown_all; exit
 
 say "op3_manager ..."
 sudo -n --preserve-env=$ROOT_ENV python3 -c "$RESET_INT" bash -c \
-  "source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash; exec ros2 launch op3_manager op3_manager.launch.py" \
+  "source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash; exec ros2 launch op3_manager op3_manager.launch.py" \
   > "$LOGS/op3.log" 2>&1 &
 OP3=$!
 wait_topic /robotis/present_joint_states 90 || fail "op3_manager: tidak ada joint states (lihat $LOGS/op3.log)"

@@ -2,7 +2,7 @@
 """Live RMS per channel — ketuk satu capsule, lihat channel mana yang naik.
 
 Jalankan di NUC:
-    PIPEWIRE_NODE=brone-mic-raw4 python3 ~/brone-gaze-repo/tools/mic_identify.py
+    PIPEWIRE_NODE=brone-mic-raw4 python3 ~/brone/03_gaze/brone_gaze_tools/tools/mic_identify.py
 
 Tekan Ctrl+C untuk berhenti.
 """

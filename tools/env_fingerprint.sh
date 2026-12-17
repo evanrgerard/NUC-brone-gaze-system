@@ -5,8 +5,8 @@
 # Usage (run in a terminal where ROS is already sourced):
 #   ./env_fingerprint.sh <python-that-runs-the-node> <yolo-model-path> > out.txt
 #
-#   NUC:    ./env_fingerprint.sh ~/ros_venv/bin/python3 \
-#               ~/robotis_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt > nuc_env.txt
+#   NUC:    ./env_fingerprint.sh ~/brone/07_shared/ros_venv/bin/python3 \
+#               ~/brone/03_gaze/gaze_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt > nuc_env.txt
 #   Laptop: ./env_fingerprint.sh <your python> \
 #               ~/Documents/BRONE_audio_gaze_project/algo_gaze/algo_gaze/models/yolo11s.pt > laptop_env.txt
 #

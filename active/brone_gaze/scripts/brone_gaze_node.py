@@ -1,4 +1,4 @@
-#!/home/brone-ub/ros_venv/bin/python3
+#!/home/brone/brone/07_shared/ros_venv/bin/python3
 import rclpy
 from rclpy.node import Node
 from sensor_msgs.msg import Image, JointState
@@ -83,7 +83,12 @@ class FuzzyGazeNode(Node):
         if os.path.isabs(yolo_param):
             yolo_model_path = yolo_param
         else:
-            yolo_model_path = '/home/brone-ub/robotis_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt'
+            import algo_gaze as _algo_gaze_pkg
+            _cand_yolo = os.path.join(os.path.dirname(_algo_gaze_pkg.__file__), 'models', 'yolo11s.pt')
+            if os.path.exists(_cand_yolo):
+                yolo_model_path = _cand_yolo
+            else:
+                yolo_model_path = os.path.expanduser('~/brone/03_gaze/gaze_ws/src/algo_gaze/algo_gaze/models/yolo11s.pt')
 
         # [SIM] Detection threshold (0.5 = original). Webots' CGI people may need lower.
         self.declare_parameter('yolo_conf_threshold', 0.4)

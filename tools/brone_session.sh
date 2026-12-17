@@ -118,14 +118,14 @@ done
 
 SESSION="${SESSION:-brone}"
 HOME_DIR="${HOME_DIR:-$HOME}"
-GAZE_PY="$HOME_DIR/brone_main_ws/src/brone_core/scripts/brone_gaze_node.py"
-PARAMS="$HOME_DIR/robotis_ws/src/audio_gaze/config/real_audio_params.yaml"
+GAZE_PY="$HOME_DIR/brone/03_gaze/gaze_ws/src/brone_gaze/scripts/brone_gaze_node.py"
+PARAMS="$HOME_DIR/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml"
 TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_DIR="$(cd "$TOOLS_DIR/.." && pwd)"
 RUNS_DIR="${RUNS_DIR:-$REPO_DIR/data/runs}"
 # The bridge nodes run straight from this repo (python3 <path>), so nothing
 # has to be copied into or rebuilt in ~/brone_main_ws.
-BRIDGE_DIR="$(cd "$TOOLS_DIR/../active/brone_core/scripts" && pwd)"
+BRIDGE_DIR="$(cd "$TOOLS_DIR/../active/brone_gaze/scripts" && pwd)"
 
 case "$COND" in
   V)     MODE="off";           AUDIO=0 ;;
@@ -174,7 +174,7 @@ if tmux has-session -t "$SESSION" 2>/dev/null; then
   exit 4
 fi
 
-SRC="source /opt/ros/jazzy/setup.bash; source $HOME_DIR/robotis_ws/install/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash"
+SRC="source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash; source $HOME_DIR/brone/03_gaze/gaze_ws/install/local_setup.bash; source $HOME_DIR/brone/01_bos/bos_ws/install/local_setup.bash"
 TOPICS="/experiment/gaze_metrics /robotis/present_joint_states /audio/cue /rosout"
 [[ "$TALK" == 1 ]] && TOPICS+=" /brone/talk/speaking /brone/talk/active /brone/talk/state /gaze/target_bearing"
 [[ -n "$BEAM" ]] && TOPICS+=" /audio/talk_input_source"
@@ -241,7 +241,7 @@ fi
 # non-interactive `sudo bash -c` would otherwise drop them.
 ROOT_ENV="ROS_DOMAIN_ID,RMW_IMPLEMENTATION,FASTRTPS_DEFAULT_PROFILES_FILE,ROS_AUTOMATIC_DISCOVERY_RANGE,ROS_LOCALHOST_ONLY,CYCLONEDDS_URI"
 tmux new-window -t "$SESSION" -n op3
-tmux send-keys -t "$SESSION:op3" "sudo --preserve-env=$ROOT_ENV bash -c 'source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone_main_ws/install/setup.bash; ros2 pkg prefix op3_manager; ros2 launch op3_manager op3_manager.launch.py'"
+tmux send-keys -t "$SESSION:op3" "sudo --preserve-env=$ROOT_ENV bash -c 'source /opt/ros/jazzy/setup.bash; source $HOME_DIR/brone/02_motion_kinematics/op3_ws/install/setup.bash; ros2 pkg prefix op3_manager; ros2 launch op3_manager op3_manager.launch.py'"
 
 mk state "ros2 run brone_core state_machine_node.py"
 if [[ "$GUI" == 1 ]]; then

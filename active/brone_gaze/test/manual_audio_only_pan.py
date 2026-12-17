@@ -13,9 +13,9 @@ This is a loose script, not an installed ROS2 node -- no colcon build
 needed, just run it directly:
 
     source /opt/ros/jazzy/setup.bash
-    source ~/robotis_ws/install/setup.bash       # for audio_gaze_msgs
-    source ~/brone_main_ws/install/setup.bash    # for robotis_controller_msgs
-    python3 ~/brone-gaze-repo/active/brone_core/scripts/audio_only_pan_test.py
+    source ~/brone/03_gaze/gaze_ws/install/setup.bash       # for audio_gaze_msgs
+    source ~/brone/02_motion_kinematics/op3_ws/install/setup.bash    # for robotis_controller_msgs
+    python3 ~/brone/03_gaze/gaze_ws/src/brone_gaze/test/audio_only_pan_test.py
 
 Needs, running in other terminals first:
     - op3_manager (the usual root terminal)
