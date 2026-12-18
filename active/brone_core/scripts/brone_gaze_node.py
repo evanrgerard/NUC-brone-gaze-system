@@ -184,6 +184,15 @@ class FuzzyGazeNode(Node):
         self.declare_parameter('pan_limit_deg', 70.0, _PD(dynamic_typing=True))
         self.pan_limit = math.radians(float(self.get_parameter('pan_limit_deg').value))
 
+        # [KALIBRASI] Kompensasi offset mekanis head_pan (ID19) yang terkonfirmasi
+        # via Dynamixel Wizard (18 Des 2026, NUC13): "0" software tidak sejajar
+        # tengah mekanis servo, meleset ~20 derajat. Ini tambalan software
+        # (bukan Homing Offset di EEPROM servo) supaya tidak perlu re-kalibrasi
+        # hardware malam ini. Nilai & tandanya HARUS dicek langsung di lapangan
+        # (positif/negatif tergantung arah meleset); default 0.0 = tidak aktif.
+        self.declare_parameter('pan_offset_deg', 0.0, _PD(dynamic_typing=True))
+        self.pan_offset_rad = math.radians(float(self.get_parameter('pan_offset_deg').value))
+
         # Input Smoothing
         self.prev_norm_x = 0.0
         self.prev_norm_y = 0.0
@@ -561,7 +570,9 @@ class FuzzyGazeNode(Node):
             if 'head_pan' in msg.name and 'head_tilt' in msg.name:
                 idx_pan = msg.name.index('head_pan')
                 idx_tilt = msg.name.index('head_tilt')
-                self.actual_pan = msg.position[idx_pan]
+                # [KALIBRASI] kompensasi offset mekanis (lihat pan_offset_deg di __init__):
+                # feedback mentah dari servo dikoreksi balik ke frame "0" software.
+                self.actual_pan = msg.position[idx_pan] - self.pan_offset_rad
                 self.actual_tilt = msg.position[idx_tilt]
 
                 if not self.is_initialized:
@@ -596,7 +607,7 @@ class FuzzyGazeNode(Node):
 
                     init_msg = JointState()
                     init_msg.name = ['head_pan', 'head_tilt']
-                    init_msg.position = [float(self.current_pan), float(self.current_tilt)]
+                    init_msg.position = [float(self.current_pan + self.pan_offset_rad), float(self.current_tilt)]
                     self.direct_pub.publish(init_msg)
 
                     time.sleep(0.1)
@@ -1118,7 +1129,7 @@ class FuzzyGazeNode(Node):
         msg.header = Header()
         msg.header.stamp = self.get_clock().now().to_msg()
         msg.name = ['head_pan', 'head_tilt']
-        msg.position = [float(self.current_pan), float(self.current_tilt)]
+        msg.position = [float(self.current_pan + self.pan_offset_rad), float(self.current_tilt)]
         self.head_pub.publish(msg)
         self.publish_sim_head(self.current_pan, self.current_tilt)  # [SIM]
 
@@ -1174,7 +1185,7 @@ class FuzzyGazeNode(Node):
         joint_msg.header = Header()
         joint_msg.header.stamp = self.get_clock().now().to_msg()
         joint_msg.name = ['head_pan', 'head_tilt']
-        joint_msg.position = [float(self.current_pan), float(self.current_tilt)]
+        joint_msg.position = [float(self.current_pan + self.pan_offset_rad), float(self.current_tilt)]
 
         self.head_pub.publish(joint_msg)
         self.publish_sim_head(self.current_pan, self.current_tilt)  # [SIM]
@@ -1226,7 +1237,7 @@ class FuzzyGazeNode(Node):
         joint_msg.header = Header()
         joint_msg.header.stamp = self.get_clock().now().to_msg()
         joint_msg.name = ['head_pan', 'head_tilt']
-        joint_msg.position = [float(self.current_pan), float(self.current_tilt)]
+        joint_msg.position = [float(self.current_pan + self.pan_offset_rad), float(self.current_tilt)]
         self.head_pub.publish(joint_msg)
         self.publish_sim_head(self.current_pan, self.current_tilt)  # [SIM]
 
