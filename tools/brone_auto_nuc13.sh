@@ -189,6 +189,12 @@ SUDO_KEEP=$!
 # node logs go to files: make ROS and Python write each line immediately,
 # otherwise the "ready" lines this script waits for can sit in a buffer
 export RCUTILS_LOGGING_BUFFERED_STREAM=0 PYTHONUNBUFFERED=1
+# [PERF] tanpa ini, numpy/OpenBLAS mencoba memakai SEMUA core untuk operasi
+# array kecil (np.clip/np.max/astype di real_mic_array_node, 15.6x/detik) --
+# terkonfirmasi di NUC13 (18 Des 2026): real_mic_array_node sendirian
+# memakai ~450% CPU tanpa ini, 0% dengan ini. Berlaku untuk semua node
+# Python yang dijalankan script ini (mic, gaze, resource_monitor, dll).
+export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
 
 set +u
 source /opt/ros/jazzy/setup.bash
