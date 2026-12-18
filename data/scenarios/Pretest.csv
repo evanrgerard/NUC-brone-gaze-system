@@ -1,0 +1,28 @@
+# T2: skenario gabungan uji kelompok (Testing 2, 18 Des 2026).
+# 4 peran, satu skenario menggantikan S2-S6 lama:
+#   T  = target  -- orang yang SEHARUSNYA ditatap robot sepanjang skenario
+#   DV = distraktor visual -- di dalam kamera, melambai/menunjuk TANPA bersuara
+#   DA = distraktor audio  -- DI LUAR kamera, bersuara/memanggil (uji search AV)
+#   N  = noise   -- obrolan/derau latar pelan terus-menerus, tidak menghadap robot
+# Tujuan: satu stress-test yang menggabungkan distraksi visual, distraksi
+# audio di luar FoV, dan derau latar, dibandingkan pada kondisi V vs AV.
+# Kolom: t_sec,dur_sec,speaker,file  (file kosong = orang sungguhan, ikuti aba-aba)
+#   Untuk DV, aba-aba "DV: BICARA" berarti MULAI lambaikan tangan/menunjuk
+#   (TANPA bersuara); "DV: STOP" berarti berhenti bergerak.
+#   Untuk N, "N: BICARA" berarti mulai obrolan/derau latar pelan, terus-menerus
+#   sampai "N: STOP"; N tidak menghadap robot dan tidak memanggilnya.
+# pos,<orang>,<derajat>,<meter>,<catatan>: 0 = depan robot, negatif = KIRI robot, positif = KANAN robot
+pos,T,0,1.5,target utama; menghadap robot
+pos,DV,-20,1.5,distraktor visual; di dalam kamera; TANPA bersuara
+pos,DA,70,1.5,distraktor audio; DI LUAR kamera; memanggil
+pos,N,-70,1.5,noise latar; obrolan pelan terus-menerus; tidak menghadap robot
+t_sec,dur_sec,speaker,file
+0,90,N,
+5,15,T,
+25,10,DV,
+38,6,DA,
+45,15,T,
+62,6,DA,
+65,10,DV,
+75,15,T,
+end,95
