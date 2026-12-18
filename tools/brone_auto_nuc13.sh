@@ -23,7 +23,12 @@
 #      state_machine_node -> (opsional init) -> usb_cam (+ real_mic_array_node)
 #   3. per trial/kondisi: head_center -> resource_monitor -> [gcc_phat_node] ->
 #      brone_gaze_node (package brone_gaze, remap /pan_saja/*) -> bag record ->
-#      trigger -> scenario_player.py -> stop semua -> bag_to_csv.py
+#      trigger -> scenario_player.py (timeline cuma panduan) -> TUNGGU ENTER
+#      operator untuk BERHENTI REKAM kombinasi ini -> bag_to_csv.py -> TUNGGU
+#      ENTER operator lagi untuk MULAI kombinasi berikutnya (interaktif;
+#      --cooldown SEC cuma dipakai sebagai fallback kalau tidak ada terminal
+#      interaktif, misal dijalankan dari cron/background -- scenario_player
+#      lalu mengikuti durasi timeline seperti biasa)
 #   4. stop semua, ringkasan
 # Ctrl+C kapan saja = stop semua (termasuk op3_manager) lalu keluar.
 #
@@ -449,10 +454,17 @@ run_one() {  # cond trial
   ros2 topic pub -t 3 -r 2 /experiment/trigger std_msgs/msg/Bool "{data: true}" > "$dir/logs/trigger.log" 2>&1 || true
   wait_log "$dir/logs/gaze.log" "DATA RECORDING STARTED" 10 || say "    WARNING: gaze node did not confirm the trigger"
 
-  say "    scenario running ..."
+  say "    scenario running ... (timeline cuma panduan; OPERATOR yang menentukan kapan kombinasi ini selesai)"
   local sink_args=(); [[ -n "$SINK" ]] && sink_args=(--sink "$SINK")
-  python3 "$TOOLS_DIR/scenario_player.py" "$TIMELINE" --events "$dir/events.csv" --label "$label" "${sink_args[@]}" \
-    || say "    WARNING: scenario_player reported a problem"
+  local scen=""
+  start scen "$dir/logs/scenario.log" python3 "$TOOLS_DIR/scenario_player.py" "$TIMELINE" --events "$dir/events.csv" --label "$label" "${sink_args[@]}"
+  if [[ -t 0 ]]; then
+    read -r -p "    Tekan Enter kalau kombinasi ini SUDAH SELESAI (berhenti rekam sekarang) ..." _ || true
+  else
+    say "    tidak ada terminal interaktif: menunggu scenario_player selesai sendiri sesuai durasi timeline"
+    wait "$scen" 2>/dev/null || true
+  fi
+  stop "$scen" scenario_player
   sleep 2
   stop "$rec" rec; stop "$res" res
   if [[ -n "$eye" ]]; then stop "$eye" eye; fi
@@ -470,8 +482,12 @@ run_one() {  # cond trial
   fails=$(cat "$dir/logs/gaze.log" "$dir/logs/doa.log" 2>/dev/null | grep -c "berhenti\|NOL semua" || true)
   if [[ "$fails" -gt 0 ]]; then say "    WARNING: $fails stalled/zero-stream lines in logs/: check this run"; fi
   DONE+=("$run")
-  say "    cooling down ${COOLDOWN}s"
-  sleep "$COOLDOWN"
+  if [[ -t 0 ]]; then
+    read -r -p "    Data kombinasi ini sudah diproses. Tekan Enter kalau siap MULAI kombinasi berikutnya ..." _ || true
+  else
+    say "    tidak ada terminal interaktif, cooling down ${COOLDOWN}s otomatis"
+    sleep "$COOLDOWN"
+  fi
 }
 
 read -r -a CLIST <<< "$CONDS"
