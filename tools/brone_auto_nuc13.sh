@@ -101,6 +101,12 @@ die()  {  # keep the message on screen: inside tmux the window would close at on
   exit 1
 }
 
+if [[ ! -f "$TIMELINE" ]]; then
+  say "timeline $TIMELINE belum ada, dibuat dari template default ($TOOLS_DIR/scenario_template.csv) dan langsung dipakai."
+  cp "$TOOLS_DIR/scenario_template.csv" "$TIMELINE"
+  say "  (kalau posisi/waktunya perlu disesuaikan, edit $TIMELINE lalu jalankan ulang)."
+fi
+
 # ---------------------------------------------------------------- pre-flight
 NEED_AUDIO=0
 NEED_HYST=0
