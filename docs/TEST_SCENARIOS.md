@@ -1,6 +1,14 @@
 # Skenario dan Test Case Pengujian — BRONE Gaze (Bagian A)
 
-*Diperbarui 30 November 2026*
+*Diperbarui 30 November 2026; desain disederhanakan 18 Desember 2026 (lihat catatan di bawah)*
+
+**Catatan desain (18 Des 2026) — uji validasi fungsional, bukan eksperimen statistik.** Karena keterbatasan waktu dan jumlah orang, pengujian perilaku dipecah menjadi **Testing 1 (solo, Evan sendiri)** dan **Testing 2 (kelompok, 4 peran: target, distraktor visual, distraktor audio, noise)** — lihat `docs/SKENARIO_S1_S4.md`. Keduanya memvalidasi bahwa sistem berperilaku sesuai rancangannya (kriteria lulus/gagal), bukan menguji hipotesis untuk digeneralisasi. Konsekuensinya untuk dokumen ini:
+- **Hysteresis (+H), SA8 (sapuan δ×τ_h), dan SA9/SA10 versi lama (2×2 pada S1–S6) tidak lagi dipakai.** Kondisi uji hanya **V** dan **AV**.
+- S2–S6 digantikan oleh satu skenario gabungan `T2_combined.csv` (Testing 2). S1 tetap dipakai, dijalankan solo (Testing 1).
+- SA1–SA7 tetap berlaku apa adanya, dijalankan solo sebagai bagian Testing 1.
+- **SA11 dihentikan (18 Des 2026):** tidak ada kriteria lulus/gagal, tidak dirujuk di rumusan masalah, tujuan, maupun K-1–K-6 di dokumen skripsi, dan alasan awalnya (dasar asumsi SA10) sudah gugur karena SA10 sendiri dihentikan.
+- **SA2 dan SA4 dipersempit ke N0 saja (18 Des 2026):** kriteria keberhasilan (K-2, akurasi DoA) hanya mensyaratkan N0. Pengukuran N1–N3 berstatus saran penelitian lanjutan (Bab 7), bukan kriteria wajib, dan dihentikan untuk Testing 1 ini.
+- Bagian isi SA8/SA9/SA10/SA11 di bawah dibiarkan sebagai arsip/referensi (ditandai **[DIHENTIKAN]**), bukan dihapus, karena memuat alasan teknis yang masih relevan.
 
 Dokumen ini berisi **apa saja yang diuji di Bagian A** (uji sistem tanpa peserta), sampai level test case yang dapat diulang. Dokumentasi utama evaluasi, termasuk konteks penelitian, desain keseluruhan, **Bagian B (uji peserta)**, dan analisis, ada di `SYSTEM EVALUATION_DOCUMENTATION.md`. Tabel bersama (kondisi, skenario S1–S6, posisi, tingkat derau, metrik, dan daftar SA) **identik** di kedua dokumen. Kalau salah satu diubah, ubah juga yang lain.
 
@@ -26,39 +34,34 @@ Sumber aturan: `active/brone_core/scripts/brone_gaze_node.py` (FIS v1 yang berja
 ## 2. Test Plan Bagian A
 
 ### 2.1 Tujuan
-Bagian A menguji sistem tanpa peserta untuk:
+Bagian A (kini **Testing 1**, dijalankan solo) menguji sistem tanpa peserta lain untuk:
 1. memastikan sistem stabil dan tahan terhadap masukan hilang (SA1, SA6);
-2. mengukur deteksi bicara dan lokalisasi suara pada berbagai tingkat derau (SA2–SA4, SA11);
+2. mengukur deteksi bicara dan lokalisasi suara pada kondisi tenang N0 (SA2–SA4);
 3. memastikan perilaku menoleh ke suara di luar FoV (SA5);
-4. mengukur biaya komputasi (SA7);
-5. mengunci parameter hysteresis dan menguji kering protokol Bagian B (SA8, SA9);
-6. membandingkan keempat konfigurasi 2 × 2 pada S1–S6 (SA10).
+4. mengukur biaya komputasi (SA7).
 
-### 2.2 Kondisi eksperimen (faktorial audio × hysteresis)
+~~5. mengunci parameter hysteresis dan menguji kering protokol Bagian B (SA8, SA9);~~
+~~6. membandingkan keempat konfigurasi 2 × 2 pada S1–S6 (SA10).~~
+**[DIHENTIKAN 18 Des 2026]** — lihat catatan desain di atas. Perbandingan V vs AV sekarang dilakukan langsung di Testing 2 (skenario gabungan), tanpa hysteresis dan tanpa ANOVA 2×2 S1–S6.
 
-| Kode | Audio (`audio_mode`) | Hysteresis | Dipakai di |
-|---|---|---|---|
-| **V** | `off` | tidak | Bagian A |
-| **V+H** | `off` | ya (δ, τ_h) | Bagian A, Bagian B (Kondisi A) |
-| **AV** | `fusion_search` | tidak | Bagian A |
-| **AV+H** | `fusion_search` | ya (δ, τ_h) | Bagian A, Bagian B (Kondisi B) |
+### 2.2 Kondisi eksperimen (V vs AV, tanpa hysteresis)
 
-- **Hysteresis (H):** target baru hanya diterima bila skornya melebihi skor target sekarang sebesar **δ** dan keunggulan itu bertahan selama **τ_h** detik. Nilainya dikunci di SA8.
-- **Konfigurasi diagnostik (di luar desain 2 × 2):** **AV-NS** = `audio_mode:=fusion`. Audio hanya menandai orang yang terlihat sebagai pembicara, tanpa menoleh ke suara di luar FoV. Boleh dipakai untuk memisahkan efek fusi dari efek search.
-- **Status implementasi (30 Nov 2026):** H sudah diimplementasikan sebagai `TargetSelector` (`active/brone_core/scripts/target_selector.py`), dengan parameter `hysteresis_enabled` (default `false` = perilaku lama), `hysteresis_delta` (δ, satuan skor FIS), dan `hysteresis_hold_sec` (τ_h). FIS tidak diubah. Unit test lulus; **belum terpasang di NUC dan belum diuji di robot**. Menjalankan: `brone_session.sh <V|AV> <Sx> <t> --hyst <δ> <τ_h>` atau `brone_auto.sh <Sx>.csv --conds "V V+H AV AV+H" --hyst <δ> <τ_h>`. Setiap baris `gaze_metrics` mencatat `hysteresis_enabled`, `hysteresis_delta`, `hysteresis_hold_sec`, `hyst_blocked`, `hyst_challenger_id`, dan `target_id`.
+| Kode | Audio (`audio_mode`) | Dipakai di |
+|---|---|---|
+| **V** | `off` | Testing 1, Testing 2 |
+| **AV** | `fusion_search` | Testing 1, Testing 2 |
 
-### 2.3 Skenario S1–S6 (dipakai bersama Bagian A dan Bagian B)
+- **Hysteresis dihentikan (18 Des 2026):** kode `TargetSelector` (`active/brone_core/scripts/target_selector.py`) tetap ada di repo dengan `hysteresis_enabled` default `false`, tapi **tidak dipakai** dalam desain uji ini. Tidak perlu `--hyst` di `brone_auto.sh`/`brone_session.sh`.
+- **Konfigurasi diagnostik (opsional, di luar V/AV):** **AV-NS** = `audio_mode:=fusion`. Audio hanya menandai orang yang terlihat sebagai pembicara, tanpa menoleh ke suara di luar FoV. Boleh dipakai untuk memisahkan efek fusi dari efek search.
 
-| Kode | Skenario | Posisi | Yang diukur | Timeline |
-|---|---|---|---|---|
-| S1 | Satu pembicara | P2 | ToT, gaze lag | `data/scenarios/S1.csv` |
-| S2 | Bergantian di dalam FoV | P1, P3 | Ketepatan target, gaze lag, ToT | `S2.csv` |
-| S3 | Pembicara di luar FoV | P2 diam, P4 atau P5 bicara | Keberhasilan menoleh, waktu sampai on-target | `S3.csv` (P5) |
-| S4 | Bicara tumpang tindih | P1, P3 | Ketepatan target saat overlap, perpindahan semu | `S4.csv` |
-| S5 | Cocktail party (opsional) | P1–P3 + LS babble | Ketepatan target | [belum ada] |
-| S6 | Peralihan cepat, berbasis naskah | P1–P3 | Gaze lag, perpindahan semu per menit | [belum ada] |
+### 2.3 Skenario (Testing 1 dan Testing 2, sejak 18 Des 2026)
 
-Definisi S4 diambil dari timeline di repo (dua pembicara tumpang tindih). Cocokkan dengan Protokol Evaluasi sebelum dipakai.
+| Kode | Skenario | Posisi | Yang diukur | Timeline | Dipakai di |
+|---|---|---|---|---|---|
+| S1 | Satu pembicara (target solo) | P2 | ToT, gaze lag | `data/scenarios/S1.csv` | Testing 1 (solo) |
+| T2 | Gabungan: target + distraktor visual + distraktor audio + noise | T=P2, DV=P1, DA=P5, N=P4 | Ketepatan target, tertarik ke DV/DA?, ToT, search salah arah | `data/scenarios/T2_combined.csv` | Testing 2 (kelompok) |
+
+~~S2 (bergantian), S3 (luar FoV), S4 (tumpang tindih), S5 (cocktail party), S6 (naskah cepat)~~ **[DIGANTIKAN 18 Des 2026]** oleh T2 — definisi lama tetap tersimpan di `docs/SKENARIO_S1_S4.md` sebagai referensi, isinya sudah tercakup dalam satu skenario gabungan T2 (distraktor visual ≈ S2/S4, distraktor audio di luar FoV ≈ S3, noise latar ≈ S5).
 
 ### 2.4 Posisi P1–P5
 
@@ -127,15 +130,12 @@ Tanpa `init`, op3_manager tidak menggerakkan servo walaupun gaze node melaporkan
 
 ### 2.9 Urutan pelaksanaan dan status kesiapan
 
-Urutan: SA1 → SA2 → SA3 → SA4 → SA11 → SA5 → SA6 → SA7 → **SA8 (kunci δ, τ_h)** → **SA9 (uji kering Bagian B)** → SA10.
+**Urutan (sejak 18 Des 2026):** Testing 1 solo — SA1 → SA2 → SA3 → SA4 → SA5 → SA6 → SA7 → S1 (target solo) — lalu Testing 2 kelompok — T2 (V, AV). ~~SA8, SA9, SA10, SA11~~ **[DIHENTIKAN]**.
 
 | Butir | Status | Menghambat |
 |---|---|---|
-| Hysteresis (δ, τ_h) di kode | Sudah ada (default mati); belum terpasang di NUC | Semua konfigurasi +H, SA8, SA9, SA10 (sampai terpasang) |
-| Timeline S5, S6 | Belum ada | SA8 (S6), SA10 |
-| Level N1–N3 | Dikunci (45/55/60 dBA babble) | — |
-| File derau babble dan LS kedua | Belum disiapkan | SA2, SA4, SA11, S5 |
-| Kalibrasi DoA (yaw offset, urutan kanal) | Belum selesai | Semua konfigurasi AV |
+| Level N1–N3 | Dikunci (45/55/60 dBA babble), tapi tidak lagi dipakai untuk SA2/SA4 (dipersempit ke N0) | — |
+| Kalibrasi DoA (yaw offset, urutan kanal) | Belum selesai | Semua konfigurasi AV, Testing 2 |
 | Sudut/jarak P1–P5 | Dikunci (±20°, 0°, ±70°, 1,5 m); lakban belum dipasang | — |
 
 ---
@@ -145,16 +145,16 @@ Urutan: SA1 → SA2 → SA3 → SA4 → SA11 → SA5 → SA6 → SA7 → **SA8 (
 | ID | Uji | Keluaran utama | Lulus | RQ |
 |---|---|---|---|---|
 | SA1 | Kestabilan runtime, 10 menit per konfigurasi | Node mati, error, tren RAM | Tidak ada node mati, RAM tidak naik terus | 3 |
-| SA2 | VAD per tingkat derau (N0–N3): diam, bicara, bising non-bicara | % frame `is_speech`, TPR, FPR | N0: diam < 5%, bicara ≥ 70%, bising < 20% | 1 |
+| SA2 | VAD pada N0: diam, bicara, bising non-bicara | % frame `is_speech`, TPR, FPR | N0: diam < 5%, bicara ≥ 70%, bising < 20% | 1 |
 | SA3 | Kalibrasi offset, 7 sudut (−90° s.d. +90°) | Offset, status mirrored | Fit setelah kalibrasi ≈ +1·true + 0 | 1 |
-| SA4 | Akurasi dan latensi DoA, 7 sudut × N0–N3 | MAE, RMSE, akurasi ±8°/±15°, bias, latensi (median, P95) | N0: \|galat\| ≤ 8°, RMSE ≤ 8° | 1 |
+| SA4 | Akurasi dan latensi DoA, 7 sudut × N0 | MAE, RMSE, akurasi ±8°/±15°, bias, latensi (median, P95) | N0: \|galat\| ≤ 8°, RMSE ≤ 8° | 1 |
 | SA5 | Menoleh ke suara di luar FoV (±70°) | Waktu mulai search, waktu on-target, bolak-balik | Search ≤ 1 s, arah ±15° | 1 |
 | SA6 | Masukan hilang (mic dicabut 20 s, lensa ditutup 5 s) | Crash, perilaku, waktu pulih | Tidak crash, AV+H kembali seperti V+H | 3 |
-| SA7 | Sumber daya komputasi (IDLE + 4 konfigurasi) | CPU, RAM, FPS, latensi, laju `/audio/cue` | FPS turun ≤ 10%, gaze ≥ 3 siklus/s | 3 |
-| SA8 | Sapuan δ × τ_h pada S2 dan S6 | Perpindahan semu, waktu respons | Pasangan δ dan τ_h dikunci | 3 |
-| SA9 | Uji kering Bagian B | Kelengkapan log, penanda giliran dan upaya ulang | Semua kolom terisi, sesi ≤ 75 menit | 2 |
-| SA10 | Perbandingan 2 × 2 pada S1–S6 | ToT, ketepatan target, gaze lag, perpindahan semu | ANOVA berulang + Holm | 1, 3 |
-| SA11 | DoA dua sumber bersamaan, N0 dan N3 | % frame ke tiap sumber, % arah "di antara" keduanya | Dilaporkan, tanpa batas lulus | 1 |
+| SA7 | Sumber daya komputasi (IDLE + V + AV) | CPU, RAM, FPS, latensi, laju `/audio/cue` | FPS turun ≤ 10%, gaze ≥ 3 siklus/s | 3 |
+| ~~SA8~~ | ~~Sapuan δ × τ_h pada S2 dan S6~~ | — | **[DIHENTIKAN 18 Des 2026]** — hysteresis tidak dipakai | — |
+| ~~SA9~~ | ~~Uji kering Bagian B~~ | — | **[DIHENTIKAN]** — diganti uji kering Testing 2 (satu sesi kelompok, lihat `SKENARIO_S1_S4.md`) | — |
+| ~~SA10~~ | ~~Perbandingan 2 × 2 pada S1–S6~~ | — | **[DIHENTIKAN]** — diganti perbandingan V vs AV pada T2 (deskriptif, bukan ANOVA) | — |
+| ~~SA11~~ | ~~DoA dua sumber bersamaan, N0 dan N3~~ | — | **[DIHENTIKAN 18 Des 2026]** — tidak ada kriteria lulus/gagal, tidak dirujuk di rumusan masalah/tujuan/K-1–K-6; alasan awalnya (dasar asumsi SA10) gugur bersama dihentikannya SA10 | — |
 
 Kolom RQ mengikuti tabel SA asli. Nomornya **tidak cocok** dengan definisi RQ1–RQ3 di dokumen evaluasi; misalnya akurasi DoA (SA4) tertulis RQ1, padahal definisinya RQ2. Lihat "Keputusan terbuka" di `SYSTEM EVALUATION_DOCUMENTATION.md`.
 
@@ -183,7 +183,7 @@ Kolom RQ mengikuti tabel SA asli. Nomornya **tidak cocok** dengan definisi RQ1�
 | Precondition | Tidak ada node sisa dari run sebelumnya |
 | Parameter | Durasi 600 s per konfigurasi; `resource_monitor.py` 1 s |
 
-**Test case**: TC-SA1-V, TC-SA1-VH, TC-SA1-AV, TC-SA1-AVH.
+**Test case**: TC-SA1-V, TC-SA1-AV. ~~TC-SA1-VH, TC-SA1-AVH~~ [DIHENTIKAN — hysteresis tidak dipakai].
 
 **C. Prosedur**
 | Step | Action | Expected | Observation |
@@ -201,36 +201,33 @@ Kolom RQ mengikuti tabel SA asli. Nomornya **tidak cocok** dengan definisi RQ1�
 | TC | Node mati | Error (x) | ΔRAM 10 menit (MB) | Status | Evidence |
 |---|---|---|---|---|---|
 | TC-SA1-V | | | | | |
-| TC-SA1-VH | | | | | |
 | TC-SA1-AV | | | | | |
-| TC-SA1-AVH | | | | | |
 
 ---
 
-### SA2 — VAD per tingkat derau
+### SA2 — VAD pada N0
 
-**A. Identitas**: SA2 · Deteksi bicara (`is_speech`) pada N0–N3 · `gcc_phat_node` · Fungsional, performa · Tinggi.
+**A. Identitas**: SA2 · Deteksi bicara (`is_speech`) pada N0 · `gcc_phat_node` · Fungsional, performa · Tinggi.
+
+**Catatan (18 Des 2026):** dipersempit ke N0 saja — K-2 (akurasi DoA/VAD) hanya mensyaratkan N0; N1–N3 dihentikan untuk Testing 1 ini dan dicatat sebagai saran penelitian lanjutan (Bab 7), bukan kriteria wajib.
 
 **B. Kondisi**: mic + DoA berjalan (gaze dan op3 tidak perlu); sumber bicara dan derau dari LS di P2, 1,5 m; `vad_snr_threshold_db` 4,0, `noise_floor_warmup_sec` 1,5.
 
-**Test case** (3 masukan × 4 tingkat derau = 12)
+**Test case** (3 masukan, N0 saja)
 | TC | Masukan | N |
 |---|---|---|
-| TC-SA2-Nk-DIAM | Tanpa bicara 20 s | N0–N3 |
-| TC-SA2-Nk-BICARA | Rekaman bicara 20 s | N0–N3 |
-| TC-SA2-Nk-BISING | Bising non-bicara (musik/kipas) 20 s | N0–N3 |
+| TC-SA2-N0-DIAM | Tanpa bicara 20 s | N0 |
+| TC-SA2-N0-BICARA | Rekaman bicara 20 s | N0 |
+| TC-SA2-N0-BISING | Bising non-bicara (musik/kipas) 20 s | N0 |
 
 **C. Prosedur**: `ros2 bag record /audio/cue`; putar masukan dengan `scenario_player.py --sink`, yang mencatat onset/offset di `events.csv`; konversi dengan `bag_to_csv.py`; hitung TPR/FPR per TC.
 
-**D. Kriteria**: Pass di N0: diam < 5%, bicara ≥ 70%, bising < 20% frame `is_speech`. N1–N3 dilaporkan sebagai kurva TPR/FPR terhadap derau, tanpa batas lulus.
+**D. Kriteria**: Pass di N0: diam < 5%, bicara ≥ 70%, bising < 20% frame `is_speech`.
 
 **E. Hasil**
 | N | Diam (% is_speech) | Bicara (TPR %) | Bising (FPR %) | Status |
 |---|---|---|---|---|
 | N0 | | | | |
-| N1 | | | | — |
-| N2 | | | | — |
-| N3 | | | | — |
 
 ---
 
@@ -283,20 +280,21 @@ Catatan: run 25 Nov (`before`) dilakukan dengan label kiri/kanan tertukar. Data 
 
 ### SA4 — Akurasi dan latensi DoA
 
-**A. Identitas**: SA4 · Akurasi dan latensi DoA, 7 sudut × N0–N3 · `gcc_phat_node` · Performa · Tinggi.
+**A. Identitas**: SA4 · Akurasi dan latensi DoA, 7 sudut × N0 · `gcc_phat_node` · Performa · Tinggi.
 
-**B. Kondisi**: SA3 Pass; LS bicara di 7 sudut (seperti SA3), derau N0–N3 dari LS kedua di [posisi]; tiap sel 12 s.
+**Catatan (18 Des 2026):** dipersempit ke N0 saja — K-2 hanya mensyaratkan N0; N1–N3 dihentikan untuk Testing 1 ini dan dicatat sebagai saran penelitian lanjutan (Bab 7), bukan kriteria wajib.
 
-**Test case**: TC-SA4-Nk-θ untuk k = 0…3 dan θ ∈ {−90, −60, −30, 0, +30, +60, +90} (28 TC).
+**B. Kondisi**: SA3 Pass; LS bicara di 7 sudut (seperti SA3), N0 (ruang tenang, tanpa derau tambahan); tiap sel 12 s.
+
+**Test case**: TC-SA4-N0-θ untuk θ ∈ {−90, −60, −30, 0, +30, +60, +90} (7 TC).
 
 **C. Prosedur**: putar bicara dengan onset tercatat (`scenario_player.py`) supaya latensi bisa dihitung; rekam `/audio/cue`; hitung metrik 2.7 per sel.
 
 **D. Kriteria**
 - Pass (N0): \|galat\| ≤ 8° di setiap sudut dan RMSE ≤ 8°.
-- N1–N3: MAE, RMSE, akurasi ±8°/±15°, bias, latensi median/P95 dilaporkan.
 - Batas pakai gaze: \|galat\| ≤ 15° (`audio_match_tolerance_deg`).
 
-**E. Hasil** (satu tabel per N)
+**E. Hasil** (N0)
 | θ | MAE | RMSE | Akurasi ±8° | Akurasi ±15° | Bias | Latensi median (ms) | P95 (ms) |
 |---|---|---|---|---|---|---|---|
 | −90° … +90° | | | | | | | |
@@ -323,7 +321,7 @@ Catatan: run 25 Nov (`before`) dilakukan dengan label kiri/kanan tertukar. Data 
 | Precondition | SA3 Pass |
 | Parameter | `audio_search_gain` 0,08, `audio_cue_timeout_sec` 0,5 s, batas pan ±1,4 rad |
 
-**Test case**: TC-SA5-P4 dan TC-SA5-P5, masing-masing di AV dan AV+H; V dan V+H sebagai kontrol (tidak boleh menoleh).
+**Test case**: TC-SA5-P4 dan TC-SA5-P5, di AV; V sebagai kontrol (tidak boleh menoleh).
 
 **C. Prosedur**
 | Step | Action | Expected | Observation |
@@ -350,12 +348,12 @@ Catatan: run 25 Nov (`before`) dilakukan dengan label kiri/kanan tertukar. Data 
 
 **A. Identitas**: SA6 · Ketahanan terhadap mic dicabut dan kamera tertutup · semua node · Ketahanan · Tinggi.
 
-**B. Kondisi**: AV+H (dan AV sampai H tersedia); P2 bicara periodik; parameter `no_audio_timeout_sec` 2,0 di mic node.
+**B. Kondisi**: AV; P2 bicara periodik; parameter `no_audio_timeout_sec` 2,0 di mic node.
 
 **Test case**
 | TC | Gangguan | Expected (menurut kode) |
 |---|---|---|
-| TC-SA6-MIC | Kabel USB XVF3800 dicabut 20 s, lalu dipasang lagi | Tidak ada crash; `[MIC GAGAL]` di log; tanpa `/audio/cue` gaze berperilaku seperti V(+H); setelah dipasang, `[MIC OK]` dan audio aktif lagi (atau dicatat bila mic node harus di-restart) |
+| TC-SA6-MIC | Kabel USB XVF3800 dicabut 20 s, lalu dipasang lagi | Tidak ada crash; `[MIC GAGAL]` di log; tanpa `/audio/cue` gaze berperilaku seperti V; setelah dipasang, `[MIC OK]` dan audio aktif lagi (atau dicatat bila mic node harus di-restart) |
 | TC-SA6-CAM | Lensa ditutup 5 s | Tidak ada crash; tidak ada deteksi → kepala diam di posisi terakhir (atau search bila ada suara di AV); tracking kembali setelah dibuka |
 
 **C. Prosedur**: tandai mulai/selesai gangguan di jendela `mark`; rekam seperti biasa.
@@ -380,10 +378,10 @@ Catatan: run 25 Nov (`before`) dilakukan dengan label kiri/kanan tertukar. Data 
 | TC | Konfigurasi | Sumber data |
 |---|---|---|
 | TC-SA7-IDLE | Tanpa node BRONE, 5 menit | `data/baseline/idle_resources.csv` (`timeout -s INT 300 python3 tools/resource_monitor.py record --out …`) |
-| TC-SA7-V / -VH / -AV / -AVH | Run S1 | `resources.csv`, `gaze_metrics.csv`, `audio_cue.csv` |
+| TC-SA7-V / -AV | Run S1 | `resources.csv`, `gaze_metrics.csv`, `audio_cue.csv` |
 
 **D. Kriteria**
-- Pass: FPS gaze turun ≤ 10% dari V ke AV(+H); gaze ≥ 3 siklus/s di semua konfigurasi; laju `/audio/cue` ≈ 15,6 Hz.
+- Pass: FPS gaze turun ≤ 10% dari V ke AV; gaze ≥ 3 siklus/s di semua konfigurasi; laju `/audio/cue` ≈ 15,6 Hz.
 - Failure: gaze < 3 siklus/s; RAM naik terus.
 - Tolerance: ±5% antar trial.
 
@@ -392,15 +390,13 @@ Catatan: run 25 Nov (`before`) dilakukan dengan label kiri/kanan tertukar. Data 
 |---|---|---|---|---|---|---|---|---|
 | IDLE | | | | | — | — | — | |
 | V | | | | | | | — | |
-| V+H | | | | | | | — | |
 | AV | | | | | | | | |
-| AV+H | | | | | | | | |
 
 Pengukuran 25 Nov (S1, AV, sebelum kalibrasi): ±3,5 keputusan gaze/s, latensi ±140 ms/frame, cue ±16 Hz.
 
 ---
 
-### SA8 — Sapuan δ × τ_h
+### SA8 — Sapuan δ × τ_h [DIHENTIKAN 18 Des 2026 — hysteresis tidak dipakai; dibiarkan sebagai arsip]
 
 **A. Identitas**: SA8 · Memilih pasangan hysteresis untuk Bagian B · FIS + pemilih target · Kalibrasi parameter · Tinggi.
 
@@ -423,7 +419,7 @@ Isi tiap sel: perpindahan semu/menit · gaze lag (s). Pasangan terkunci: δ = [ 
 
 ---
 
-### SA9 — Uji kering Bagian B
+### SA9 — Uji kering Bagian B [DIHENTIKAN 18 Des 2026 — diganti uji kering Testing 2; dibiarkan sebagai arsip]
 
 **A. Identitas**: SA9 · Menjalankan protokol Bagian B lengkap dengan rekan lab · Protokol, log · Prosedural · Tinggi.
 
@@ -440,7 +436,7 @@ Isi tiap sel: perpindahan semu/menit · gaze lag (s). Pasangan terkunci: δ = [ 
 
 ---
 
-### SA10 — Perbandingan 2 × 2 pada S1–S6
+### SA10 — Perbandingan 2 × 2 pada S1–S6 [DIHENTIKAN 18 Des 2026 — diganti perbandingan V vs AV deskriptif pada T2; dibiarkan sebagai arsip]
 
 **A. Identitas**
 | | |
@@ -482,7 +478,7 @@ Hasil yang sesuai prediksi aturan dicatat sebagai temuan tentang FIS v1, bukan k
 
 ---
 
-### SA11 — DoA dua sumber bersamaan
+### SA11 — DoA dua sumber bersamaan [DIHENTIKAN 18 Des 2026 — tidak ada kriteria lulus/gagal, tidak dirujuk di rumusan masalah/tujuan/K-1–K-6; dibiarkan sebagai arsip]
 
 **A. Identitas**: SA11 · Perilaku DoA saat dua sumber aktif bersamaan · `gcc_phat_node` · Karakterisasi · Sedang.
 
@@ -492,7 +488,7 @@ Hasil yang sesuai prediksi aturan dicatat sebagai temuan tentang FIS v1, bukan k
 
 **C. Prosedur**: rekam `/audio/cue`; klasifikasikan setiap frame `is_speech` sebagai "sumber 1" (≤ 15° dari sumber 1), "sumber 2", "di antara" (di antara keduanya, > 15° dari masing-masing), atau "lain".
 
-**D. Kriteria**: dilaporkan tanpa batas lulus. Hasil ini menjadi dasar asumsi perilaku S4/S5 (pada prediksi SA10, DoA saat overlap diasumsikan bergantian antar sumber).
+**D. Kriteria**: dilaporkan tanpa batas lulus. Alasan awalnya adalah dasar asumsi perilaku S4/S5 pada prediksi SA10 (DoA saat overlap diasumsikan bergantian antar sumber) — alasan ini gugur karena SA10 sendiri sudah dihentikan.
 
 **E. Hasil**
 | TC | % sumber 1 | % sumber 2 | % di antara | % lain |
