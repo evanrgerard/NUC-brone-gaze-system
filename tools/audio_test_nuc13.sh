@@ -107,7 +107,24 @@ stop_all() {
   for p in "${PIDS[@]}"; do kill -INT -- "-$p" 2>/dev/null || true; done; sleep 3
   for p in "${PIDS[@]}"; do kill -KILL -- "-$p" 2>/dev/null || true; done; PIDS=()
 }
-trap 'say "dihentikan"; stop_all; exit 130' INT TERM HUP
+on_interrupt() {
+  say "dihentikan"
+  # "$rec" / "$dir" adalah local milik one() -- kalau Ctrl+C terjadi di tengah
+  # rekaman item, masih terlihat di sini (dynamic scope bash), jadi item itu tetap
+  # dikonversi ke csv, bukan ditinggal jadi bag mentah (lihat analisis SA5 18-19 Des 2026).
+  if [[ -n "${rec:-}" ]]; then
+    kill -INT -- "-$rec" 2>/dev/null || true
+    wait "$rec" 2>/dev/null || true
+    [[ -n "${dir:-}" ]] && echo "$(date +%s.%N),scenario_end" >> "$dir/events.csv" 2>/dev/null
+    if [[ -n "${dir:-}" && -f "$dir/bag/metadata.yaml" ]]; then
+      say "    converting bag to csv ..."
+      python3 "$TOOLS_DIR/bag_to_csv.py" "$dir" > "$dir/logs/bag_to_csv.log" 2>&1 || say "    WARNING: bag_to_csv gagal"
+    fi
+  fi
+  stop_all
+  exit 130
+}
+trap on_interrupt INT TERM HUP
 start "$LOGS/mic.log" ros2 run audio_gaze real_mic_array_node --ros-args --params-file "$PARAMS"
 for _ in $(seq 1 45); do timeout 5 ros2 topic echo --once --no-arr /audio/mic_array_raw >/dev/null 2>&1 && break; sleep 1; done
 timeout 5 ros2 topic echo --once --no-arr /audio/mic_array_raw >/dev/null 2>&1 || { stop_all; die "mic: tidak ada /audio/mic_array_raw (lihat $LOGS/mic.log)"; }

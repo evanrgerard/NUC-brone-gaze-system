@@ -73,7 +73,7 @@ if [[ "$REKAM_AV" == 1 && "$AUDIO" == 1 ]]; then TOPICS+=" /audio/mic_array_raw"
 GAZE_ARGS=(--ros-args \
   -r /robotis/present_joint_states:=/pan_saja/present_joint_states \
   -r /robotis/set_joint_states:=/pan_saja/set_joint_states \
-  -p "audio_mode:='$MODE'" -p camera_hfov_deg:=78.0 -p pan_limit_deg:=45 \
+  -p "audio_mode:='$MODE'" -p camera_hfov_deg:=78.0 -p pan_limit_deg:=70 \
   -p "pan_offset_deg:=$PAN_OFFSET")
 if [[ "$AUDIO" == 1 ]]; then GAZE_ARGS+=(-p mic_mount:=body); fi
 {
@@ -96,7 +96,25 @@ stop() {
   kill -KILL -- "-$pid" 2>/dev/null || true; wait "$pid" 2>/dev/null || true
 }
 cleanup() { for p in "${ALL[@]:-}"; do [[ -n "$p" ]] && kill -INT -- "-$p" 2>/dev/null; done; sleep 3; }
-trap 'say "Interrupted"; cleanup; exit 130' INT TERM HUP
+finish() {
+  # dipanggil juga dari trap Ctrl+C: hentikan tiap node dengan rapi (tunggu, bukan
+  # langsung kill) lalu tetap jalankan bag_to_csv.py kalau rekaman sempat dimulai --
+  # supaya hasil test (SA1/SA5/SA6/SA7/S1 tak terbatas waktu) tidak perlu dikonversi
+  # manual lagi (lihat analisis SA5 18-19 Des 2026).
+  [[ -n "${WAV:-}" ]] && { stop "$WAV"; echo "$(date +%s.%N),audio_wav_end" >> "$DIR/events.csv" 2>/dev/null || true; }
+  [[ -n "${AVR:-}" ]] && stop "$AVR"
+  [[ -n "${REC:-}" ]] && stop "$REC"
+  [[ -n "${RES:-}" ]] && stop "$RES"
+  [[ -n "${GAZE:-}" ]] && stop "$GAZE"
+  [[ -n "${DOA:-}" ]] && stop "$DOA"
+  [[ -n "${MIC:-}" ]] && stop "$MIC"
+  ALL=()
+  if [[ -f "$DIR/bag/metadata.yaml" ]]; then
+    say "  converting bag to csv ..."
+    python3 "$TOOLS_DIR/bag_to_csv.py" "$DIR" > "$DIR/logs/bag_to_csv.log" 2>&1 || say "  WARNING: bag_to_csv failed"
+  fi
+}
+trap 'say "Interrupted"; echo "$(date +%s.%N),scenario_end" >> "$DIR/events.csv" 2>/dev/null || true; finish; exit 130' INT TERM HUP
 wait_log() { local i; for i in $(seq 1 $(( $3 * 2 ))); do grep -q -- "$2" "$1" 2>/dev/null && return 0; sleep 0.5; done; return 1; }
 wait_topic() { local end=$(( SECONDS + $2 )); while (( SECONDS < end )); do timeout 5 ros2 topic echo --once --no-arr "$1" >/dev/null 2>&1 && return 0; sleep 1; done; return 1; }
 
@@ -140,11 +158,8 @@ while (( SECONDS < end )); do
   done
 done
 echo "$(date +%s.%N),scenario_end" >> "$DIR/events.csv"
-if [[ -n "$WAV" ]]; then stop "$WAV"; echo "$(date +%s.%N),audio_wav_end" >> "$DIR/events.csv"; fi
-if [[ -n "$AVR" ]]; then stop "$AVR"; fi
-stop "$REC"; stop "$RES"; stop "$GAZE"; [[ -n "$DOA" ]] && stop "$DOA"; [[ -n "$MIC" ]] && stop "$MIC"
-ALL=()
-python3 "$TOOLS_DIR/bag_to_csv.py" "$DIR" > "$DIR/logs/bag_to_csv.log" 2>&1 || say "  WARNING: bag_to_csv failed"
+trap - INT TERM HUP
+finish
 
 python3 - "$DIR" "$TEST" "$COND" "$SECS" "${DEAD:-none}" "$REPO_DIR/data/reports/partA_summary.csv" <<'EOF'
 import csv, os, sys, statistics as st
