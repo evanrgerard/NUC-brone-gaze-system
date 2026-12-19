@@ -8,11 +8,15 @@
 # usb_cam -- mulai lewat `start_base_nuc13.sh`). No sudo, no init di sini:
 # script ini tidak pernah menyentuh op3 atau state machine.
 #
-#   run_partA_auto_nuc13.sh <test> <cond> <seconds> [label] [--rekam-av] [--pan-offset DEG]
+#   run_partA_auto_nuc13.sh <test> <cond> <seconds> [label] [--rekam-av] [--pan-offset DEG] [--pan-limit DEG]
 #     test  SA1 | SA5 | SA6 | SA7 | S1 | label bebas
 #     cond  V | AV          (V: audio_mode 'off', no mic/DoA;  AV: fusion_search)
 #     --pan-offset DEG  diteruskan ke gaze node sebagai pan_offset_deg (kalibrasi
 #                 mekanis head_pan; lihat memory pan_offset_deg kalau sudah tahu nilainya)
+#     --pan-limit DEG   diteruskan sebagai pan_limit_deg (default 70). Untuk bandingkan
+#                 dengan kondisi SA5 t1/t2 lama (pan_limit_deg=45) yang fisiknya memang
+#                 bergerak, vs t6-t8 (pan_limit_deg=70) yang software lapor bergerak
+#                 tapi fisiknya diam -- lihat analisis SA5 19 Des 2026.
 #     --rekam-av  juga rekam apa yang robot lihat/dengar (lihat run_partA_auto.sh)
 #   e.g. run_partA_auto_nuc13.sh SA1 V 600
 #        run_partA_auto_nuc13.sh SA7 AV 70
@@ -25,11 +29,12 @@
 # appended to data/reports/partA_summary.csv.
 set -euo pipefail
 
-REKAM_AV=0; PAN_OFFSET=0.0; POS=()
+REKAM_AV=0; PAN_OFFSET=0.0; PAN_LIMIT=70; POS=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
-    --rekam-av)   REKAM_AV=1; shift ;;
-    --pan-offset) PAN_OFFSET="${2:?--pan-offset needs DEG}"; shift 2 ;;
+    --rekam-av)    REKAM_AV=1; shift ;;
+    --pan-offset)  PAN_OFFSET="${2:?--pan-offset needs DEG}"; shift 2 ;;
+    --pan-limit)   PAN_LIMIT="${2:?--pan-limit needs DEG}"; shift 2 ;;
     *) POS+=("$1"); shift ;;
   esac
 done
@@ -73,7 +78,7 @@ if [[ "$REKAM_AV" == 1 && "$AUDIO" == 1 ]]; then TOPICS+=" /audio/mic_array_raw"
 GAZE_ARGS=(--ros-args \
   -r /robotis/present_joint_states:=/pan_saja/present_joint_states \
   -r /robotis/set_joint_states:=/pan_saja/set_joint_states \
-  -p "audio_mode:='$MODE'" -p camera_hfov_deg:=78.0 -p pan_limit_deg:=70 \
+  -p "audio_mode:='$MODE'" -p camera_hfov_deg:=78.0 -p "pan_limit_deg:=$PAN_LIMIT" \
   -p "pan_offset_deg:=$PAN_OFFSET")
 if [[ "$AUDIO" == 1 ]]; then
   # audio_search_turn_timeout_sec: default node 10.0s terlalu pendek untuk
