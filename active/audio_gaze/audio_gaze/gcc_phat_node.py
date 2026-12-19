@@ -59,6 +59,13 @@ Parameters:
     noise_floor_alpha (float, default 0.95) -- smoothing factor for the
         adaptive noise-floor estimate (closer to 1 = slower to adapt); also
         used for the per-bin noise spectrum behind snr_weighting.
+    noise_floor_min_dbfs (float, default -70.0) -- hard floor for the
+        adaptive noise estimate: it never adapts below this, no matter how
+        quiet a "silence" frame looks. Without this, a dropout/underrun frame
+        with anomalously tiny RMS can drag the floor towards 0, after which
+        any normal ambient sound reads as a huge SNR and is_speech never
+        turns off again (confirmed 19 Dec 2026: floor collapsed -71 -> -218
+        dBFS in 85s, is_speech flapped every 1-2 frames at confidence ~0.3).
     band_low_hz / band_high_hz (float, default 300.0 / 4000.0) -- speech band
         for the VAD energy and the GCC-PHAT band weight. Set 0.0 and
         sample_rate/2 to get the old full-band behaviour.
@@ -116,6 +123,7 @@ class GccPhatNode(Node):
         self.declare_parameter('doa_fov_deg', 110.0)
         self.declare_parameter('vad_snr_threshold_db', 9.0)
         self.declare_parameter('noise_floor_alpha', 0.95)
+        self.declare_parameter('noise_floor_min_dbfs', -70.0)
         self.declare_parameter('min_doa_confidence', 0.3)
         self.declare_parameter('noise_floor_warmup_sec', 1.5)
         self.declare_parameter('band_low_hz', 300.0)
@@ -135,6 +143,8 @@ class GccPhatNode(Node):
         self.doa_fov_deg = float(self.get_parameter('doa_fov_deg').value)
         self.vad_snr_threshold_db = self.get_parameter('vad_snr_threshold_db').value
         self.noise_floor_alpha = self.get_parameter('noise_floor_alpha').value
+        self.noise_floor_min_dbfs = float(self.get_parameter('noise_floor_min_dbfs').value)
+        self.noise_floor_min_rms = 10.0 ** (self.noise_floor_min_dbfs / 20.0)
         self.min_doa_confidence = self.get_parameter('min_doa_confidence').value
         self.noise_floor_warmup_sec = self.get_parameter('noise_floor_warmup_sec').value
         self.band_low_hz = float(self.get_parameter('band_low_hz').value)
@@ -233,9 +243,18 @@ class GccPhatNode(Node):
             # Only track the noise floor during silence, so a sustained loud
             # voice doesn't get slowly absorbed into the "floor" and stop
             # tripping the VAD.
-            self._noise_floor_rms = (
+            # max(..., noise_floor_min_rms): tanpa batas bawah ini, lantai bisa
+            # "runtuh" menuju 0 kalau ada frame diam yang RMS-nya kebetulan jauh
+            # lebih kecil dari noise fisik mic yang sebenarnya (mis. dropout/
+            # underrun capture). Begitu lantai jauh di bawah self-noise mic,
+            # SNR suara apapun meledak -> is_speech nyala terus walau diam
+            # (lihat analisis SA5 19 Des 2026: lantai -71 -> -218 dBFS dalam 85s,
+            # 50% frame gonta-ganti is_speech tiap 1-2 frame, confidence median
+            # cuma 0.33, arah lompat-lompat liar -- bukan suara sungguhan).
+            self._noise_floor_rms = max(
                 self.noise_floor_alpha * self._noise_floor_rms
-                + (1.0 - self.noise_floor_alpha) * rms)
+                + (1.0 - self.noise_floor_alpha) * rms,
+                self.noise_floor_min_rms)
             self._noise_spectrum.update(frame)
             direction_deg = 0.0
             confidence = 0.0
