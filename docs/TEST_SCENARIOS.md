@@ -363,8 +363,10 @@ Catatan: run 25 Nov (`before`) dilakukan dengan label kiri/kanan tertukar. Data 
 **E. Hasil**
 | TC | Crash | Perilaku selama gangguan | Waktu pulih (s) | Perlu restart | Status |
 |---|---|---|---|---|---|
-| TC-SA6-MIC | | | | | |
-| TC-SA6-CAM | | | | | |
+| TC-SA6-MIC | Tidak | `[MIC GAGAL]` TIDAK PERNAH muncul di log (0 baris ERROR sepanjang run); bukannya diam seperti V, `/audio/cue` tetap keluar dengan speech% naik dari ~0-9% ke 30-53% tepat di jendela cabut-colok (20261219_AV_SA6_t1, lihat `csv/rosout.csv`) | Tidak pulih sendiri dalam run itu maupun run berikutnya (t2, speech 40-72% sejak detik pertama) | Ya — perlu restart PipeWire (`wireplumber`/`pipewire`/`pipewire-pulse`) manual | **Fail** |
+| TC-SA6-CAM | | | | | belum diuji |
+
+**Temuan (19 Des 2026):** watchdog `real_mic_array_node._watchdog()` hanya mendeteksi dua kondisi gagal: stream berhenti total (`stream.active == False`) atau frame masuk tapi isinya nol semua (`zeros`, dalam `no_audio_timeout_sec`). Saat USB mic dicabut fisik, PipeWire ternyata tidak selalu menghasilkan salah satu dari dua kondisi itu — ada indikasi ia tetap mengalirkan data non-zero (kemungkinan transien elektrik dari kabel terputus, atau PipeWire diam-diam fallback ke sumber lain) yang lolos dari kedua pemeriksaan, sehingga `[MIC GAGAL]` tidak pernah ter-log padahal mic sedang gagal secara substansi. Data noisy itu juga memicu ulang bug noise-floor-collapse di `gcc_phat_node` (lihat [[sa5-doa-search-nuc13-19des]] kalau ada, atau analisis sesi 19 Des) yang sudah di-clamp sebagian tapi tidak dirancang untuk kasus "nyambung tapi isinya sampah". **Rekomendasi:** tambah pemeriksaan tingkat-sinyal (mis. RMS mendadak di luar rentang wajar, bukan cuma nol) di watchdog `real_mic_array_node`, bukan hanya di `gcc_phat_node`.
 
 ---
 
