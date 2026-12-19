@@ -1,0 +1,32 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1797657611.6922,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1797657611.6922,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1797657611.6922,INFO,rosbag2_recorder,Starting recording to '/home/brone/brone/03_gaze/brone_gaze_tools/data/runs/20261219_AV_SA5_t10/bag'
+0.0001,1797657611.6923,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0003,1797657611.6925,INFO,rosbag2_recorder,Listening for topics...
+0.0003,1797657611.6925,INFO,rosbag2_recorder,Recording...
+0.0004,1797657611.6925,INFO,rosbag2_recorder,Topics discovery started.
+0.996,1797657612.6882,INFO,rosbag2_recorder,Subscribed to topic '/pan_saja/present_joint_states'
+1.1046,1797657612.7968,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+1.1797,1797657612.8719,INFO,gcc_phat_node,"GCC-PHAT/SRP-PHAT SSL node running, listening on /audio/mic_array_raw. Feed it real capture-driver frames or run sim_mic_array_node for a hardware-free test."
+1.9872,1797657613.6793,INFO,robotis_controller,Successfully set control module: none
+1.9872,1797657613.6794,INFO,robotis_controller,Successfully set control module: head_control_module
+2.0049,1797657613.697,INFO,real_mic_array_node,"Real mic array capture running on device pipewire (PIPEWIRE_NODE=brone-mic-raw4) @ 16000 Hz, 4-channel stream opened, publishing only raw channels [0, 3, 2, 1] -> /audio/mic_array_raw as 4 channel(s)."
+2.0049,1797657613.697,INFO,real_mic_array_node,[MIC OK] Audio diterima dari brone-mic-raw4.
+2.6783,1797657614.3705,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+2.6785,1797657614.3707,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+2.6786,1797657614.3707,INFO,rosbag2_recorder,Topics discovery stopped.
+2.7567,1797657614.4489,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+2.7567,1797657614.4489,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+2.7567,1797657614.4489,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+2.7567,1797657614.4489,INFO,algo_gaze_node,"[HYST] hysteresis_enabled=False, delta=0.0, hold_sec=0.0"
+2.7567,1797657614.4489,INFO,algo_gaze_node,"[SEARCH] Arah terkunci: lock saja (tanpa dwell/sweep), turn timeout 15.0 s, toleransi sampai 5.0 deg; interupsi: pembicara terlihat ON, kunci ulang > 30 deg selama 0.5 s. Kunci setelah suara 0.50 s (arah median). Ketemu = siapa pun terlihat setelah sampai."
+2.7567,1797657614.4489,INFO,algo_gaze_node,"[AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=25.0 deg"
+2.7567,1797657614.4489,INFO,algo_gaze_node,"[TALK] talk_sync=False, lock_target=True, publish_target_bearing=True"
+2.7568,1797657614.4489,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=-0.52, Tilt=0.02"
+2.7568,1797657614.4489,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+3.7411,1797657615.4333,WARN,algo_gaze_node,>>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+4.5345,1797657616.2267,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 49%, conf rata2 0.48, arah terakhir -66 deg, noise floor -70 dBFS"
+15.5345,1797657627.2267,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 70%, conf rata2 0.34, arah terakhir -84 deg, noise floor -70 dBFS"
+26.5343,1797657638.2265,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 71%, conf rata2 0.32, arah terakhir +90 deg, noise floor -70 dBFS"
+37.5432,1797657649.2354,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 72%, conf rata2 0.31, arah terakhir -62 deg, noise floor -70 dBFS"

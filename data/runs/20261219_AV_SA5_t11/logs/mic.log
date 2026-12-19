@@ -1,0 +1,2 @@
+[INFO] [1797657929.061692211] [real_mic_array_node]: Real mic array capture running on device pipewire (PIPEWIRE_NODE=brone-mic-raw4) @ 16000 Hz, 4-channel stream opened, publishing only raw channels [0, 3, 2, 1] -> /audio/mic_array_raw as 4 channel(s).
+[INFO] [1797657930.062351714] [real_mic_array_node]: [MIC OK] Audio diterima dari brone-mic-raw4.

@@ -1,0 +1,42 @@
+bag_time_sec,bag_epoch_sec,level,node,message
+0.0,1797654962.2343,INFO,rosbag2_recorder,Press SPACE for pausing/resuming
+0.0,1797654962.2343,INFO,rosbag2_recorder,Event publisher thread: Started
+0.0,1797654962.2343,INFO,rosbag2_recorder,Starting recording to '/home/brone/brone/03_gaze/brone_gaze_tools/data/runs/20261219_AV_SA5_t8/bag'
+0.0,1797654962.2343,INFO,rosbag2_recorder,Subscribed to topic '/rosout'
+0.0001,1797654962.2344,INFO,rosbag2_recorder,Listening for topics...
+0.0001,1797654962.2344,INFO,rosbag2_recorder,Recording...
+0.0002,1797654962.2345,INFO,rosbag2_recorder,Topics discovery started.
+1.1915,1797654963.4258,INFO,rosbag2_recorder,Subscribed to topic '/audio/cue'
+1.2679,1797654963.5022,INFO,gcc_phat_node,"GCC-PHAT/SRP-PHAT SSL node running, listening on /audio/mic_array_raw. Feed it real capture-driver frames or run sim_mic_array_node for a hardware-free test."
+1.3656,1797654963.5999,INFO,rosbag2_recorder,Subscribed to topic '/pan_saja/present_joint_states'
+1.9982,1797654964.2325,INFO,real_mic_array_node,"Real mic array capture running on device pipewire (PIPEWIRE_NODE=brone-mic-raw4) @ 16000 Hz, 4-channel stream opened, publishing only raw channels [0, 3, 2, 1] -> /audio/mic_array_raw as 4 channel(s)."
+1.9982,1797654964.2325,INFO,real_mic_array_node,[MIC OK] Audio diterima dari brone-mic-raw4.
+2.3624,1797654964.5967,INFO,robotis_controller,Successfully set control module: none
+2.3624,1797654964.5967,INFO,robotis_controller,Successfully set control module: head_control_module
+2.7213,1797654964.9556,INFO,rosbag2_recorder,Subscribed to topic '/experiment/gaze_metrics'
+2.7213,1797654964.9556,INFO,rosbag2_recorder,All requested topics are subscribed. Stopping discovery...
+2.7214,1797654964.9557,INFO,rosbag2_recorder,Topics discovery stopped.
+2.7978,1797654965.0321,INFO,algo_gaze_node,Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+2.7978,1797654965.0321,INFO,algo_gaze_node,Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+2.7978,1797654965.0321,INFO,algo_gaze_node,Setup Kamera Brio Selesai.
+2.7978,1797654965.0321,INFO,algo_gaze_node,"[HYST] hysteresis_enabled=False, delta=0.0, hold_sec=0.0"
+2.7978,1797654965.0321,INFO,algo_gaze_node,"[SEARCH] Arah terkunci: lock saja (tanpa dwell/sweep), turn timeout 15.0 s, toleransi sampai 5.0 deg; interupsi: pembicara terlihat ON, kunci ulang > 30 deg selama 0.5 s. Kunci setelah suara 0.50 s (arah median). Ketemu = siapa pun terlihat setelah sampai."
+2.7978,1797654965.0321,INFO,algo_gaze_node,"[AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=25.0 deg"
+2.7978,1797654965.0321,INFO,algo_gaze_node,"[TALK] talk_sync=False, lock_target=True, publish_target_bearing=True"
+2.7978,1797654965.0321,INFO,algo_gaze_node,"SYNC OK (C++ Module): Start from Pan=0.18, Tilt=0.02"
+2.7978,1797654965.0321,INFO,algo_gaze_node,SUKSES: Head Module C++ Aktif.
+4.5571,1797654966.7914,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 46%, conf rata2 0.67, arah terakhir -84 deg, noise floor -71 dBFS"
+5.764,1797654967.9983,WARN,algo_gaze_node,>>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+15.5569,1797654977.7912,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 69%, conf rata2 0.41, arah terakhir -74 deg, noise floor -91 dBFS"
+26.5567,1797654988.791,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 74%, conf rata2 0.38, arah terakhir -84 deg, noise floor -110 dBFS"
+34.6806,1797654996.9149,INFO,algo_gaze_node,Target Stabil di Tengah. Waktu Transisi: 4241.54 ms
+34.8412,1797654997.0755,INFO,algo_gaze_node,"[SEARCH] Suara di -78.0 deg -> arah dikunci, menoleh."
+36.1334,1797654998.3677,INFO,algo_gaze_node,Target Bergerak. Timer Reset.
+36.5582,1797654998.7925,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 71%, conf rata2 0.32, arah terakhir -54 deg, noise floor -127 dBFS"
+47.557,1797655009.7913,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 75%, conf rata2 0.34, arah terakhir +78 deg, noise floor -146 dBFS"
+49.915,1797655012.1493,INFO,algo_gaze_node,[SEARCH] Belum sampai di -78.0 deg setelah 15.0 s -> mulai menunggu.
+49.916,1797655012.1503,INFO,algo_gaze_node,[SEARCH] Tidak ada orang di -78.0 deg -> mendengarkan lagi.
+58.5586,1797655020.7929,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 69%, conf rata2 0.39, arah terakhir -48 deg, noise floor -165 dBFS"
+69.557,1797655031.7913,INFO,gcc_phat_node,"[AUDIO STATUS] 172 frame/10s, speech 73%, conf rata2 0.31, arah terakhir +72 deg, noise floor -185 dBFS"
+79.5571,1797655041.7914,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 73%, conf rata2 0.31, arah terakhir -48 deg, noise floor -202 dBFS"
+89.5571,1797655051.7914,INFO,gcc_phat_node,"[AUDIO STATUS] 156 frame/10s, speech 72%, conf rata2 0.36, arah terakhir +68 deg, noise floor -218 dBFS"

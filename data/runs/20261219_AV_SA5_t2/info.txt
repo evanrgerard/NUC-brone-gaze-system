@@ -1,0 +1,9 @@
+run: 20261219_AV_SA5_t2
+created: 2026-12-19T09:22:48+07:00
+host: brone-NUC13ANHi7
+mode: LIVE, run_partA_auto_nuc13.sh (base nodes already running, no init)
+test: SA5  condition: AV  audio_mode: fusion_search  duration_s: 999999
+gaze_args: --ros-args -r /robotis/present_joint_states:=/pan_saja/present_joint_states -r /robotis/set_joint_states:=/pan_saja/set_joint_states -p audio_mode:='fusion_search' -p camera_hfov_deg:=78.0 -p pan_limit_deg:=45 -p pan_offset_deg:=10 -p mic_mount:=body
+topics: /experiment/gaze_metrics /pan_saja/present_joint_states /audio/cue /rosout
+rekam_av: 0
+repo_commit: 471f455

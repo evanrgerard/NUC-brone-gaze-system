@@ -1,0 +1,10 @@
+[INFO] [1797652955.850535277] [gcc_phat_node]: GCC-PHAT/SRP-PHAT SSL node running, listening on /audio/mic_array_raw. Feed it real capture-driver frames or run sim_mic_array_node for a hardware-free test.
+[INFO] [1797652965.851250032] [gcc_phat_node]: [AUDIO STATUS] 156 frame/10s, speech 39%, conf rata2 0.43, arah terakhir -102 deg, noise floor -77 dBFS
+[INFO] [1797652975.851539745] [gcc_phat_node]: [AUDIO STATUS] 156 frame/10s, speech 71%, conf rata2 0.39, arah terakhir +78 deg, noise floor -94 dBFS
+[INFO] [1797652986.851303099] [gcc_phat_node]: [AUDIO STATUS] 172 frame/10s, speech 69%, conf rata2 0.34, arah terakhir -112 deg, noise floor -113 dBFS
+[INFO] [1797652996.851371689] [gcc_phat_node]: [AUDIO STATUS] 156 frame/10s, speech 68%, conf rata2 0.34, arah terakhir +78 deg, noise floor -131 dBFS
+[INFO] [1797653006.851411484] [gcc_phat_node]: [AUDIO STATUS] 156 frame/10s, speech 67%, conf rata2 0.33, arah terakhir +114 deg, noise floor -148 dBFS
+[INFO] [1797653017.851484172] [gcc_phat_node]: [AUDIO STATUS] 172 frame/10s, speech 67%, conf rata2 0.33, arah terakhir +140 deg, noise floor -167 dBFS
+[INFO] [1797653027.851676567] [gcc_phat_node]: [AUDIO STATUS] 156 frame/10s, speech 62%, conf rata2 0.32, arah terakhir +130 deg, noise floor -185 dBFS
+[INFO] [1797653037.851605098] [gcc_phat_node]: [AUDIO STATUS] 156 frame/10s, speech 66%, conf rata2 0.32, arah terakhir -90 deg, noise floor -202 dBFS
+[INFO] [1797653047.854611693] [gcc_phat_node]: [AUDIO STATUS] 157 frame/10s, speech 70%, conf rata2 0.34, arah terakhir -80 deg, noise floor -218 dBFS

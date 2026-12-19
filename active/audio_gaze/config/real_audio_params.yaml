@@ -32,7 +32,7 @@ gcc_phat_node:
   ros__parameters:
     mic_array_radius_m: 0.0455      # measured: 91mm opposite-mic diagonal / 2
     mic_start_angle_deg: 0.0        # ch0 (belakang) di 0° math, CCW: belakang→kanan→depan→kiri
-    mic_array_yaw_offset_deg: 150.0 # 180 - 30° koreksi offset mic array
+    mic_array_yaw_offset_deg: 175.6 # kalibrasi SA3 NUC13 19 Des 2026 (calibrate_doa.py, konvergen 3 putaran dari 150.0, fit slope +1 offset -0.7 deg, rms 8.0 deg -- lihat data/calibration/calibration_notes.txt)
     speed_of_sound_mps: 343.0
     doa_grid_step_deg: 2.0
     vad_snr_threshold_db: 4.0       # real rooms are noisier than the simulation -- may need raising

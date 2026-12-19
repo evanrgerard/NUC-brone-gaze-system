@@ -1,0 +1,45 @@
+[INFO] [1797646972.555728078] [algo_gaze_node]: Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+[INFO] [1797646972.556169156] [algo_gaze_node]: Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+[INFO] [1797646972.582579196] [algo_gaze_node]: Setup Kamera Brio Selesai.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[INFO] [1797646972.665077781] [algo_gaze_node]: [HYST] hysteresis_enabled=False, delta=0.0, hold_sec=0.0
+[INFO] [1797646972.685227048] [algo_gaze_node]: [SEARCH] Arah terkunci: lock saja (tanpa dwell/sweep), turn timeout 10.0 s, toleransi sampai 5.0 deg; interupsi: pembicara terlihat ON, kunci ulang > 30 deg selama 0.5 s. Kunci setelah suara 0.50 s (arah median). Ketemu = siapa pun terlihat setelah sampai.
+[INFO] [1797646972.689008008] [algo_gaze_node]: [AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=25.0 deg
+[INFO] [1797646972.692016825] [algo_gaze_node]: [TALK] talk_sync=False, lock_target=True, publish_target_bearing=True
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1797646972.715171    9830 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797646972.741852    9830 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797646972.743981    9833 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797646972.743975    9826 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797646972.744326    9830 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797646972.761491    9832 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797646972.763295    9830 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797646972.764839    9840 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[INFO] [1797646972.895494359] [algo_gaze_node]: SYNC OK (C++ Module): Start from Pan=-0.44, Tilt=0.02
+[INFO] [1797646972.897499559] [algo_gaze_node]: SUKSES: Head Module C++ Aktif.
+[WARN] [1797646980.163219484] [algo_gaze_node]: >>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<
+W0000 00:00:1797646989.273044    9835 landmark_projection_calculator.cc:186] Using NORM_RECT without IMAGE_DIMENSIONS is only supported for the square ROI. Provide IMAGE_DIMENSIONS or use PROJECTION_MATRIX.
+[INFO] [1797647000.565398854] [algo_gaze_node]: [SEARCH] Suara di -66.0 deg -> arah dikunci, menoleh.
+[INFO] [1797647010.681096003] [algo_gaze_node]: [SEARCH] Belum sampai di -66.0 deg setelah 10.0 s -> mulai menunggu.
+[INFO] [1797647010.682046256] [algo_gaze_node]: [SEARCH] Orang ditemukan di kamera -> tracking biasa.
+[INFO] [1797647012.975707773] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 1007.21 ms
+[INFO] [1797647013.179463154] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1797647016.631926098] [algo_gaze_node]: [SEARCH] Suara di 18.0 deg -> arah dikunci, menoleh.
+[INFO] [1797647024.917112317] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 5800.17 ms
+[INFO] [1797647025.105428510] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1797647026.688512447] [algo_gaze_node]: [SEARCH] Belum sampai di 18.0 deg setelah 10.0 s -> mulai menunggu.
+[INFO] [1797647026.690235949] [algo_gaze_node]: [SEARCH] Tidak ada orang di 18.0 deg -> mendengarkan lagi.
+[INFO] [1797647029.087798759] [algo_gaze_node]: [SEARCH] Suara di -78.0 deg -> arah dikunci, menoleh.
+[INFO] [1797647039.116754156] [algo_gaze_node]: [SEARCH] Belum sampai di -78.0 deg setelah 10.0 s -> mulai menunggu.
+[INFO] [1797647039.117747864] [algo_gaze_node]: [SEARCH] Orang ditemukan di kamera -> tracking biasa.
+[INFO] [1797647045.836339471] [algo_gaze_node]: [SEARCH] Suara di 26.0 deg -> arah dikunci, menoleh.
+[INFO] [1797647055.879314528] [algo_gaze_node]: [SEARCH] Belum sampai di 26.0 deg setelah 10.0 s -> mulai menunggu.
+[INFO] [1797647055.880271853] [algo_gaze_node]: [SEARCH] Orang ditemukan di kamera -> tracking biasa.
+[INFO] [1797647059.802550050] [algo_gaze_node]: Target Stabil di Tengah. Waktu Transisi: 8413.37 ms
+[INFO] [1797647060.015960792] [algo_gaze_node]: Target Bergerak. Timer Reset.
+[INFO] [1797647064.536405805] [algo_gaze_node]: [SEARCH] Suara di -76.0 deg -> arah dikunci, menoleh.
+[INFO] [1797647074.757278305] [algo_gaze_node]: [SEARCH] Belum sampai di -76.0 deg setelah 10.0 s -> mulai menunggu.
+[INFO] [1797647074.758220039] [algo_gaze_node]: [SEARCH] Orang ditemukan di kamera -> tracking biasa.
+[INFO] [1797647118.006599092] [algo_gaze_node]: [SEARCH] Suara di 66.0 deg -> arah dikunci, menoleh.
+[INFO] [1797647128.092526400] [algo_gaze_node]: [SEARCH] Belum sampai di 66.0 deg setelah 10.0 s -> mulai menunggu.
+[INFO] [1797647128.093505517] [algo_gaze_node]: [SEARCH] Tidak ada orang di 66.0 deg -> mendengarkan lagi.

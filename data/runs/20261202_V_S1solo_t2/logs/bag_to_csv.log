@@ -1,8 +1,8 @@
-
-/home/brone-ub/brone-gaze-repo/data/runs/20261202_V_S1solo_t2/bag
-  gaze_metrics frames: 369  joint_states: 10529  audio_cue: 0  rosout: 62
-  CSV in /home/brone-ub/brone-gaze-repo/data/runs/20261202_V_S1solo_t2/csv
-  condition(s): ['None']
-  ToT (frame fraction, rough): 47.15%
-  mean FPS: 5.06   mean latency: 203.6 ms
-  frames with a switch_event: 0
+Traceback (most recent call last):
+  File "/home/evan/BRONE-Project/NUC-brone-gaze-system/tools/bag_to_csv.py", line 147, in <module>
+    main()
+  File "/home/evan/BRONE-Project/NUC-brone-gaze-system/tools/bag_to_csv.py", line 87, in main
+    for topic, msg, t, ep in read_bag(bag):
+  File "/home/evan/BRONE-Project/NUC-brone-gaze-system/tools/bag_to_csv.py", line 35, in read_bag
+    import rosbag2_py
+ModuleNotFoundError: No module named 'rosbag2_py'
