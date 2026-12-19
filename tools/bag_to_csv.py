@@ -93,7 +93,7 @@ def main():
             d['bag_time_sec'] = round(t, 4)
             d['bag_epoch_sec'] = round(ep, 4)
             metrics.append(d)
-        elif topic == '/robotis/present_joint_states':
+        elif topic in ('/robotis/present_joint_states', '/pan_saja/present_joint_states'):
             if 'head_pan' in msg.name and 'head_tilt' in msg.name:
                 joints.append((round(t, 4), round(ep, 4), msg.position[msg.name.index('head_pan')],
                                msg.position[msg.name.index('head_tilt')]))
