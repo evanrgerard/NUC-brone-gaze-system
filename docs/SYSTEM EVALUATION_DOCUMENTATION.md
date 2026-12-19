@@ -2,6 +2,8 @@
 
 *Diperbarui 30 November 2026 · dokumentasi utama evaluasi. Versi sebelumnya: "Rangkuman Dokumentasi BRONE — Serah Terima Akun" (24 November 2026, @Bery); isinya dipindah ke Lampiran.*
 
+**Catatan desain (18 Des 2026) — disederhanakan menjadi uji validasi fungsional.** Karena keterbatasan waktu dan jumlah orang, pengujian perilaku kini dipecah menjadi **Testing 1 (solo, Evan sendiri)** dan **Testing 2 (kelompok, 4 peran: target, distraktor visual, distraktor audio, noise)**, satu skenario gabungan (`T2_combined.csv`) menggantikan seluruh S2–S6. Keduanya diposisikan sebagai **uji validasi** (sesuai paradigma DSR di Bagian 1) — membuktikan sistem berperilaku sesuai rancangannya — **bukan eksperimen statistik untuk generalisasi**. **Hysteresis (+H), SA8, SA9/SA10 versi lama (ANOVA 2×2), dan desain Bagian B multi-kelompok/Latin square tidak lagi dipakai**, bukan karena datanya kurang, tapi karena memang bukan itu tujuan evaluasi ini. Kondisi uji hanya **V** dan **AV**. Bagian 2 dan 4 di bawah sudah diperbarui mengikuti desain baru ini; bagian yang masih memuat isi lama ditandai **[ARSIP]**.
+
 Dokumen ini adalah acuan utama evaluasi BRONE: konteks penelitian, desain evaluasi, ringkasan Bagian A, **Bagian B (uji peserta) secara lengkap**, analisis data, status implementasi, dan referensi sistem.
 
 | Dokumen | Isi |
@@ -24,8 +26,8 @@ Skripsi menambahkan cabang audio dan hysteresis ke sistem atensi visual BRONE mi
 | Paradigma | Design Science Research, dengan evaluasi kuantitatif sebagai validasi utama |
 | Baseline | Widana dan Setyawan (2026): visual saja (YOLO + MediaPipe + Mamdani FIS), ToT keseluruhan 46,09%, 3,89 FPS |
 | Kontribusi | Cabang audio (VAD + DoA GCC-PHAT/SRP-PHAT pada reSpeaker XVF3800), fusi ke FIS, dan hysteresis untuk kestabilan target |
-| Desain uji | Faktorial audio × hysteresis: V, V+H, AV, AV+H. Uji peserta hanya V+H lawan AV+H |
-| Instrumen persepsi | RoSAS saja (Godspeed dan TPS-HRI sudah dilepas) |
+| Desain uji | **[Diperbarui 18 Des 2026]** V lawan AV saja (hysteresis dihentikan). Testing 1 solo (SA-series + S1) dan Testing 2 kelompok 4 peran (skenario gabungan T2) |
+| Instrumen persepsi | RoSAS saja (Godspeed dan TPS-HRI sudah dilepas), diisi oleh 3 peserta non-target di Testing 2 |
 | Batas pustaka | Bukti penelitian hanya terbitan ≤ 31 Desember 2020; yang lebih baru di daftar terpisah; dokumen teknis/manual sebagai bukti implementasi |
 
 **Gap penelitian yang dipegang.** Baseline hanya memakai isyarat visual, sehingga tidak dapat menemukan pembicara di luar FoV dan tidak bisa membedakan siapa yang benar-benar berbicara di keramaian. Tinjauan atas makalah baseline juga mencatat tiga masalah: rumus Time-on-Target yang bermasalah, bukti yang tipis (4 peserta tanpa kondisi pembanding), dan spesifikasi FIS yang tidak dapat direproduksi. Skripsi ini menjawab celah itu dengan pembanding yang setara dan pengukuran persepsi yang terpisah dari metrik teknis.
@@ -36,46 +38,41 @@ Skripsi menambahkan cabang audio dan hysteresis ke sistem atensi visual BRONE mi
 2. **RQ2:** seberapa akurat dan cepat lokalisasi suara pada berbagai tingkat derau dan reverberasi?
 3. **RQ3:** apakah perbaikan teknis terbaca sebagai responsivitas, kompetensi, dan kepercayaan yang lebih tinggi? (Ini tidak boleh diasumsikan.)
 
-**Status bab.** Bab 3 (Metodologi) sudah lengkap: DSR, empat tahap desain, subjek dan lokasi, arsitektur, enam kondisi uji termasuk cocktail-party, serta analisis statistik (ANOVA berulang, koreksi Holm-Bonferroni, TOST, model efek campuran, G*Power). Masih ada placeholder dalam kurung siku untuk nilai lab dan institusi. Draf lengkap Bab 1–7 juga pernah ditulis di sebuah Claude Doc pada percakapan "Writing - Multimodal robot attention system paper", dengan bagian data hasil ditandai highlight.
+**Status bab.** Bab 3 (Metodologi) perlu ditulis ulang mengikuti desain 18 Des 2026: dua testing (solo + kelompok 4 peran) menggantikan enam kondisi uji S1–S6 dan desain faktorial audio × hysteresis. RQ3 (persepsi) kini diuji secara deskriptif dengan n=3 per kondisi (DV, DA, N), bukan ANOVA berulang/G*Power berdaya penuh; ini harus dilaporkan secara eksplisit sebagai keterbatasan metodologis, bukan disamarkan. Draf lama (Bab 1–7, desain 2×2+hysteresis) di Claude Doc "Writing - Multimodal robot attention system paper" sudah usang pada bagian metodologi dan harus direvisi ulang.
 
 ---
 
 ## 2. Desain evaluasi
 
-### 2.1 Dua bagian pengujian
+### 2.1 Dua testing (desain 18 Des 2026)
 
-| Bagian | Isi | Peserta | Konfigurasi | Dokumen rinci |
+| Testing | Isi | Pelaksana | Konfigurasi | Dokumen rinci |
 |---|---|---|---|---|
-| **A — uji sistem** | Stabilitas, audio (VAD, DoA), menoleh ke suara, masukan hilang, sumber daya, kalibrasi hysteresis, uji kering, perbandingan 2 × 2 | Tidak ada (rekan lab/LS sebagai pembicara) | V, V+H, AV, AV+H | `TEST_SCENARIOS.md` |
-| **B — uji peserta** | Perbandingan Kondisi A (V+H) dan Kondisi B (AV+H) dengan kelompok 3–4 orang, metrik teknis + kuesioner RoSAS | Ya | V+H, AV+H | Bagian 4 dokumen ini |
+| **1 — solo** | Stabilitas, audio (VAD, DoA), menoleh ke suara, masukan hilang, sumber daya (SA1–SA7), plus S1 (target tunggal) | Evan sendiri | V, AV | `TEST_SCENARIOS.md`, `SKENARIO_S1_S4.md` |
+| **2 — kelompok** | Satu skenario gabungan (T2): target + distraktor visual + distraktor audio + noise, metrik teknis + kuesioner RoSAS (diisi 3 peserta non-target) | Evan + 3 orang | V, AV | `SKENARIO_S1_S4.md` bagian T2 |
 
-Bagian B baru boleh dimulai setelah Bagian A sampai SA9 (uji kering) Pass dan pasangan δ, τ_h terkunci di SA8.
+Testing 2 bisa dimulai begitu kalibrasi DoA (SA3) selesai; tidak ada lagi prasyarat hysteresis/uji kering SA8–SA9.
 
-### 2.2 Kondisi eksperimen (faktorial audio × hysteresis)
+**[ARSIP — desain lama, tidak dipakai]** Sebelumnya direncanakan Bagian A (uji sistem, faktorial V/V+H/AV/AV+H) dan Bagian B (uji peserta multi-kelompok, Kondisi A=V+H vs Kondisi B=AV+H, Latin square). Dihentikan 18 Des 2026 karena keterbatasan waktu dan jumlah orang.
 
-| Kode | Audio (`audio_mode`) | Hysteresis | Dipakai di |
-|---|---|---|---|
-| **V** | `off` | tidak | Bagian A |
-| **V+H** | `off` | ya (δ, τ_h) | Bagian A, Bagian B (Kondisi A) |
-| **AV** | `fusion_search` | tidak | Bagian A |
-| **AV+H** | `fusion_search` | ya (δ, τ_h) | Bagian A, Bagian B (Kondisi B) |
+### 2.2 Kondisi eksperimen (V vs AV, tanpa hysteresis)
 
-- **Hysteresis (H):** target baru hanya diterima bila skornya melebihi skor target sekarang sebesar **δ** dan keunggulan itu bertahan selama **τ_h** detik. Nilainya dikunci di SA8.
-- **Konfigurasi diagnostik (di luar desain 2 × 2):** **AV-NS** = `audio_mode:=fusion`. Audio hanya menandai orang yang terlihat sebagai pembicara, tanpa menoleh ke suara di luar FoV. Boleh dipakai untuk memisahkan efek fusi dari efek search.
-- **Status implementasi (30 Nov 2026):** H sudah diimplementasikan sebagai `TargetSelector` (`active/brone_core/scripts/target_selector.py`), dengan parameter `hysteresis_enabled` (default `false` = perilaku lama), `hysteresis_delta` (δ, satuan skor FIS), dan `hysteresis_hold_sec` (τ_h). FIS tidak diubah. Unit test lulus; **belum terpasang di NUC dan belum diuji di robot**. Menjalankan: `brone_session.sh <V|AV> <Sx> <t> --hyst <δ> <τ_h>` atau `brone_auto.sh <Sx>.csv --conds "V V+H AV AV+H" --hyst <δ> <τ_h>`. Setiap baris `gaze_metrics` mencatat `hysteresis_enabled`, `hysteresis_delta`, `hysteresis_hold_sec`, `hyst_blocked`, `hyst_challenger_id`, dan `target_id`.
+| Kode | Audio (`audio_mode`) | Dipakai di |
+|---|---|---|
+| **V** | `off` | Testing 1, Testing 2 |
+| **AV** | `fusion_search` | Testing 1, Testing 2 |
 
-### 2.3 Skenario S1–S6
+- **Hysteresis dihentikan (18 Des 2026):** `TargetSelector` (`active/brone_core/scripts/target_selector.py`) tetap ada di kode dengan `hysteresis_enabled` default `false`, tapi tidak dipakai dalam desain uji ini — tidak perlu `--hyst` di skrip otomasi.
+- **Konfigurasi diagnostik (opsional, di luar V/AV):** **AV-NS** = `audio_mode:=fusion`. Audio hanya menandai orang yang terlihat sebagai pembicara, tanpa menoleh ke suara di luar FoV. Boleh dipakai untuk memisahkan efek fusi dari efek search.
 
-| Kode | Skenario | Posisi | Yang diukur | Timeline |
-|---|---|---|---|---|
-| S1 | Satu pembicara | P2 | ToT, gaze lag | `data/scenarios/S1.csv` |
-| S2 | Bergantian di dalam FoV | P1, P3 | Ketepatan target, gaze lag, ToT | `S2.csv` |
-| S3 | Pembicara di luar FoV | P2 diam, P4 atau P5 bicara | Keberhasilan menoleh, waktu sampai on-target | `S3.csv` (P5) |
-| S4 | Bicara tumpang tindih | P1, P3 | Ketepatan target saat overlap, perpindahan semu | `S4.csv` |
-| S5 | Cocktail party (opsional) | P1–P3 + LS babble | Ketepatan target | [belum ada] |
-| S6 | Peralihan cepat, berbasis naskah | P1–P3 | Gaze lag, perpindahan semu per menit | [belum ada] |
+### 2.3 Skenario (Testing 1 dan Testing 2)
 
-Definisi S4 diambil dari timeline di repo (dua pembicara tumpang tindih). Cocokkan dengan Protokol Evaluasi sebelum dipakai.
+| Kode | Skenario | Posisi | Yang diukur | Timeline | Dipakai di |
+|---|---|---|---|---|---|
+| S1 | Satu pembicara (target solo) | P2 | ToT, gaze lag | `data/scenarios/S1.csv` | Testing 1 |
+| T2 | Gabungan: target + distraktor visual + distraktor audio + noise | T=P2, DV=P1, DA=P5, N=P4 | Ketepatan target, tertarik ke distraktor?, ToT, search salah arah | `data/scenarios/T2_combined.csv` | Testing 2 |
+
+**[ARSIP]** S2 (bergantian), S3 (luar FoV), S4 (tumpang tindih), S5 (cocktail party), S6 (naskah cepat) digantikan oleh T2 — definisinya tetap di `docs/SKENARIO_S1_S4.md` sebagai referensi.
 
 ### 2.4 Posisi P1–P5
 
@@ -124,153 +121,132 @@ Semua metrik di atas dihitung otomatis oleh `tools/analyze_runs.py <folder run>�
 
 ---
 
-## 3. Bagian A — uji sistem (ringkasan)
+## 3. Testing 1 — solo (ringkasan)
 
 Rincian setiap SA (identitas, kondisi, prosedur, kriteria, tabel hasil) ada di `TEST_SCENARIOS.md`.
 
 | ID | Uji | Keluaran utama | Lulus | RQ |
 |---|---|---|---|---|
-| SA1 | Kestabilan runtime, 10 menit per konfigurasi | Node mati, error, tren RAM | Tidak ada node mati, RAM tidak naik terus | 3 |
-| SA2 | VAD per tingkat derau (N0–N3): diam, bicara, bising non-bicara | % frame `is_speech`, TPR, FPR | N0: diam < 5%, bicara ≥ 70%, bising < 20% | 1 |
+| SA1 | Kestabilan runtime, 10 menit per konfigurasi (V, AV) | Node mati, error, tren RAM | Tidak ada node mati, RAM tidak naik terus | 3 |
+| SA2 | VAD pada N0: diam, bicara, bising non-bicara | % frame `is_speech`, TPR, FPR | N0: diam < 5%, bicara ≥ 70%, bising < 20% | 1 |
 | SA3 | Kalibrasi offset, 7 sudut (−90° s.d. +90°) | Offset, status mirrored | Fit setelah kalibrasi ≈ +1·true + 0 | 1 |
-| SA4 | Akurasi dan latensi DoA, 7 sudut × N0–N3 | MAE, RMSE, akurasi ±8°/±15°, bias, latensi (median, P95) | N0: \|galat\| ≤ 8°, RMSE ≤ 8° | 1 |
+| SA4 | Akurasi dan latensi DoA, 7 sudut × N0 | MAE, RMSE, akurasi ±8°/±15°, bias, latensi (median, P95) | N0: \|galat\| ≤ 8°, RMSE ≤ 8° | 1 |
 | SA5 | Menoleh ke suara di luar FoV (±70°) | Waktu mulai search, waktu on-target, bolak-balik | Search ≤ 1 s, arah ±15° | 1 |
-| SA6 | Masukan hilang (mic dicabut 20 s, lensa ditutup 5 s) | Crash, perilaku, waktu pulih | Tidak crash, AV+H kembali seperti V+H | 3 |
-| SA7 | Sumber daya komputasi (IDLE + 4 konfigurasi) | CPU, RAM, FPS, latensi, laju `/audio/cue` | FPS turun ≤ 10%, gaze ≥ 3 siklus/s | 3 |
-| SA8 | Sapuan δ × τ_h pada S2 dan S6 | Perpindahan semu, waktu respons | Pasangan δ dan τ_h dikunci | 3 |
-| SA9 | Uji kering Bagian B | Kelengkapan log, penanda giliran dan upaya ulang | Semua kolom terisi, sesi ≤ 75 menit | 2 |
-| SA10 | Perbandingan 2 × 2 pada S1–S6 | ToT, ketepatan target, gaze lag, perpindahan semu | ANOVA berulang + Holm | 1, 3 |
-| SA11 | DoA dua sumber bersamaan, N0 dan N3 | % frame ke tiap sumber, % arah "di antara" keduanya | Dilaporkan, tanpa batas lulus | 1 |
+| SA6 | Masukan hilang (mic dicabut 20 s, lensa ditutup 5 s) | Crash, perilaku, waktu pulih | Tidak crash, AV kembali seperti V | 3 |
+| SA7 | Sumber daya komputasi (IDLE + V + AV) | CPU, RAM, FPS, latensi, laju `/audio/cue` | FPS turun ≤ 10%, gaze ≥ 3 siklus/s | 3 |
+| S1 | Target tunggal (Evan sendiri), V vs AV | ToT, gaze lag, CPU/RAM | Dilaporkan, dasar Testing 2 | 1, 3 |
 
-Kolom RQ mengikuti tabel SA asli. Nomornya **tidak cocok** dengan definisi RQ1–RQ3 di dokumen evaluasi; misalnya akurasi DoA (SA4) tertulis RQ1, padahal definisinya RQ2. Lihat "Keputusan terbuka" di `SYSTEM EVALUATION_DOCUMENTATION.md`.
+~~SA8 (sapuan δ×τ_h), SA9 (uji kering Bagian B lama), SA10 (2×2 pada S1–S6), SA11 (DoA dua sumber bersamaan)~~ **[DIHENTIKAN 18 Des 2026]** — SA8–SA10 digantikan oleh Testing 2; SA11 dihentikan karena tidak ada kriteria lulus/gagal dan tidak dirujuk di rumusan masalah/tujuan/K-1–K-6, dan alasan awalnya (dasar asumsi SA10) gugur bersama SA10. SA2 dan SA4 dipersempit ke N0 saja — N1–N3 dihentikan, dicatat sebagai saran penelitian lanjutan (Bab 7), bukan kriteria wajib.
 
-**Urutan pelaksanaan:** SA1 → SA2 → SA3 → SA4 → SA11 → SA5 → SA6 → SA7 → **SA8 (kunci δ, τ_h)** → **SA9 (uji kering Bagian B)** → SA10.
+Kolom RQ mengikuti tabel SA asli. Nomornya **tidak cocok** dengan definisi RQ1–RQ3 di dokumen evaluasi; misalnya akurasi DoA (SA4) tertulis RQ1, padahal definisinya RQ2. Lihat "Keputusan terbuka" di bawah.
 
-**Penghambat saat ini:** hysteresis sudah ada di kode tetapi belum terpasang di NUC (menahan semua konfigurasi +H, SA8–SA10, dan Bagian B sampai terpasang), timeline S5/S6 belum ada, file derau babble belum disiapkan, dan kalibrasi DoA belum selesai. Lihat Bagian 6.
+**Urutan pelaksanaan:** SA1 → SA2 → SA3 → SA4 → SA5 → SA6 → SA7 → S1, lalu lanjut ke Testing 2.
+
+**Penghambat saat ini:** file derau babble belum disiapkan, dan kalibrasi DoA belum selesai. Lihat Bagian 6.
 
 ---
 
-## 4. Bagian B — uji peserta
+## 4. Testing 2 — kelompok (4 peran)
+
+*Desain 18 Des 2026, menggantikan Bagian B lama (multi-kelompok, V+H vs AV+H, Latin square). Isi lama diarsipkan di riwayat Git dokumen ini bila perlu dirujuk.*
 
 ### 4.1 Tujuan
-Bagian B menjawab dua hal dengan orang sungguhan dalam kelompok:
-1. apakah AV+H memilih dan menatap pembicara lebih tepat daripada V+H (metrik teknis, RQ1);
-2. apakah perbedaan itu terbaca oleh peserta sebagai robot yang lebih hangat, lebih kompeten, dan tidak lebih mengganggu (RoSAS, RQ3).
 
-Kenaikan metrik teknis **tidak boleh** disimpulkan sebagai kenaikan persepsi atau kepercayaan; keduanya diuji terpisah.
+**Testing 2 adalah uji validasi fungsional, bukan eksperimen statistik.** Sesuai paradigma Design Science Research (Bagian 1): tujuannya memverifikasi bahwa artefak (sistem AV) benar-benar mencapai tujuan rancangannya — memilih dan mempertahankan target yang tepat di tengah distraktor — bukan menguji hipotesis untuk digeneralisasi secara statistik ke populasi. Kriterianya adalah **lulus/gagal terhadap perilaku yang dirancang** (lihat 4.11), bukan nilai-p.
+
+Dua hal yang divalidasi dengan kelompok 4 orang (Evan + 3):
+1. apakah AV memilih dan menatap target lebih tepat daripada V, di tengah distraktor visual, distraktor audio di luar FoV, dan derau latar (validasi fungsional RQ1 — berhasil/gagal per kriteria di 4.11, dilaporkan juga sebagai angka deskriptif untuk konteks);
+2. apakah perbedaan itu terbaca oleh peserta non-target sebagai robot yang lebih hangat, lebih kompeten, dan tidak lebih mengganggu (RoSAS, RQ3, n=3) — dilaporkan sebagai observasi awal yang mendukung atau tidak mendukung desain, bukan temuan yang digeneralisasi.
+
+Kenaikan metrik teknis **tidak boleh** disimpulkan sebagai kenaikan persepsi atau kepercayaan; keduanya dilaporkan terpisah. RoSAS n=3 tidak diuji dengan Wilcoxon/TOST (itu untuk klaim statistik generalisasi, yang bukan tujuan Testing 2); skornya dilaporkan sebagai data pendukung validasi kualitatif.
 
 ### 4.2 Desain
-- **Dalam-kelompok (within-group):** setiap kelompok menjalani Kondisi A (V+H, `audio_mode:=off`) dan Kondisi B (AV+H, `audio_mode:=fusion_search`). Pasangan δ, τ_h sama di kedua kondisi (hasil SA8).
-- **Penyeimbangan urutan:** kelompok bernomor ganjil menjalani A lalu B, kelompok bernomor genap B lalu A.
-- **Penyamaran:** peserta hanya mengenal "Sesi 1" dan "Sesi 2". Kode kondisi hanya diketahui operator dan dicatat di lembar log. Fasilitator sebaiknya juga tidak diberi tahu [keputusan].
-- **Skenario per sesi:** S1, S2, S3, S6, dan S5 (opsional), dengan urutan yang sama di kedua sesi untuk satu kelompok. Urutan antar kelompok [tetap / diacak dengan Latin square — keputusan].
-- **Unit analisis:** peserta untuk RoSAS; run (kelompok × sesi × skenario × trial) untuk metrik teknis.
+- **Satu kelompok, dalam-kelompok (within-group):** kelompok yang sama menjalani Kondisi V dan Kondisi AV, pada skenario gabungan T2 (`data/scenarios/T2_combined.csv`).
+- **Peran:** T (target, diisi Evan), DV (distraktor visual), DA (distraktor audio), N (noise). Lihat definisi lengkap di `docs/SKENARIO_S1_S4.md` bagian "T2 — Skenario gabungan".
+- **Penyeimbangan urutan:** beberapa trial per kondisi; urutan kondisi diputar otomatis tiap trial oleh `brone_auto.sh --conds "V AV"` (sama seperti Testing 1).
+- **Unit analisis:** peserta (DV, DA, N) untuk RoSAS, n=3 per kondisi; run (kondisi × trial) untuk metrik teknis.
 
 ### 4.3 Peserta
-- **Jumlah:** [34] peserta (draf Bab 3; dasar perhitungan G*Power) dalam kelompok 3–4 orang, yaitu sekitar [9–12] kelompok.
-- **Kriteria inklusi:** usia ≥ 18 tahun, berbicara dan mendengar bahasa Indonesia tanpa hambatan, belum pernah mengikuti uji BRONE.
-- **Kriteria eksklusi:** terlibat dalam pengembangan BRONE. Rekan lab hanya dipakai untuk uji kering (SA9).
+- **Jumlah:** 4 orang total: Evan (peran T) + 3 orang direkrut untuk DV, DA, N.
+- **Kriteria inklusi:** usia ≥ 18 tahun, berbicara dan mendengar bahasa Indonesia tanpa hambatan.
 - **Persetujuan:** informed consent tertulis, termasuk izin perekaman audio/video. Peserta boleh berhenti kapan saja tanpa alasan.
 - **Izin:** izin etik FILKOM UB [menunggu]; izin pemakaian RoSAS [menunggu].
-- **Kompensasi:** [ditentukan].
 
 ### 4.4 Ruang dan tata letak
-- Robot berdiri di titik tetap. Posisi P1–P5 ditandai lakban sesuai Denah Lakban Uji (Bagian 2.4).
-- Pada S1–S3 dan S6, P1–P3 diisi peserta, sedangkan P4/P5 hanya diisi ketika skenario membutuhkannya (S3). Peserta yang tidak sedang dipakai berdiri di luar FoV dan diam.
-- Untuk S5, LS babble diletakkan di [posisi] dan diputar lewat `scenario_player.py --sink`, tidak lewat speaker robot.
+- Posisi T=P2 (0°), DV=P1 (−20°, dalam kamera), DA=P5 (+70°, luar kamera), N=P4 (−70°) — sesuai `T2_combined.csv`, ditandai lakban sesuai Bagian 2.4.
 - Tingkat derau ruang (N0, dBA) diukur di posisi robot setiap awal sesi dan dicatat di lembar log.
-- Kamera dokumentasi eksternal (video) merekam dari [posisi] untuk verifikasi; filenya disimpan terpisah dari data run.
+- Kamera dokumentasi eksternal (video) merekam untuk verifikasi; filenya disimpan terpisah dari data run.
 
 ### 4.5 Peran tim
+- **Operator** (Evan, merangkap T): menyalakan sistem (Bagian 2.8 di `TEST_SCENARIOS.md`), menjalankan `brone_auto.sh`, dan berperan sebagai target dalam skenario.
+- Dengan hanya 4 orang total, tidak ada fasilitator/pencatat terpisah — `scenario_player.py` memberi aba-aba otomatis dan mencatat `events.csv` sendiri.
 
-| Peran | Tugas | Tidak boleh |
-|---|---|---|
-| Operator | Menyalakan sistem (Bagian A 2.8 di `TEST_SCENARIOS.md`), menjalankan dan menghentikan run, mengganti kondisi di jeda, mengisi kolom kondisi di lembar log | Menyentuh CLI BOS setelah `init`; menyebut kondisi di depan peserta |
-| Fasilitator | Brief, menempatkan peserta, memberi aba-aba giliran bicara sesuai naskah, membagikan kuesioner | Mengarahkan pendapat peserta tentang robot |
-| Pencatat | Mengisi lembar log, mengetik penanda di jendela `mark`, mengukur waktu per tahap | — |
+### 4.6 Alur sesi (satu kelompok)
 
-Minimal dua orang; fasilitator dan pencatat boleh dirangkap satu orang [keputusan].
-
-### 4.6 Alur sesi kelompok (≤ 75 menit)
-
-| Tahap | Menit (rencana) | Isi |
-|---|---|---|
-| 0. Persiapan (sebelum peserta datang) | −20 – 0 | Sistem dinyalakan sampai `init`; cek kamera, RMS mic, satu arah DoA cepat, ruang disk; ukur N0 |
-| 1. Brief dan persetujuan | 0 – 10 | Tujuan umum tanpa menyebut audio atau kondisi; consent; data demografi; pembagian posisi |
-| 2. Penempatan dan latihan | 10 – 15 | Peserta berdiri di tanda lakban; satu giliran latihan tanpa merekam |
-| 3. Sesi 1 | 15 – 35 | S1, S2, S3, S6, [S5], [1–2] trial per skenario |
-| 4. Kuesioner sesi 1 | 35 – 42 | RoSAS per peserta |
-| 5. Jeda dan ganti kondisi | 42 – 47 | Operator menjalankan ulang gaze node dengan kondisi lain di luar pandangan peserta |
-| 6. Sesi 2 | 47 – 67 | Skenario dan urutan sama dengan Sesi 1 |
-| 7. Kuesioner sesi 2 | 67 – 72 | RoSAS per peserta |
-| 8. Debrief | 72 – 75 | Penjelasan kedua kondisi; pertanyaan terbuka [opsional] |
-
-Angka menit adalah anggaran rencana dan diverifikasi di SA9. Kalau uji kering melebihi 75 menit, yang dipangkas pertama adalah S5 lalu jumlah trial.
-
-**Per run:** gaze node, DoA, dan perekaman dijalankan ulang setiap run; op3, state machine, dan kamera tetap berjalan supaya robot tidak perlu `init` ulang. Protokol sebelumnya menulis "jalankan ulang semua node setiap run"; pilihannya dicatat di Keputusan terbuka.
+| Tahap | Isi |
+|---|---|
+| 0. Persiapan | Sistem dinyalakan; cek kamera, RMS mic, kalibrasi DoA (SA3 Pass); ukur N0 |
+| 1. Brief dan persetujuan | Tujuan umum tanpa menyebut kondisi; consent; pembagian peran (DV, DA, N) dan posisi |
+| 2. Latihan | Satu giliran latihan tanpa merekam, memastikan tiap peran paham aba-abanya (lihat instruksi per peran di `SKENARIO_S1_S4.md`) |
+| 3. Run kondisi V | `brone_auto.sh data/scenarios/T2_combined.csv --trials 3 --conds "V AV"` menjalankan V dan AV bergantian otomatis |
+| 4. Kuesioner setelah V | RoSAS oleh DV, DA, N |
+| 5. Kuesioner setelah AV | RoSAS oleh DV, DA, N |
+| 6. Debrief | Penjelasan kedua kondisi; pertanyaan terbuka [opsional] |
 
 ### 4.7 Skenario dan aba-aba giliran
 
-| S | Pemeran | Isi untuk peserta | Aba-aba |
-|---|---|---|---|
-| S1 | P2 | Bicara 3 × 10 s ke robot | Layar `scenario_player.py` menghadap peserta ("P2: BICARA/STOP") atau kartu fasilitator |
-| S2 | P1, P3 | Bergantian bicara 8 s | idem |
-| S3 | P2 diam, P5 (atau P4) | P5 memanggil robot 3 × 6 s | idem |
-| S6 | P1–P3 | Naskah giliran cepat [naskah ditulis] | Fasilitator membaca urutan; naskah sama di kedua sesi |
-| S5 (opsional) | P1–P3 + LS babble | Percakapan bergiliran di atas babble | idem |
+Didefinisikan penuh di `docs/SKENARIO_S1_S4.md` bagian "T2 — Skenario gabungan". Timeline memakai label peran (T, DV, DA, N) sebagai nama "speaker" di `T2_combined.csv`, sehingga `events.csv` otomatis mencatat "T mulai", "DV mulai", dst.
 
-Untuk Bagian B, timeline memakai label posisi (P1…P5) sebagai nama pembicara supaya `events.csv` langsung mencatat "P3 mulai" dan "P3 selesai".
+### 4.8 Penanda dan upaya ulang
 
-### 4.8 Penanda giliran dan upaya ulang
-
-Semua kejadian dicatat di `events.csv` run (format `epoch_sec,event`), otomatis oleh `scenario_player.py` atau diketik di jendela `mark`:
-
-| Penanda | Contoh | Ditulis oleh |
-|---|---|---|
-| Mulai/selesai giliran | `P3 mulai`, `P3 selesai` | `scenario_player.py` (otomatis) |
-| Awal/akhir skenario | `scenario_start`, `scenario_end` | otomatis |
-| Upaya ulang | `ulang: peserta salah giliran` | Pencatat (`mark`) |
-| Trial gugur | `gugur: CLI disentuh` | Pencatat |
-| Catatan | `catatan: P1 batuk 32 s` | Pencatat |
-
-**Aturan gugur dan ulang:** trial gugur bila CLI BOS disentuh, ada node yang mati, peserta keluar dari tanda, atau ada interupsi dari luar. Trial gugur diulang sekali; bila gugur lagi, skenario itu ditandai Inconclusive untuk sesi tersebut [batas ulang].
+Sama seperti Testing 1/`brone_auto.sh`: `scenario_start`/`scenario_end` dan tiap giliran dicatat otomatis oleh `scenario_player.py` di `events.csv`. Trial gugur bila ada node yang mati atau interupsi dari luar; diulang sekali.
 
 ### 4.9 Lembar log sesi
 
-Satu baris per run. Semua kolom wajib terisi; ini yang diperiksa di SA9.
-
-| Kelompok | Sesi | Kondisi (A/B, operator) | Skenario | Trial | Folder run | Mulai | Selesai | Giliran tercatat | Ulang (x) | Gugur (y/n, alasan) | N0 (dBA) | Catatan |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| K01 | 1 | | S1 | 1 | | | | | | | | |
-
-**Penamaan run:** `brone_session.sh <V|AV> K<kk>_Ses<s>_<Sx> <t> --hyst <δ> <τ_h>` (kondisi A = `V`, kondisi B = `AV`, keduanya dengan `--hyst`) menghasilkan folder `data/runs/<YYYYMMDD>_<V|AV>+H_K<kk>_Ses<s>_<Sx>_t<t>/`. Berkas `.mcap` dicadangkan ke disk eksternal setiap akhir hari.
+Satu baris per run (kondisi × trial), diisi dari output `brone_auto.sh` dan folder `data/runs/<tanggal>_<V|AV>_T2_combined_t<N>/`.
 
 ### 4.10 Kuesioner RoSAS
 - **Instrumen:** Robotic Social Attributes Scale (Carpinella dkk., 2017), 18 item dalam 3 subskala: Warmth, Competence, Discomfort (masing-masing 6 item), skala 1–9.
-- **Waktu:** diisi setiap peserta setelah Sesi 1 dan setelah Sesi 2.
+- **Waktu:** diisi oleh DV, DA, N setelah kondisi V dan setelah kondisi AV (n=3 per kondisi).
 - **Bahasa:** terjemahan Indonesia [perlu diperiksa dan disetujui pembimbing; izin pemakaian menunggu].
-- **Penyimpanan:** `data/questionnaire/rosas_responses.csv` dengan kolom `peserta_id, kelompok, sesi, kondisi, item_01 … item_18`. Kondisi diisi dari lembar log setelah sesi, bukan oleh peserta.
+- **Penyimpanan:** `data/questionnaire/rosas_responses.csv` dengan kolom `peserta_id, peran (DV/DA/N), kondisi, item_01 … item_18`.
 - Godspeed dan TPS-HRI tidak dipakai lagi.
+- **Catatan desain:** RoSAS di Testing 2 adalah instrumen validasi kualitatif (n=3), bukan instrumen uji hipotesis — dilaporkan sebagai rata-rata dan rentang per subskala untuk mendukung atau menantang desain, bukan untuk diuji signifikansinya.
 
-### 4.11 Metrik Bagian B
-- **Teknis (per run):** ToT, ketepatan target, gaze lag, perpindahan semu per menit (S2, S6), keberhasilan menoleh dan waktu sampai on-target (S3). Definisinya di Bagian 2.6.
-- **Persepsi (per peserta per sesi):** skor rata-rata subskala Warmth, Competence, dan Discomfort.
+### 4.11 Metrik dan kriteria validasi Testing 2
+
+**Teknis (per run, definisi di Bagian 2.6):** ketepatan target (target = T?), ToT pada T, apakah kepala tertarik ke DV (distraksi visual) atau search salah arah ke DA, jumlah search yang dipicu DA.
+
+**Kriteria lulus (validasi fungsional, bukan ambang statistik):**
+
+| Perilaku yang divalidasi | Kriteria lulus | Kondisi |
+|---|---|---|
+| Target tidak tertarik ke distraktor visual (DV) murni isyarat gerak tanpa bicara | Target tetap = T selama DV melambai/menunjuk | V dan AV |
+| AV tidak salah search ke distraktor audio (DA) di luar FoV saat T sudah di-engage | `audio_search_active` tidak terpicu signifikan oleh DA, atau pulih cepat ke T | AV |
+| Sistem tahan terhadap derau latar (N) | VAD/FIS tidak mengambil keputusan salah akibat N, ToT pada T tidak runtuh | V dan AV |
+| AV mengungguli V secara kualitatif | ToT dan ketepatan target pada AV ≥ V dalam skenario gabungan | Perbandingan V vs AV |
+
+Hasil tiap kriteria dilaporkan **berhasil / gagal sebagian / gagal**, dengan angka pendukung (ToT %, jumlah search salah arah, dll.) sebagai bukti, bukan sebagai dasar uji signifikansi.
+
+**Persepsi (per peserta per kondisi):** skor rata-rata subskala Warmth, Competence, dan Discomfort dari DV, DA, N — dilaporkan sebagai observasi pendukung (mendukung/tidak mendukung arah yang diharapkan), bukan hasil uji hipotesis.
 
 ### 4.12 Keselamatan dan privasi
 - Kepala robot bergerak sendiri: peserta berdiri minimal [1 m] dari robot. Operator menghentikan gaze node (Ctrl+C) bila ada risiko; perintah `stop` mempertahankan pose terakhir.
-- Data peserta memakai ID samaran (K01-P2, …); daftar nama dan formulir consent disimpan terpisah dari data run.
+- Data peserta memakai ID samaran; daftar nama dan formulir consent disimpan terpisah dari data run.
 - Video dokumentasi hanya untuk verifikasi dan tidak dipublikasikan tanpa izin tertulis.
 
 ---
 
 ## 5. Analisis data
 
+**Catatan paradigma (18 Des 2026):** Bagian 3 dan 4 adalah **uji validasi fungsional** (DSR), bukan eksperimen untuk generalisasi statistik. Analisis di bawah ini karenanya berbasis kriteria lulus/gagal terhadap perilaku yang dirancang (lihat 4.11), dengan angka deskriptif sebagai bukti pendukung — bukan uji hipotesis (ANOVA, Wilcoxon, TOST, G*Power), yang semuanya dihentikan dari desain 18 Des 2026 karena memang bukan itu tujuan evaluasinya.
+
 - **Galat sudut** selalu dihitung melingkar: `((estimasi − acuan + 180) mod 360) − 180`.
-- **Bagian A:** setiap SA dianalisis sesuai kriterianya di `TEST_SCENARIOS.md`. SA10 memakai ANOVA berulang audio × hysteresis × skenario untuk ToT, ketepatan target, gaze lag, dan perpindahan semu, dengan koreksi Holm. Asumsi sferisitas diperiksa dan dikoreksi Greenhouse–Geisser bila perlu.
-- **Bagian B, persepsi:** Wilcoxon signed-rank per subskala RoSAS (Kondisi A lawan B), dengan koreksi Holm untuk tiga subskala. Bila klaimnya "tidak lebih buruk" (misalnya Discomfort), dipakai uji ekuivalensi TOST dengan batas [ditentukan].
-- **Bagian B, teknis:** model efek campuran dengan peserta/run bersarang dalam kelompok, sesuai draf Bab 3.
-- **Ukuran sampel:** perhitungan G*Power di Bab 3; jumlah peserta mengikuti hasil itu.
-- **Aturan tafsir:** perbaikan metrik teknis dan perubahan skor RoSAS dilaporkan dan disimpulkan secara terpisah.
+- **Testing 1:** setiap SA dianalisis sesuai kriterianya di `TEST_SCENARIOS.md` — lulus/gagal per kriteria teknis (mis. MAE DoA ≤ 8°), dibandingkan V vs AV.
+- **Testing 2, teknis:** dicocokkan terhadap kriteria validasi di 4.11 (target tidak tertarik distraktor, AV tidak salah search, tahan derau, AV ≥ V), dengan ToT/ketepatan target per trial sebagai bukti pendukung.
+- **Testing 2, persepsi:** skor rata-rata dan rentang tiap subskala RoSAS per kondisi (n=3) dilaporkan sebagai observasi kualitatif yang mendukung atau menantang hasil validasi teknis — tidak diuji signifikansinya.
+- **Ukuran sampel:** n=1 (Testing 1, solo) dan n=4/n=3 (Testing 2) adalah pilihan desain yang konsisten dengan tujuan validasi fungsional, bukan kekurangan yang perlu "ditambal" dengan uji statistik yang tidak didukung datanya. Tetap dicatat di laporan bahwa hasil ini tidak digeneralisasi ke populasi pengguna.
+- **Aturan tafsir:** perbaikan metrik teknis dan perubahan skor RoSAS dilaporkan dan disimpulkan secara terpisah, keduanya sebagai bukti validasi fungsional/kualitatif, bukan bukti statistik.
 
 ---
 
@@ -280,7 +256,7 @@ Satu baris per run. Semua kolom wajib terisi; ini yang diperiksa di SA9.
 |---|---|---|
 | FIS | Robot menjalankan **FIS v1** (7 input, 12 aturan). FIS v2 (8 input, 16 aturan) masih rancangan dan belum diterapkan | Semua prediksi di `TEST_SCENARIOS.md` berbasis v1 dan diperbarui bila v2 diterapkan |
 | Temuan FIS v1 | Orang diam di tengah gambar bernilai 0,485, pembicara di luar tengah (`angle` ≥ 0,3) bernilai 0,433. Target yang sedang ditatap hampir tidak bisa direbut pembicara lain di dalam FoV | Pada S2/S4 diprediksi tidak ada perpindahan target di V maupun AV. Konsisten dengan cacat v1 di Bagian 8.3 (aturan 12 selalu menyala, bukti tambahan bisa menurunkan skor) |
-| Hysteresis (δ, τ_h) | Sudah diimplementasikan (`TargetSelector`, default mati, unit test lulus); belum terpasang di NUC dan belum diuji di robot | Menahan semua konfigurasi +H, SA8–SA10, dan Bagian B sampai terpasang |
+| Hysteresis (δ, τ_h) | Sudah diimplementasikan (`TargetSelector`, default mati, unit test lulus); **dihentikan dari desain uji 18 Des 2026** (keterbatasan waktu/orang), kode tetap ada tapi tidak dipakai | Tidak lagi menahan apa pun — V dan AV langsung dijalankan tanpa +H |
 | Kalibrasi DoA | `mic_array_yaw_offset_deg` masih placeholder; run 25 Nov menunjukkan indikasi urutan kanal terbalik (mirrored) | Semua hasil AV belum valid sampai SA3 Pass |
 | Gerak kepala | ±3,5 keputusan/s; gain tracking kecil, sehingga menoleh 70° ke pembicara bisa butuh > 10 s sampai on-target | Batas waktu on-target di SA5/SA10 perlu realistis |
 | Search | Berhenti bila jeda bicara > 0,5 s; setelah itu tracking menarik kepala ke target lama | Risiko bolak-balik di S3 |
@@ -293,16 +269,16 @@ Satu baris per run. Semua kolom wajib terisi; ini yang diperiksa di SA9.
 
 | No | Keputusan | Pilihan / catatan |
 |---|---|---|
-| 1 | Jumlah peserta | [34] menurut draf Bab 3; konfirmasi dengan G*Power |
+| 1 | Jumlah peserta | **Diputuskan 18 Des 2026:** Testing 1 solo (Evan) + Testing 2 satu kelompok 4 orang. ~~[34] peserta, G*Power~~ dihentikan karena keterbatasan waktu/orang |
 | 2 | Sudut dan jarak P1–P5 | **Diputuskan:** ±20°, 0°, ±70°, 1,5 m |
-| 3 | Nilai δ, τ_h | Dikunci di SA8; kisi usulan δ ∈ {0,01; 0,02; 0,04}, τ_h ∈ {0,3; 0,6; 1,0} s |
+| 3 | Nilai δ, τ_h | ~~Dikunci di SA8~~ **[DIHENTIKAN]** — hysteresis tidak dipakai |
 | 4 | Level N1–N3 dan file derau | **Level diputuskan:** N1 45, N2 55, N3 60 dBA babble. File derau belum dipilih |
-| 5 | Definisi S4; timeline S5 dan S6 | S4 diambil dari repo (tumpang tindih); S5/S6 belum ada |
+| 5 | Definisi skenario perilaku | **Diputuskan 18 Des 2026:** S1 (Testing 1) + T2 gabungan (Testing 2), menggantikan S2–S6 |
 | 6 | Penomoran RQ di tabel SA | Kolom RQ tabel SA tidak cocok dengan definisi RQ1–RQ3 di Bagian 1 (contoh: akurasi DoA tertulis RQ1, padahal definisinya RQ2) |
-| 7 | Jumlah trial per sel | SA10: 3 trial per sel (protokol); Bagian B: [1–2] trial per skenario per sesi |
-| 8 | Node yang dijalankan ulang per run | Protokol lama: semua node; usulan: gaze, DoA, dan perekaman saja |
-| 9 | Urutan skenario antar kelompok | Tetap atau Latin square |
-| 10 | Penyamaran fasilitator | Tahu atau tidak tahu kondisi |
+| 7 | Jumlah trial per sel | **Diputuskan:** 3 trial per kondisi, baik Testing 1 (S1) maupun Testing 2 (T2) |
+| 8 | Node yang dijalankan ulang per run | `brone_auto.sh` menjalankan ulang gaze, DoA, dan perekaman tiap trial; op3/kamera tetap jalan — sudah berjalan seperti ini, tidak perlu diputuskan lagi |
+| 9 | Urutan skenario antar kelompok | Tidak relevan lagi (hanya satu kelompok di Testing 2) |
+| 10 | Penyamaran fasilitator | Tidak relevan lagi (tidak ada fasilitator terpisah) |
 | 11 | Izin RoSAS dan izin etik FILKOM UB | Menunggu |
 | 12 | Penerapan FIS v2 | Sebelum atau sesudah pengambilan data; menentukan versi FIS yang dilaporkan |
 

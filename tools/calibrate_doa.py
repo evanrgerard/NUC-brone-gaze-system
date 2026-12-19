@@ -24,6 +24,10 @@ import os
 import time
 
 
+def ts():
+    return time.strftime('[%H:%M:%S]')
+
+
 def wrap180(a):
     return (a + 180.0) % 360.0 - 180.0
 
@@ -100,18 +104,18 @@ def main():
 
     pairs, log = [], []
     for true_deg in angles:
-        input(f'\nPlace the source at {true_deg:+.0f} deg (0=ahead, +right) and start '
+        input(f'\n{ts()} Place the source at {true_deg:+.0f} deg (0=ahead, +right) and start '
               f'sound; press Enter to record {args.secs:.0f}s ... ')
         rows = collect(node, args.secs, args.min_conf, rclpy, state)
         if len(rows) < 5:
-            print(f'  only {len(rows)} usable frames -> skipped (louder source? '
+            print(f'{ts()}   only {len(rows)} usable frames -> skipped (louder source? '
                   f'closer? check is_speech/confidence)')
             continue
         dirs = [r[0] for r in rows]
         mean = circ_mean_deg(dirs)
         std = circ_std_deg(dirs)
         conf = sum(r[1] for r in rows) / len(rows)
-        print(f'  true {true_deg:+7.1f}  measured {mean:+7.1f}  std {std:5.1f}  '
+        print(f'{ts()}   true {true_deg:+7.1f}  measured {mean:+7.1f}  std {std:5.1f}  '
               f'conf {conf:.2f}  frames {len(rows)}')
         pairs.append((true_deg, mean))
         log += [(true_deg, d, c) for d, c in rows]
@@ -124,24 +128,24 @@ def main():
         w = csv.writer(f)
         w.writerow(['true_deg', 'direction_deg', 'confidence'])
         w.writerows(log)
-    print(f'\nraw frames saved to {path}')
+    print(f'\n{ts()} raw frames saved to {path}')
 
     if len(pairs) < 3:
-        print('Not enough angles measured to fit a mapping.')
+        print(f'{ts()} Not enough angles measured to fit a mapping.')
         return
     fit = fit_mapping(pairs)
-    print(f"\nbest fit: measured = {fit['slope']:+.0f} * true {fit['offset']:+.1f} deg "
+    print(f"\n{ts()} best fit: measured = {fit['slope']:+.0f} * true {fit['offset']:+.1f} deg "
           f"(residual rms {fit['rms']:.1f} deg)")
     if fit['slope'] < 0:
-        print('Mirrored: the mics are numbered clockwise. Set raw_channel_indices: '
+        print(f'{ts()} Mirrored: the mics are numbered clockwise. Set raw_channel_indices: '
               '[0, 3, 2, 1] in real_audio_params.yaml, restart both audio nodes '
               'and run this again.')
     else:
-        print(f"Set mic_array_yaw_offset_deg: {recommend(args.current_yaw, fit):+.1f} "
+        print(f"{ts()} Set mic_array_yaw_offset_deg: {recommend(args.current_yaw, fit):+.1f} "
               f"(was {args.current_yaw:+.1f}), keep mic_start_angle_deg: 0.0, restart "
               f"gcc_phat_node, then re-run to verify (|error| well under 8 deg).")
     if fit['rms'] > 15:
-        print('WARNING: residual spread is large; the mapping is not consistent '
+        print(f'{ts()} WARNING: residual spread is large; the mapping is not consistent '
               '(noise, reflections, or too few/poor angles).')
 
 

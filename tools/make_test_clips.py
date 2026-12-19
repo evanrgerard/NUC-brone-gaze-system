@@ -133,15 +133,16 @@ def main():
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--out', default=SCEN, help='folder tujuan (default data/scenarios)')
     a = ap.parse_args()
-    jobs = [('voices/speech.wav', 'speech'), ('noise/nonspeech.wav', 'nonspeech'), ('noise/babble.wav', 'babble')]
+    jobs = [('voices/speech.wav', 'speech'),
+            ('noise/nonspeech.wav', 'nonspeech'), ('noise/babble.wav', 'babble')]
     with tempfile.TemporaryDirectory() as tmp:
         for rel, kind in jobs:
             path = os.path.abspath(os.path.join(a.out, rel))
             if os.path.exists(path) and not a.force:
                 print(f'{path}: sudah ada (pakai --force untuk menimpa)')
                 continue
-            x = {'speech': lambda: make_speech(tmp), 'nonspeech': make_nonspeech,
-                 'babble': lambda: make_babble(tmp)}[kind]()
+            x = {'speech': lambda: make_speech(tmp),
+                 'nonspeech': make_nonspeech, 'babble': lambda: make_babble(tmp)}[kind]()
             write_wav(path, x)
 
 
