@@ -293,7 +293,29 @@ shutdown_all() {
 # HUP too: closing the tmux window or `tmux kill-session` sends SIGHUP; without it the
 # nodes (own process groups) were left running and blocked the next start.
 # PIPE ignored: after a HUP the tee behind stdout may already be gone.
-trap 'trap "" PIPE; say "Interrupted: stopping everything ..."; shutdown_all; exit 130' INT TERM HUP
+on_interrupt() {
+  trap "" PIPE
+  say "Interrupted: stopping everything ..."
+  # "$dir"/"$rec"/dkk adalah local milik run_one() -- kalau Ctrl+C terjadi di tengah
+  # kombinasi, masih terlihat di sini (dynamic scope bash), jadi kombinasi itu tetap
+  # dikonversi ke csv, bukan ditinggal jadi bag mentah (lihat analisis SA5 18-19 Des 2026).
+  if [[ -n "${dir:-}" ]]; then
+    [[ -n "${scen:-}" ]] && stop "$scen" scenario_player
+    [[ -n "${rec:-}" ]] && stop "$rec" rec
+    [[ -n "${res:-}" ]] && stop "$res" res
+    [[ -n "${eye:-}" ]] && stop "$eye" eye
+    [[ -n "${gaze:-}" ]] && stop "$gaze" gaze
+    [[ -n "${doa:-}" ]] && stop "$doa" doa
+    ALL=()
+    if [[ -f "$dir/bag/metadata.yaml" ]]; then
+      say "    converting bag to csv ..."
+      python3 "$TOOLS_DIR/bag_to_csv.py" "$dir" > "$dir/logs/bag_to_csv.log" 2>&1 || say "    WARNING: bag_to_csv failed"
+    fi
+  fi
+  shutdown_all
+  exit 130
+}
+trap on_interrupt INT TERM HUP
 
 # ---------------------------------------------------------------- base nodes
 say "Starting op3_manager (OP3_pan.robot: ID20 tilt & ID1 shoulder kanan mati) ..."
