@@ -75,7 +75,13 @@ GAZE_ARGS=(--ros-args \
   -r /robotis/set_joint_states:=/pan_saja/set_joint_states \
   -p "audio_mode:='$MODE'" -p camera_hfov_deg:=78.0 -p pan_limit_deg:=70 \
   -p "pan_offset_deg:=$PAN_OFFSET")
-if [[ "$AUDIO" == 1 ]]; then GAZE_ARGS+=(-p mic_mount:=body); fi
+if [[ "$AUDIO" == 1 ]]; then
+  # audio_search_turn_timeout_sec: default node 10.0s terlalu pendek untuk
+  # menoleh ~70-90 deg dengan formula gain-proporsional di pan_search_toward_audio()
+  # (simulasi: butuh ~12.4s untuk swing 90 deg sampai toleransi 5 deg -- lihat
+  # analisis SA5 t6/t7 19 Des 2026). 15s kasih margin aman tanpa menunggu kelamaan.
+  GAZE_ARGS+=(-p mic_mount:=body -p audio_search_turn_timeout_sec:=15.0)
+fi
 {
   echo "run: $RUN"; echo "created: $(date -Iseconds)"; echo "host: $(hostname)"
   echo "mode: LIVE, run_partA_auto_nuc13.sh (base nodes already running, no init)"
