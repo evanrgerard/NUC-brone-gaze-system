@@ -1,0 +1,3 @@
+recording to /home/brone/brone/03_gaze/brone_gaze_tools/data/runs/20261219_AV_SA5_t4/resources.csv every 1s; Ctrl+C to stop
+  t=    10s  brone  426.4%  1251.9MB | gaze=396% mic=2% doa=10% cam=3% state=1% op3=15%
+stopped: 11 samples in /home/brone/brone/03_gaze/brone_gaze_tools/data/runs/20261219_AV_SA5_t4/resources.csv

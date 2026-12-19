@@ -1,0 +1,17 @@
+recording to /home/brone/brone/03_gaze/brone_gaze_tools/data/runs/20261219_AV_SA5_t2/resources.csv every 1s; Ctrl+C to stop
+  t=    10s  brone  451.4%  1219.2MB | gaze=429% mic=3% doa=3% cam=3% state=0% op3=14%
+  t=    20s  brone  411.1%  1293.7MB | gaze=391% mic=2% doa=3% cam=2% state=0% op3=13%
+  t=    31s  brone  455.5%  1262.7MB | gaze=417% mic=2% doa=21% cam=2% state=0% op3=14%
+  t=    41s  brone  418.5%  1278.6MB | gaze=390% mic=2% doa=11% cam=3% state=0% op3=13%
+  t=    51s  brone  393.9%  1254.5MB | gaze=375% mic=2% doa=2% cam=2% state=0% op3=13%
+  t=    61s  brone  466.9%  1281.7MB | gaze=446% mic=2% doa=3% cam=2% state=0% op3=14%
+  t=    71s  brone  392.1%  1283.5MB | gaze=374% mic=2% doa=2% cam=2% state=0% op3=13%
+  t=    82s  brone  374.3%  1255.5MB | gaze=355% mic=2% doa=4% cam=1% state=1% op3=12%
+  t=    92s  brone  461.4%  1275.9MB | gaze=443% mic=2% doa=3% cam=1% state=0% op3=13%
+  t=   102s  brone  337.8%  1260.5MB | gaze=320% mic=2% doa=3% cam=2% state=0% op3=11%
+  t=   112s  brone  381.5%  1291.2MB | gaze=364% mic=2% doa=2% cam=2% state=0% op3=11%
+  t=   123s  brone  443.8%  1262.1MB | gaze=424% mic=1% doa=4% cam=1% state=1% op3=13%
+  t=   133s  brone  414.5%  1281.9MB | gaze=394% mic=1% doa=4% cam=2% state=0% op3=14%
+  t=   143s  brone  476.5%  1282.0MB | gaze=454% mic=1% doa=3% cam=2% state=2% op3=15%
+  t=   153s  brone  464.5%  1291.3MB | gaze=440% mic=2% doa=8% cam=2% state=0% op3=13%
+stopped: 157 samples in /home/brone/brone/03_gaze/brone_gaze_tools/data/runs/20261219_AV_SA5_t2/resources.csv

@@ -1,0 +1,23 @@
+recording to /home/brone/brone/03_gaze/brone_gaze_tools/data/runs/20261219_AV_SA5_t12/resources.csv every 1s; Ctrl+C to stop
+  t=    10s  brone  452.8%  1219.3MB | gaze=426% mic=3% doa=3% cam=3% state=2% op3=16%
+  t=    20s  brone  445.0%  1248.7MB | gaze=423% mic=2% doa=3% cam=2% state=1% op3=14%
+  t=    31s  brone  433.2%  1245.1MB | gaze=411% mic=2% doa=2% cam=3% state=1% op3=15%
+  t=    41s  brone  444.1%  1245.3MB | gaze=422% mic=2% doa=3% cam=3% state=1% op3=14%
+  t=    51s  brone  447.4%  1222.0MB | gaze=426% mic=3% doa=3% cam=2% state=0% op3=14%
+  t=    61s  brone  445.0%  1248.8MB | gaze=424% mic=3% doa=3% cam=2% state=0% op3=13%
+  t=    71s  brone  445.6%  1239.5MB | gaze=420% mic=4% doa=3% cam=3% state=0% op3=16%
+  t=    82s  brone  447.3%  1247.7MB | gaze=425% mic=2% doa=4% cam=3% state=0% op3=14%
+  t=    92s  brone  443.3%  1267.9MB | gaze=422% mic=3% doa=3% cam=2% state=0% op3=14%
+  t=   102s  brone  447.1%  1250.0MB | gaze=430% mic=2% doa=2% cam=1% state=0% op3=12%
+  t=   112s  brone  436.5%  1265.2MB | gaze=415% mic=2% doa=3% cam=3% state=0% op3=14%
+  t=   123s  brone  448.8%  1248.8MB | gaze=429% mic=2% doa=3% cam=2% state=0% op3=13%
+  t=   133s  brone  452.1%  1259.7MB | gaze=432% mic=3% doa=3% cam=1% state=0% op3=13%
+  t=   143s  brone  447.1%  1239.5MB | gaze=426% mic=2% doa=3% cam=2% state=1% op3=14%
+  t=   153s  brone  454.1%  1239.5MB | gaze=432% mic=2% doa=2% cam=2% state=1% op3=16%
+  t=   164s  brone  449.7%  1248.9MB | gaze=429% mic=1% doa=3% cam=3% state=0% op3=14%
+  t=   174s  brone  438.0%  1239.5MB | gaze=418% mic=2% doa=4% cam=1% state=0% op3=14%
+  t=   184s  brone  458.3%  1248.9MB | gaze=435% mic=2% doa=4% cam=3% state=1% op3=14%
+  t=   194s  brone  465.4%  1248.9MB | gaze=444% mic=2% doa=3% cam=3% state=0% op3=14%
+  t=   204s  brone  448.6%  1248.9MB | gaze=430% mic=2% doa=2% cam=2% state=0% op3=13%
+  t=   215s  brone  456.2%  1238.3MB | gaze=435% mic=3% doa=3% cam=3% state=0% op3=13%
+stopped: 215 samples in /home/brone/brone/03_gaze/brone_gaze_tools/data/runs/20261219_AV_SA5_t12/resources.csv

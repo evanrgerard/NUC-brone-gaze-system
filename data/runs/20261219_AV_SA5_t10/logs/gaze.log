@@ -1,0 +1,20 @@
+[INFO] [1797657607.725444369] [algo_gaze_node]: Fuzzy Gaze Node: AGGRESSIVE MODE + STRONG NODDING + BRIO WIDE FOV.
+[INFO] [1797657607.725853168] [algo_gaze_node]: Setup Kamera Brio: Mengatur Manual Exposure & Reset Pan/Tilt...
+[INFO] [1797657607.750669917] [algo_gaze_node]: Setup Kamera Brio Selesai.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+[INFO] [1797657607.852750797] [algo_gaze_node]: [HYST] hysteresis_enabled=False, delta=0.0, hold_sec=0.0
+[INFO] [1797657607.867791118] [algo_gaze_node]: [SEARCH] Arah terkunci: lock saja (tanpa dwell/sweep), turn timeout 15.0 s, toleransi sampai 5.0 deg; interupsi: pembicara terlihat ON, kunci ulang > 30 deg selama 0.5 s. Kunci setelah suara 0.50 s (arah median). Ketemu = siapa pun terlihat setelah sampai.
+[INFO] [1797657607.870099915] [algo_gaze_node]: [AUDIO] audio_mode=fusion_search, mic_mount=body, hfov=78.0 deg, tol=25.0 deg
+[INFO] [1797657607.872074831] [algo_gaze_node]: [TALK] talk_sync=False, lock_target=True, publish_target_bearing=True
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+W0000 00:00:1797657607.875297   29018 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797657607.901875   29018 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797657607.904918   29027 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797657607.905636   29015 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797657607.905754   29026 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797657607.925357   29018 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797657607.928996   29014 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+W0000 00:00:1797657607.929144   29013 inference_feedback_manager.cc:114] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+[INFO] [1797657608.074101660] [algo_gaze_node]: SYNC OK (C++ Module): Start from Pan=-0.52, Tilt=0.02
+[INFO] [1797657608.076433802] [algo_gaze_node]: SUKSES: Head Module C++ Aktif.
+[WARN] [1797657615.433162488] [algo_gaze_node]: >>> DATA RECORDING STARTED (Publishing to /experiment/gaze_metrics) <<<

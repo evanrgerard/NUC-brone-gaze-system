@@ -1,0 +1,188 @@
+data/runs/20261130_AV_SA1_t1/explain.md
+- **Kondisi:** ?
+- **Tick gaze:** 3494 (5.8/s)
+
+## Kronologi
+
+`mm:ss.s` sejak skenario mulai. ▶ = aba-aba skenario/operator; perubahan < 0.4 s tidak ditulis (dihitung kedip).
+
+- `-00:01.1` 🔇 None
+- `-00:01.1` 👁 tidak ada orang di kamera
+- `-00:01.1` 🤖 **SEARCH: kepala menoleh ke arah suara** · kepala -2°
+- `00:00.0` ▶ **scenario_start**
+- `01:31.4` 👁 terlihat: id 5: skor 0.363, di -52°, diam; id 4: skor 0.347, di -79°, diam; id 3: skor 0.267, di -48°, diam
+- `01:32.3` 🤖 **TRACK: kepala mengejar wajah target** · kepala -70°
+- `01:33.2` 👁 terlihat: id 6: skor 0.418, di -97°, BICARA (suara); id 4: skor 0.286, di -78°, diam; id 3: skor 0.256, di -47°, diam
+- `01:35.7` 👁 terlihat: id 6: skor 0.432, di -102°, BICARA (suara); id 4: skor 0.240, di -76°, diam
+- `01:38.3` 🤖 **SEARCH: kepala menoleh ke arah suara** · kepala -80°
+- `01:50.8` 👁 tidak ada orang di kamera
+- `02:01.0` 👁 terlihat: id 17: skor 0.377, di -93°, diam; id 13: skor 0.279, di -48°, diam; id 14: skor 0.241, di -78°, diam
+- `02:05.1` 👁 tidak ada orang di kamera
+- `02:09.3` 👁 terlihat: id 21: skor 0.377, di -49°, diam
+- `02:11.4` 👁 terlihat: id 23: skor 0.323, di -79°, diam; id 21: skor 0.312, di -49°, diam
+- `02:12.2` 👁 terlihat: id 23: skor 0.355, di -78°, diam; id 25: skor 0.353, di -50°, diam; id 21: skor 0.271, di -47°, diam
+- `02:14.8` 👁 terlihat: id 23: skor 0.334, di -79°, diam; id 21: skor 0.251, di -48°, diam
+- `02:17.8` 🤖 **TRACK: kepala mengejar wajah target** · kepala -76°
+- `02:18.1` 👁 terlihat: id 27: skor 0.397, di -102°, BICARA (suara); id 21: skor 0.312, di -46°, diam; id 23: skor 0.312, di -77°, diam
+- `02:19.0` 🤖 **SEARCH: kepala menoleh ke arah suara** · kepala -80°
+- `02:19.8` 👁 terlihat: id 27: skor 0.390, di -104°, diam; id 23: skor 0.250, di -76°, diam
+- `02:20.0` 🤖 **TRACK: kepala mengejar wajah target** · kepala -79°
+- `02:39.6` 👁 terlihat: id 27: skor 0.335, di -102°, diam; id 30: skor 0.227, di -75°, diam; id 23: skor 0.224, di -75°, diam
+- `02:41.3` 👁 terlihat: id 27: skor 0.326, di -102°, diam; id 30: skor 0.225, di -75°, diam
+- `03:10.1` 👁 terlihat: id 27: skor 0.376, di -98°, diam; id 37: skor 0.228, di -75°, diam
+- `03:30.7` 👁 terlihat: id 37: skor 0.256, di -75°, diam
+- `03:37.9` 👁 terlihat: id 45: skor 0.377, di -99°, diam; id 37: skor 0.347, di -74°, diam
+- `03:40.1` 👁 terlihat: id 37: skor 0.292, di -74°, diam
+- `03:46.2` 🤖 **SEARCH: kepala menoleh ke arah suara** · kepala -78°
+- `03:47.0` 🤖 **TRACK: kepala mengejar wajah target** · kepala -78°
+- `03:48.0` 👁 terlihat: id 45: skor 0.369, di -100°, diam; id 37: skor 0.335, di -74°, diam
+- `03:50.0` 👁 terlihat: id 37: skor 0.292, di -72°, diam
+- `03:54.0` 👁 terlihat: id 45: skor 0.376, di -98°, diam; id 37: skor 0.330, di -72°, diam
+- `03:56.0` 👁 terlihat: id 37: skor 0.270, di -72°, diam
+- `04:03.3` 👁 terlihat: id 45: skor 0.353, di -100°, diam; id 37: skor 0.306, di -72°, diam
+- `04:04.8` 👁 terlihat: id 37: skor 0.244, di -72°, diam
+- `04:09.6` 👁 terlihat: id 45: skor 0.372, di -100°, diam; id 37: skor 0.340, di -71°, diam
+- `04:10.7` 👁 terlihat: id 49: skor 0.377, di -44°, diam; id 37: skor 0.346, di -71°, diam
+- `04:15.4` 👁 terlihat: id 37: skor 0.288, di -72°, diam
+- `04:18.3` ✅ on target (error 14 px)
+- `04:21.9` 👁 terlihat: id 45: skor 0.364, di -98°, diam; id 37: skor 0.313, di -76°, diam; id 49: skor 0.293, di -44°, diam
+- `04:21.9` ⭕ lepas target (error 98 px)
+- `04:23.2` 👁 terlihat: id 37: skor 0.319, di -77°, diam; id 49: skor 0.312, di -44°, diam
+- `04:24.4` ✅ on target (error 15 px)
+- `04:25.1` 👁 terlihat: id 37: skor 0.366, di -77°, diam
+- `04:26.0` ⭕ lepas target (error 138 px)
+- `04:29.3` 👁 terlihat: id 37: skor 0.380, di -76°, diam; id 49: skor 0.358, di -44°, diam
+- `04:31.5` 👁 terlihat: id 49: skor 0.371, di -44°, diam
+- `04:32.6` 👁 tidak ada orang di kamera
+- `04:32.6` 🤖 **DIAM: tidak ada perintah servo** · kepala -66°
+- `04:33.3` 👁 terlihat: id 49: skor 0.376, di -45°, diam
+- `04:33.3` 🤖 **TRACK: kepala mengejar wajah target** · kepala -65°
+- `04:35.9` 👁 terlihat: id 49: skor 0.352, di -46°, diam; id 52: skor 0.225, di -50°, diam
+- `04:39.3` 👁 terlihat: id 49: skor 0.265, di -46°, diam
+- `04:39.3` ✅ on target (error 13 px)
+- `04:42.6` ⭕ lepas target (error 29 px)
+- `04:44.3` 👁 terlihat: id 52: skor 0.314, di -50°, diam; id 49: skor 0.311, di -46°, diam
+- `04:45.4` 👁 terlihat: id 49: skor 0.258, di -47°, diam
+- `04:53.3` 👁 terlihat: id 49: skor 0.316, di -47°, diam; id 56: skor 0.299, di -50°, diam
+- `05:00.1` 👁 terlihat: id 57: skor 0.354, di -78°, diam; id 56: skor 0.316, di -51°, diam; id 49: skor 0.268, di -46°, diam
+- `05:02.6` 👁 terlihat: id 57: skor 0.295, di -77°, diam; id 49: skor 0.254, di -47°, diam
+- `05:07.6` ✅ on target (error 15 px)
+- `05:11.0` 👁 terlihat: id 57: skor 0.347, di -75°, diam; id 60: skor 0.271, di -98°, diam
+- `05:11.0` ⭕ lepas target (error 25 px)
+- `05:11.5` ✅ on target (error 12 px)
+- `05:16.9` 👁 terlihat: id 57: skor 0.373, di -74°, diam
+- `05:18.9` 👁 terlihat: id 60: skor 0.349, di -98°, diam; id 57: skor 0.348, di -75°, diam
+- `05:18.9` ⭕ lepas target (error 92 px)
+- `05:19.8` 👁 terlihat: id 57: skor 0.324, di -74°, diam
+- `05:19.8` ✅ on target (error 4 px)
+- `05:20.7` 👁 terlihat: id 57: skor 0.360, di -74°, diam; id 61: skor 0.216, di -84°, diam
+- `05:21.3` 👁 terlihat: id 57: skor 0.368, di -74°, diam
+- `05:23.2` ⭕ lepas target (error 92 px)
+- `05:23.4` 👁 terlihat: id 60: skor 0.368, di -99°, diam; id 57: skor 0.323, di -74°, diam
+- `05:24.2` 👁 terlihat: id 57: skor 0.301, di -74°, diam
+- `05:24.2` ✅ on target (error 8 px)
+- `05:27.5` 👁 terlihat: id 60: skor 0.373, di -97°, diam; id 57: skor 0.345, di -75°, diam
+- `05:27.5` ⭕ lepas target (error 77 px)
+- `05:28.5` 👁 terlihat: id 57: skor 0.302, di -74°, diam
+- `05:35.9` 👁 terlihat: id 57: skor 0.365, di -74°, diam; id 62: skor 0.238, di -44°, diam
+- `05:37.1` ✅ on target (error 16 px)
+- `05:38.1` 👁 terlihat: id 57: skor 0.376, di -74°, diam
+- `05:39.0` 👁 terlihat: id 60: skor 0.352, di -97°, diam; id 57: skor 0.351, di -74°, diam
+- `05:39.0` ⭕ lepas target (error 87 px)
+- `05:39.6` 👁 terlihat: id 57: skor 0.320, di -74°, diam
+- `05:39.6` ✅ on target (error 12 px)
+- `05:40.7` 🤖 **SEARCH: kepala menoleh ke arah suara** · kepala -70°
+- `05:42.9` ⭕ lepas target (error 103 px)
+- `05:43.3` 👁 terlihat: id 60: skor 0.378, di -98°, diam; id 57: skor 0.347, di -75°, diam; id 62: skor 0.242, di -44°, diam
+- `05:43.8` 🤖 **TRACK: kepala mengejar wajah target** · kepala -64°
+- `05:45.5` 👁 terlihat: id 57: skor 0.368, di -75°, diam; id 62: skor 0.293, di -45°, diam
+- `05:49.9` ✅ on target (error 16 px)
+- `05:53.3` ⭕ lepas target (error 27 px)
+- `05:54.0` ✅ on target (error 13 px)
+- `05:57.4` 👁 terlihat: id 64: skor 0.377, di -97°, diam; id 57: skor 0.348, di -75°, diam
+- `05:57.4` ⭕ lepas target (error 101 px)
+- `05:58.0` ✅ on target (error 15 px)
+- `05:58.3` 👁 terlihat: id 57: skor 0.342, di -75°, diam; id 62: skor 0.326, di -43°, diam
+- `06:01.4` ⭕ lepas target (error 98 px)
+- `06:02.2` 👁 terlihat: id 57: skor 0.309, di -75°, diam
+- `06:02.2` ✅ on target (error 3 px)
+- `06:05.6` ⭕ lepas target (error 94 px)
+- `06:06.5` ✅ on target (error 7 px)
+- `06:09.7` 👁 terlihat: id 64: skor 0.377, di -96°, diam; id 57: skor 0.345, di -75°, diam
+- `06:09.7` ⭕ lepas target (error 106 px)
+- `06:10.5` 👁 terlihat: id 62: skor 0.316, di -44°, diam; id 57: skor 0.311, di -74°, diam
+- `06:11.3` ✅ on target (error 16 px)
+- `06:14.7` ⭕ lepas target (error 102 px)
+- `06:15.4` ✅ on target (error 15 px)
+- `06:18.8` ⭕ lepas target (error 98 px)
+- `06:19.4` ✅ on target (error 10 px)
+- `06:20.8` 👁 terlihat: id 57: skor 0.368, di -74°, diam
+- `06:22.7` ⭕ lepas target (error 89 px)
+- `06:23.6` ✅ on target (error 5 px)
+- `06:24.3` ⭕ lepas target (error 32 px)
+- `06:25.2` 👁 terlihat: id 57: skor 0.323, di -77°, diam; id 62: skor 0.305, di -46°, diam
+- `06:27.5` 👁 terlihat: id 62: skor 0.299, di -46°, diam; id 57: skor 0.264, di -77°, diam; id 73: skor 0.228, di -56°, diam
+- `06:29.8` 👁 terlihat: id 62: skor 0.307, di -48°, diam
+- `06:39.8` 👁 tidak ada orang di kamera
+- `06:39.8` 🤖 **DIAM: tidak ada perintah servo** · kepala -21°
+- `06:40.6` 👁 terlihat: id 62: skor 0.365, di -50°, diam
+- `06:40.6` 🤖 **TRACK: kepala mengejar wajah target** · kepala -22°
+- `06:47.2` 👁 terlihat: id 81: skor 0.377, di -78°, diam; id 62: skor 0.373, di -45°, diam
+- `06:48.7` 👁 terlihat: id 62: skor 0.364, di -45°, diam
+- `06:49.6` 👁 terlihat: id 81: skor 0.377, di -78°, diam; id 62: skor 0.367, di -45°, diam
+- `06:59.0` 🤖 **SEARCH: kepala menoleh ke arah suara** · kepala -68°
+- `07:00.0` 🤖 **TRACK: kepala mengejar wajah target** · kepala -71°
+- `07:01.3` ✅ on target (error 16 px)
+- `07:02.2` ⭕ lepas target (error 16 px)
+- `07:02.7` 👁 terlihat: id 62: skor 0.344, di -42°, diam
+- `07:06.1` 👁 terlihat: id 81: skor 0.365, di -75°, diam; id 62: skor 0.301, di -44°, diam
+- `07:10.1` 👁 terlihat: id 62: skor 0.376, di -44°, diam
+- `07:12.3` 👁 terlihat: id 81: skor 0.378, di -74°, diam; id 62: skor 0.377, di -44°, diam
+- `07:17.5` 👁 terlihat: id 62: skor 0.345, di -44°, diam
+- `07:19.1` 👁 terlihat: id 81: skor 0.354, di -74°, diam; id 62: skor 0.346, di -43°, diam; id 89: skor 0.225, di -98°, diam
+- `07:20.5` 👁 terlihat: id 81: skor 0.309, di -74°, diam; id 62: skor 0.304, di -43°, diam
+- `07:23.4` ✅ on target (error 16 px)
+- `07:26.7` ⭕ lepas target (error 118 px)
+- `07:29.8` 👁 terlihat: id 81: skor 0.293, di -74°, diam; id 89: skor 0.262, di -98°, diam; id 62: skor 0.183, di -43°, diam; id 90: skor 0.115, di -54°, diam
+- `07:35.1` 👁 terlihat: id 62: skor 0.353, di -43°, diam
+- `07:37.0` 👁 terlihat: id 62: skor 0.346, di -42°, diam; id 81: skor 0.344, di -74°, diam
+- `07:44.3` 👁 terlihat: id 62: skor 0.377, di -44°, diam
+- `07:45.7` 👁 terlihat: id 81: skor 0.377, di -74°, diam; id 62: skor 0.377, di -44°, diam
+- `07:51.4` 👁 terlihat: id 62: skor 0.377, di -45°, diam
+- `07:52.4` 👁 terlihat: id 81: skor 0.382, di -74°, diam; id 62: skor 0.377, di -45°, diam
+- `07:57.3` 👁 terlihat: id 62: skor 0.373, di -44°, diam
+- `07:58.6` 👁 terlihat: id 62: skor 0.376, di -45°, diam; id 81: skor 0.373, di -76°, diam
+- `08:03.3` 👁 terlihat: id 62: skor 0.372, di -45°, diam
+- `08:07.1` 👁 terlihat: id 62: skor 0.377, di -45°, diam; id 81: skor 0.377, di -75°, diam
+- `08:09.1` 👁 terlihat: id 81: skor 0.377, di -76°, diam; id 62: skor 0.361, di -45°, diam; id 98: skor 0.228, di -55°, diam
+- `08:10.5` 👁 terlihat: id 62: skor 0.283, di -45°, diam
+- `08:11.2` 👁 terlihat: id 81: skor 0.323, di -76°, diam; id 62: skor 0.249, di -45°, diam
+- `08:16.8` 👁 terlihat: id 62: skor 0.375, di -44°, diam
+- `08:17.9` 👁 terlihat: id 81: skor 0.376, di -76°, diam; id 62: skor 0.346, di -45°, diam
+- `08:20.5` 👁 terlihat: id 81: skor 0.368, di -77°, diam; id 62: skor 0.360, di -45°, diam; id 98: skor 0.228, di -56°, diam
+- `08:21.6` 👁 terlihat: id 81: skor 0.300, di -77°, diam; id 62: skor 0.300, di -45°, diam
+- `08:22.2` 👁 terlihat: id 62: skor 0.355, di -45°, diam
+- `08:23.1` 👁 terlihat: id 62: skor 0.370, di -44°, diam; id 81: skor 0.338, di -75°, diam
+- `08:25.4` 👁 terlihat: id 62: skor 0.349, di -44°, diam
+- `08:26.5` 👁 terlihat: id 62: skor 0.369, di -44°, diam; id 81: skor 0.355, di -75°, diam
+- `08:33.8` 👁 tidak ada orang di kamera
+- `08:33.8` 🤖 **DIAM: tidak ada perintah servo** · kepala -63°
+- `08:34.7` 👁 terlihat: id 81: skor 0.369, di -75°, diam
+- `08:34.7` 🤖 **TRACK: kepala mengejar wajah target** · kepala -63°
+- `08:35.4` 👁 tidak ada orang di kamera
+- `08:35.4` 🤖 **DIAM: tidak ada perintah servo** · kepala -63°
+- `08:36.7` 👁 terlihat: id 81: skor 0.374, di -76°, diam
+- `08:36.7` 🤖 **TRACK: kepala mengejar wajah target** · kepala -64°
+- `08:41.2` 👁 tidak ada orang di kamera
+- `08:42.4` 👁 terlihat: id 81: skor 0.377, di -79°, diam
+- `08:45.6` 👁 tidak ada orang di kamera
+- `08:45.6` 🤖 **DIAM: tidak ada perintah servo** · kepala -30°
+- `10:03.7` ▶ **scenario_end**
+
+## Ringkasan
+
+- **Perpindahan target:** 0
+- **Kedip** (perubahan < 0.4 s): target 0, cabang servo 63, audio 0
+- **On target:** 8% tick
+- **Search:** tidak ada event
+- **Cabang servo** (% tick): TRACK 53%, SEARCH 28%, DIAM 18%

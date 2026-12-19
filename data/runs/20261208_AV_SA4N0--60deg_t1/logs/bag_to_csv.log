@@ -1,6 +1,8 @@
-
-/home/brone-ub/brone-gaze-repo/data/runs/20261208_AV_SA4N0--60deg_t1/bag
-  gaze_metrics frames: 0  joint_states: 0  audio_cue: 784  rosout: 17
-  CSV in /home/brone-ub/brone-gaze-repo/data/runs/20261208_AV_SA4N0--60deg_t1/csv
-  WARNING: no /experiment/gaze_metrics frames. Was the trigger sent before the scenario (and recording already running)?
-  /audio/cue: 562/784 frames with is_speech
+Traceback (most recent call last):
+  File "/home/evan/BRONE-Project/NUC-brone-gaze-system/tools/bag_to_csv.py", line 147, in <module>
+    main()
+  File "/home/evan/BRONE-Project/NUC-brone-gaze-system/tools/bag_to_csv.py", line 87, in main
+    for topic, msg, t, ep in read_bag(bag):
+  File "/home/evan/BRONE-Project/NUC-brone-gaze-system/tools/bag_to_csv.py", line 35, in read_bag
+    import rosbag2_py
+ModuleNotFoundError: No module named 'rosbag2_py'
