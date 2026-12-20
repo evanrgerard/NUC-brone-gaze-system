@@ -197,11 +197,13 @@ Kolom RQ mengikuti tabel SA asli. Nomornya **tidak cocok** dengan definisi RQ1�
 - Failure: node keluar, `[… GAGAL]` berulang, atau RAM naik terus.
 - Timeout: 600 s.
 
-**E. Hasil**
+**E. Hasil (20 Des 2026)**
 | TC | Node mati | Error (x) | ΔRAM 10 menit (MB) | Status | Evidence |
 |---|---|---|---|---|---|
-| TC-SA1-V | | | | | |
-| TC-SA1-AV | | | | | |
+| TC-SA1-V | 0 | 0 | ≈ -8 (flat) | Pass | `data/runs/20261220_V_SA1_t1` |
+| TC-SA1-AV | 0 | 0 | ≈ +22 (flat) | Pass | `data/runs/20261220_AV_SA1_t6` |
+
+Catatan: mic/DoA node memang tidak berjalan di TC-SA1-V (`audio_mode: off` — sesuai desain kondisi V), bukan node mati. 5 percobaan lain hari ini (`20261220_AV_SA1_t1` s/d `t5`) bukan run SA1 valid — itu uji manual tanda `pan_offset_deg` (0/-20/+20°) dengan `duration_s` salah ketik 6000 dan dihentikan dini, jadi tidak dihitung.
 
 ---
 
