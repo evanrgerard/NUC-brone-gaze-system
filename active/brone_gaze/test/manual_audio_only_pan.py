@@ -55,6 +55,9 @@ class AudioOnlyPanTest(Node):
     def __init__(self):
         super().__init__('audio_only_pan_test')
 
+        self.declare_parameter('pan_offset_deg', -20.0)
+        self.pan_offset_rad = math.radians(float(self.get_parameter('pan_offset_deg').value))
+
         self.current_pan = 0.0
         self.current_tilt = 0.0
         self.is_initialized = False
@@ -95,8 +98,8 @@ class AudioOnlyPanTest(Node):
         if abs(pan) < 0.01 and abs(tilt) < 0.01:
             return  # empty placeholder reading, not a real one yet
 
-        self.current_pan = pan
-        self.target_pan = pan
+        self.current_pan = pan - self.pan_offset_rad
+        self.target_pan = pan - self.pan_offset_rad
         self.current_tilt = tilt
 
         req_none = SetModule.Request()
@@ -106,7 +109,7 @@ class AudioOnlyPanTest(Node):
 
         init_msg = JointState()
         init_msg.name = ['head_pan', 'head_tilt']
-        init_msg.position = [float(self.current_pan), float(self.current_tilt)]
+        init_msg.position = [float(self.current_pan + self.pan_offset_rad), float(self.current_tilt)]
         self.direct_pub.publish(init_msg)
         time.sleep(0.1)
 
@@ -194,7 +197,7 @@ class AudioOnlyPanTest(Node):
         joint_msg.header = Header()
         joint_msg.header.stamp = self.get_clock().now().to_msg()
         joint_msg.name = ['head_pan', 'head_tilt']
-        joint_msg.position = [float(self.current_pan), float(self.current_tilt)]
+        joint_msg.position = [float(self.current_pan + self.pan_offset_rad), float(self.current_tilt)]
         self.head_pub.publish(joint_msg)
         self.get_logger().info(
             f'dir={cue.direction_deg:+.1f}° conf={cue.confidence:.2f} '

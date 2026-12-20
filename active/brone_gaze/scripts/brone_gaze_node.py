@@ -195,7 +195,7 @@ class FuzzyGazeNode(Node):
         # (bukan Homing Offset di EEPROM servo) supaya tidak perlu re-kalibrasi
         # hardware malam ini. Nilai & tandanya HARUS dicek langsung di lapangan
         # (positif/negatif tergantung arah meleset); default 0.0 = tidak aktif.
-        self.declare_parameter('pan_offset_deg', 0.0, _PD(dynamic_typing=True))
+        self.declare_parameter('pan_offset_deg', -20.0, _PD(dynamic_typing=True))
         self.pan_offset_rad = math.radians(float(self.get_parameter('pan_offset_deg').value))
 
         # Input Smoothing
@@ -1000,6 +1000,8 @@ class FuzzyGazeNode(Node):
                 if not was_active:
                     self._audio_search_start_time = time.time()
                 self.pan_search_toward_audio(lock, body_frame=True)
+            elif was_active:
+                self.pan_search_toward_audio(0.0, body_frame=True)
         elif should_search:
             if not self.audio_search_active:
                 self.get_logger().info(
@@ -1008,8 +1010,9 @@ class FuzzyGazeNode(Node):
                 self._audio_search_start_time = time.time()
             self.pan_search_toward_audio(active_audio_cue.direction_deg)
         elif self.audio_search_active:
-            self.get_logger().info('[AUDIO SEARCH] Selesai -> kembali ke tracking normal.')
+            self.get_logger().info('[AUDIO SEARCH] Selesai -> kembali ke tengah.')
             self.audio_search_active = False
+            self.pan_search_toward_audio(0.0, body_frame=True)
 
         if self.is_recording:
             proc_end = time.perf_counter()
