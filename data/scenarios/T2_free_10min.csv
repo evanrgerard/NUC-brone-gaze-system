@@ -1,0 +1,7 @@
+# T2 versi bebas (20 Des 2026): operator atur sendiri peserta/posisi/waktu
+# bicara secara langsung, tanpa pola T/DV/DA/N terjadwal seperti
+# T2_combined.csv. Cuma durasi 600 detik (10 menit) yang dipaksa sistem;
+# baris FREE di bawah cuma formalitas supaya scenario_player.py tidak error
+# (ia wajib punya minimal satu baris event) -- boleh diabaikan saat uji.
+0,600,FREE,
+end,600
