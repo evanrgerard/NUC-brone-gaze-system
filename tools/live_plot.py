@@ -253,7 +253,10 @@ def main():
                     help="image topic for the left panel, or 'none'")
     ap.add_argument('--params', default='~/brone/03_gaze/gaze_ws/src/audio_gaze/config/real_audio_params.yaml',
                     help='real_audio_params.yaml, for min_doa_confidence of gcc_phat_node')
+    ap.add_argument('--cam-scale', type=float, default=1.0,
+                    help='camera panel size, 1.0 = default; e.g. 1.8 for a bigger image')
     a = ap.parse_args()
+    k = max(0.5, a.cam_scale)
 
     rclpy.init()
     min_doa = read_min_doa_conf(a.params)
@@ -266,12 +269,12 @@ def main():
     plt.rcParams.update({'axes.grid': True, 'grid.color': '#e3e3e3', 'axes.spines.top': False,
                          'axes.spines.right': False, 'font.size': 10})
     cam = a.camera and a.camera != 'none'
-    fig = plt.figure(figsize=(16, 8 if cam else 6.5))
-    outer = gridspec.GridSpec(1, 2, width_ratios=[1, 1.45] if cam else [0.6, 1.45], wspace=0.14, figure=fig)
+    fig = plt.figure(figsize=(16 + 6 * (k - 1) if cam else 16, 8 + 3 * (k - 1) if cam else 6.5))
+    outer = gridspec.GridSpec(1, 2, width_ratios=[k, 1.45] if cam else [0.6, 1.45], wspace=0.14, figure=fig)
     right = gridspec.GridSpecFromSubplotSpec(3, 1, subplot_spec=outer[0, 1],
                                              height_ratios=[2.2, 1, 1.4], hspace=0.12)
     left = gridspec.GridSpecFromSubplotSpec(3 if cam else 2, 1, subplot_spec=outer[0, 0],
-                                            height_ratios=[1, 1.25, 0.32] if cam else [1, 0.32], hspace=0.42)
+                                            height_ratios=[1.4 * k - 0.4, 1.25, 0.32] if cam else [1, 0.32], hspace=0.42)
     ax1 = fig.add_subplot(right[0]); ax2 = fig.add_subplot(right[1], sharex=ax1); ax3 = fig.add_subplot(right[2], sharex=ax1)
     axc = None; im_art = None
     # top view of the robot: 0 deg up, clockwise positive (= robot's right)
